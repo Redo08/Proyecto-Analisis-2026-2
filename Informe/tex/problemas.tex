@@ -31,8 +31,13 @@ Como cada $u_i$ es creciente, gastar una unidad sobrante nunca reduce la utilida
 \end{itemize}
 Por eso la función de eficiencia es de dos variables, $T(N,B)$. Se supone que evaluar $u_i(x)$ cuesta tiempo constante, como en la utilidad implementada, $u_i(x)=w_i\ln(1+x)$, donde $w_i>0$ mide la cantidad o calidad de los datos del nodo $i$. Con esta convención, la entrada se describe con $N$ números $w_i$ y el número $B$.
 
-\begin{observacion}[Pseudo-polinomialidad]
-$B$ se escribe con solo $\lceil\log_2(B+1)\rceil$ bits, pero el voraz hace $B$ pasos. Su costo es polinomial en el \emph{valor} de $B$ y exponencial en la \emph{longitud} de su representación; es decir, es \textbf{pseudo-polinomial}, el mismo fenómeno de la mochila 0/1. La Sección~\ref{sec:pseudo} lo discute y muestra cómo eliminar la dependencia en $B$.
+\begin{observacion}[Representación de $B$ y pseudo-polinomialidad]\label{obs:repB}
+\textbf{Convención.} En todo el informe $B$ se codifica en \textbf{binario}, con $\lceil\log_2(B+1)\rceil$ bits, y cada $w_i$ es un número de precisión fija. Con esta representación se distinguen dos afirmaciones, que son compatibles:
+\begin{itemize}
+  \item \textbf{El voraz con montículo es pseudo-polinomial.} Hace $B$ pasos: su costo es polinomial en $N$ y en el \emph{valor} de $B$, pero exponencial en la \emph{longitud} de $B$, el mismo fenómeno de la mochila 0/1.
+  \item \textbf{El problema \REP{} está en P.} Esta afirmación no se apoya en el voraz, sino en el método del umbral de la Sección~\ref{sec:pseudo}, que resuelve \REP{} en tiempo polinomial en $N$, en $\log B$ y en la precisión de las ganancias.
+\end{itemize}
+Si $B$ se diera en \emph{unario} (una marca por unidad), el tamaño de la entrada sería del orden de $N+B$ y el propio voraz ya sería polinomial. Para los tamaños del proyecto, $B$ es moderado y se usa el voraz.
 \end{observacion}
 \subsection{Problema 2: selección de participantes (\SEL)}
 
@@ -116,7 +121,7 @@ El costo de leer la descripción de $f$ queda dentro de $\tau$. Por eso las func
 El proyecto completo (\RED) combina las dos decisiones: elegir el grupo $A$ con $|A|\le k$ y repartir $B$ entre sus nodos. Las dos partes tienen dificultades muy distintas:
 
 \begin{itemize}
-  \item \REP{} está en P (Sección~\ref{sec:p1}). Si se lograra reducir un problema NP-difícil hacia \REP, se tendría un algoritmo polinomial para un problema NP-difícil, lo que implicaría $\mathrm{P}=\mathrm{NP}$. Por lo tanto, \textbf{la reducción no puede ir hacia la Parte 1}.
+  \item \REP{} está en P con $B$ en binario: el voraz de la Sección~\ref{sec:p1} es pseudo-polinomial, pero el método del umbral (Sección~\ref{sec:pseudo}) es polinomial en el tamaño de la entrada (Observación~\ref{obs:repB}). Si se lograra reducir un problema NP-difícil hacia \REP, se tendría un algoritmo polinomial para un problema NP-difícil, lo que implicaría $\mathrm{P}=\mathrm{NP}$. Por lo tanto, \textbf{la reducción no puede ir hacia la Parte 1}.
   \item La dificultad del proyecto está en la \textbf{selección}. La reducción se construye hacia \SEL{} (Sección~\ref{sec:reduccion}).
 \end{itemize}
 

@@ -2,6 +2,8 @@
 
 Selección de participantes y reparto del presupuesto de ruido en una red de aprendizaje colaborativo.
 
+> **Antes de modificar algo** (personas o agentes de IA): leer [AGENTS.md](AGENTS.md). Ahí están las decisiones de modelado y las reglas que salen de la evaluación de la primera entrega ([docs/observaciones_entrega1.md](docs/observaciones_entrega1.md)).
+
 ## Ejecutar
 
 Requisito: **Python 3.10 o superior**. No hay que instalar nada: la ejecución de casos solo usa la biblioteca estándar.
@@ -28,6 +30,7 @@ En Windows, si `python` no se reconoce, usar `py`. Para agregar un caso basta co
 
 | Qué busco | Dónde |
 |---|---|
+| Reglas del proyecto y observaciones de la evaluación | [AGENTS.md](AGENTS.md), [docs/observaciones_entrega1.md](docs/observaciones_entrega1.md) |
 | Manual técnico (algoritmo, código, formatos, limitaciones) | [docs/manual_tecnico.md](docs/manual_tecnico.md) |
 | Informe teórico (LaTeX y PDF) | [Informe/main.pdf](Informe/main.pdf), fuentes en `Informe/tex/` |
 | Casos de entrada | [casos/](casos/) |
@@ -47,13 +50,13 @@ Los coeficientes de utilidad vienen de la entrada recibida; las **categorías de
 - Selección: N03, N10, N08, N09, N01 con f(A) = 20 categorías cubiertas (coincide con el óptimo exacto).
 - Reparto de B = 30 (con la utilidad por defecto `log`): N03=5, N10=8, N08=6, N09=6, N01=5 (utilidad 98.67).
 - Todas las restricciones se cumplen, incluida la coincidencia con las implementaciones de `Informe/code/algoritmos.py`.
-- **Nota:** el algoritmo exacto (referencia para medir al voraz) se hizo por **fuerza bruta** en esta entrega; en la próxima se reemplazará por programación dinámica. Como su costo es exponencial, solo se ejecuta si C(N,k) ≤ 2·10⁶; con más nodos se omite (limitación conocida) y el resultado voraz se entrega igual, sin comparar contra el óptimo.
+- **Nota:** el algoritmo exacto (referencia para medir al voraz) se hizo por **fuerza bruta** en esta entrega; en la próxima se explorará otra técnica exacta (p. ej. programación dinámica), que seguirá siendo exponencial en el peor caso porque el problema es NP-difícil. Por eso solo se ejecuta si C(N,k) ≤ 2·10⁶; con más nodos se omite (limitación conocida) y el resultado voraz se entrega igual, sin comparar contra el óptimo.
 - Es la solución **base**: no incluye las variantes (costos de participación distintos, rondas con fallas, nodos relacionados). Si un caso trae esos campos (`grafo`, `numero_rondas`, costos...), se ignoran.
 
 ## Estructura
 
 ```
-VERSION  README.md  requirements.txt
+VERSION  README.md  AGENTS.md  CLAUDE.md  requirements.txt
 casos/        entradas .json
 src/          entrada.py, utilidades.py, solucion.py, verificacion.py, ejecutar_casos.py, generar_categorias.py
 resultados/   generado por ejecutar_casos.py

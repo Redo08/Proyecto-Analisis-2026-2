@@ -125,7 +125,7 @@ Cuando $B\ge N$ (caso usual, más unidades que nodos), $N + B\log N \in \Theta(B
 \[
 c_i(\lambda)=\big|\{x\ge 0 : g_i(x)\ge\lambda\}\big|,
 \]
-y como $g_i$ es no creciente, $c_i(\lambda)$ se obtiene con búsqueda binaria sobre $x\in\{0,\dots,B\}$ en $O(\log B)$ evaluaciones. Con una segunda búsqueda binaria sobre $\lambda$ se encuentra el umbral para el que $\sum_i c_i(\lambda)$ alcanza $B$, y las unidades empatadas en $\lambda$ se reparten hasta completar $B$. Si las ganancias son enteras y acotadas por $G$, el costo es $O(N\log B\log G)$, polinomial en el número de bits de la entrada. Esto confirma que \REP{} está en P aun cuando $B$ es muy grande. Para los tamaños del proyecto se usa el voraz con montículo, que es más simple y es el que pide el enunciado.
+y como $g_i$ es no creciente, $c_i(\lambda)$ se obtiene con búsqueda binaria sobre $x\in\{0,\dots,B\}$ en $O(\log B)$ evaluaciones. Con una segunda búsqueda binaria sobre $\lambda$ se encuentra el umbral para el que $\sum_i c_i(\lambda)$ alcanza $B$, y las unidades empatadas en $\lambda$ se reparten hasta completar $B$. Si las ganancias son enteras y acotadas por $G$, el costo es $O(N\log B\log G)$; en general, si las ganancias tienen $p$ bits de precisión, la búsqueda sobre $\lambda$ hace $O(p)$ pasos y el costo es $O(N\,p\log B)$. En ambos casos es polinomial en el número de bits de la entrada. Esto es lo que justifica que \REP{} está en P con $B$ en binario (Observación~\ref{obs:repB}), aun cuando el voraz con montículo sea pseudo-polinomial. Para los tamaños del proyecto se usa el voraz con montículo, que es más simple y es el que pide el enunciado.
 
 \paragraph{Presupuesto continuo (nivelación, \emph{water-filling}).} Si $x_i\in\R_{\ge0}$ y las $u_i$ son derivables, cóncavas y crecientes, el problema es convexo y las condiciones de optimalidad (KKT) dicen que existe $\lambda\ge 0$ con
 \[
@@ -141,7 +141,7 @@ Como $\sum_i x_i(\lambda)$ es decreciente en $\lambda$, el nivel se encuentra or
 
 Como \SEL{} es NP-difícil (Sección~\ref{sec:reduccion}), no se conoce un algoritmo exacto polinomial. El algoritmo exacto natural recorre el árbol de decisiones ``incluir / no incluir'' cada nodo.
 
-\emph{Nota:} en esta entrega el algoritmo exacto se implementó por fuerza bruta; en la próxima entrega se reemplazará por una solución con programación dinámica. Como su costo es exponencial, solo es viable para pocos nodos; esta limitación es conocida y es la que se resolverá en la próxima entrega.
+\emph{Nota:} en esta entrega el algoritmo exacto se implementó por fuerza bruta con poda, que es una de las técnicas que admite el enunciado. En la próxima entrega se explorará otra técnica exacta (por ejemplo, programación dinámica); como \SEL{} es NP-difícil, cualquier algoritmo exacto conocido sigue siendo exponencial en el peor caso. Por eso el exacto solo se usa en instancias pequeñas, como referencia para medir la calidad del voraz.
 
 \begin{algorithm}[H]
 \caption{\textsc{SelecciónExacta}$(V, f, k)$}\label{alg:exacto}

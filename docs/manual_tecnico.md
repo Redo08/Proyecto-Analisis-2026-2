@@ -7,7 +7,7 @@ Contenido: 1. Problema · 2. Algoritmos · 3. Explicación del código · 4. For
 Se tiene una red de `N` nodos. Hay dos decisiones:
 
 1. **Selección (Parte 2).** Elegir un grupo `A` de `k` nodos entre `N` candidatos que maximice la utilidad conjunta `f(A)`. Es NP-difícil (el informe lo demuestra por reducción desde Max-Cover).
-2. **Reparto (Parte 1).** Repartir `B` unidades enteras de presupuesto de ruido entre los nodos de `A` para maximizar `Σ u_i(x_i)`, con `u_i` creciente y cóncava. Se resuelve de forma exacta en tiempo polinomial.
+2. **Reparto (Parte 1).** Repartir `B` unidades enteras de presupuesto de ruido entre los nodos de `A` para maximizar `Σ u_i(x_i)`, con `u_i` creciente y cóncava. Se resuelve de forma exacta con un voraz que es **pseudo-polinomial**: polinomial en `N` y en el *valor* de `B`. Con `B` en binario, el problema está en P por el método del umbral del informe (§4.1.4), que no se implementó porque `B` es moderado.
 
 Esta entrega es la **solución base**: un único `B` global, todos los nodos con el mismo costo de participación, una sola ejecución y sin relaciones entre nodos. Las variantes (costos de participación distintos, repetición en rondas con fallas, nodos relacionados entre sí) quedan fuera.
 
@@ -311,9 +311,10 @@ Todos los chequeos son obligatorios; si alguno falla, la ejecución termina con 
 - **Nodos independientes.** No se modelan relaciones entre nodos (grafo de influencia): la utilidad solo depende de las categorías que cubren.
 - **Categorías del caso incluido sintéticas.** La entrada recibida no traía categorías; si la profesora entrega otra definición de `f`, hay que cambiar `f_cobertura` y `seleccion_voraz_traza`; el resto no cambia. `f` no usa `coeficiente_utilidad` (que solo interviene en el reparto), y los desempates dependen del orden de los nodos en el archivo.
 - **Elección por defecto de `u_i` (`log`)** es una decisión de modelado del grupo; cambiable con `--utilidad` o `funcion_utilidad`.
-- **Algoritmo exacto por fuerza bruta.** Para esta entrega el óptimo exacto de la selección (`seleccion_exacta_ref`) se calcula por fuerza bruta, probando los `C(N,k)` subconjuntos. Su costo es exponencial (por ejemplo, para `k = N/2` crece como `2^N/√N`), así que solo es viable con pocos nodos. Por eso el programa lo ejecuta únicamente si `C(N,k) ≤ 2·10⁶` y, si no, lo omite, no verifica la garantía `(1−1/e)` y lo indica en la salida. Es una limitación conocida: en la próxima entrega se resolverá con programación dinámica. El algoritmo voraz, que es el que entrega el resultado, no tiene esta limitación.
+- **Algoritmo exacto por fuerza bruta.** Para esta entrega el óptimo exacto de la selección (`seleccion_exacta_ref`) se calcula por fuerza bruta, probando los `C(N,k)` subconjuntos. Su costo es exponencial (por ejemplo, para `k = N/2` crece como `2^N/√N`), así que solo es viable con pocos nodos. Por eso el programa lo ejecuta únicamente si `C(N,k) ≤ 2·10⁶` y, si no, lo omite, no verifica la garantía `(1−1/e)` y lo indica en la salida. Es una limitación conocida e inherente: como la selección es NP-difícil, cualquier algoritmo exacto conocido (también uno con programación dinámica, que se explorará en la próxima entrega) es exponencial en el peor caso. El algoritmo voraz, que es el que entrega el resultado, no tiene esta limitación.
 - **Escala.** `O(k·N·s)` en selección; la fuerza bruta de referencia se omite si `C(N,k) > 2·10⁶`, y en ese caso no se verifica la garantía `(1−1/e)`.
-- **Precisión.** Utilidades en `float`; las comparaciones usan tolerancia `1e-9`. `B` se trata como entero pequeño (el reparto es `O(B log k)`).
+- **Precisión.** Utilidades en `float`; las comparaciones usan tolerancia `1e-9`.
+- **Representación de `B`.** `B` se lee como un entero (en binario). El reparto hace `B` pasos, `O(k + B log k)`: es pseudo-polinomial, eficiente para `B` moderado pero no para `B` astronómico. La pertenencia del reparto a P se apoya en el método del umbral del informe, no en este voraz.
 - **Tiempos** de una sola máquina, con ruido del sistema operativo; con casos de fracciones de milisegundo la desviación relativa es grande.
 
 ## 9. Correspondencia con el informe
