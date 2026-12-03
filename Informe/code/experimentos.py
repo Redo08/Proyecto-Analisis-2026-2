@@ -107,8 +107,15 @@ def exp_voraz_k():
     return filas
 
 
+def nodos_internos_arbol(N, k):
+    """Subproblemas que tendría la PD si todas las coberturas parciales fueran distintas: son los
+    nodos internos del árbol podado incluir / no incluir (cota de peor caso)."""
+    return sum(math.comb(N - j + 1, k - j + 1) for j in range(1, k + 1))   # I(N, k) del informe
+
+
 def exp_exacto():
-    """Parte 2, exacto: k = N/2. Teoría: C(N,k) hojas, cada una con tau = O(k s)."""
+    """Parte 2, exacto por PD, peor caso práctico: k = N/2 y |U| = 60 >= N, de modo que casi todas
+    las coberturas parciales son distintas. Teoría: P = nodos internos del árbol, Theta(N C(N,k))."""
     filas = []
     global REPETICIONES
     rep = REPETICIONES
@@ -117,9 +124,27 @@ def exp_exacto():
         k = N // 2
         S = instancia_cobertura(N, 60, 3, 8, SEMILLA + N)
         t = medir(seleccion_exacta, S, k)
-        _, _, ev = seleccion_exacta(S, k)
-        g = math.comb(N, k)
-        filas.append(dict(N=N, k=k, t=t, ev=ev, comb=g, g=g * k, r=t / (g * k)))
+        _, _, P = seleccion_exacta(S, k)
+        g = nodos_internos_arbol(N, k)
+        filas.append(dict(N=N, k=k, t=t, P=P, arbol=g, comb=math.comb(N, k), g=g, r=t / g))
+    REPETICIONES = rep
+    return filas
+
+
+def exp_exacto_U():
+    """Parte 2, exacto por PD con universo fijo |U| = 10 y k = N/2. Teoría: P <= N k 2^|U|,
+    polinomial en N para |U| fijo; el tiempo es Theta(P) (costo constante por subproblema)."""
+    filas, tam_U = [], 10
+    global REPETICIONES
+    rep = REPETICIONES
+    REPETICIONES = 3
+    for N in [10, 15, 20, 25, 30, 35, 40]:
+        k = N // 2
+        S = instancia_cobertura(N, tam_U, 2, 5, SEMILLA + 7 * N)
+        t = medir(seleccion_exacta, S, k)
+        _, _, P = seleccion_exacta(S, k)
+        filas.append(dict(N=N, k=k, U=tam_U, t=t, P=P, cota=N * k * 2 ** tam_U,
+                          comb=math.comb(N, k), g=P, r=t / P))
     REPETICIONES = rep
     return filas
 
@@ -211,7 +236,8 @@ if __name__ == "__main__":
     print("Parte 1, optimalidad ..."); R["reparto_opt"] = verifica_reparto_optimo()
     print("Parte 2 voraz, N ...");     R["voraz_N"] = exp_voraz_N()
     print("Parte 2 voraz, k ...");     R["voraz_k"] = exp_voraz_k()
-    print("Parte 2 exacto ...");       R["exacto"] = exp_exacto()
+    print("Parte 2 exacto (PD) ...");  R["exacto"] = exp_exacto()
+    print("Parte 2 exacto, |U| fijo");  R["exacto_U"] = exp_exacto_U()
     print("Parte 2 razón ...");        R["razon"] = exp_razon()
 
     with open(os.path.join(AQUI, "resultados.json"), "w") as fh:
@@ -221,6 +247,7 @@ if __name__ == "__main__":
     grafica_medido_vs_teoria(R["reparto_B"], "B", "Parte 1: reparto voraz ($N=1000$)", "$B$", "reparto_B.png")
     grafica_medido_vs_teoria(R["voraz_N"], "N", "Parte 2: selección voraz ($k=20$)", "$N$", "voraz_N.png")
     grafica_medido_vs_teoria(R["voraz_k"], "k", "Parte 2: selección voraz ($N=2000$)", "$k$", "voraz_k.png")
-    grafica_medido_vs_teoria(R["exacto"], "N", "Parte 2: selección exacta ($k=N/2$)", "$N$", "exacto.png", logx=False)
+    grafica_medido_vs_teoria(R["exacto"], "N", "Parte 2: exacto por PD, peor caso ($k=N/2$)", "$N$", "exacto.png", logx=False)
+    grafica_medido_vs_teoria(R["exacto_U"], "N", "Parte 2: exacto por PD, $|U|=10$ ($k=N/2$)", "$N$", "exacto_U.png")
     grafica_razon(R["razon"], "razon.png")
     print(json.dumps(R, indent=1))

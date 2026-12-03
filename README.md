@@ -1,6 +1,9 @@
-# Proyecto Análisis de Algoritmos 2026-2 — Subproyecto 2: solución base
+# Proyecto Análisis de Algoritmos 2026-2 — Subproyecto 2 (Grupo 2)
 
-Selección de participantes y reparto del presupuesto de ruido en una red de aprendizaje colaborativo.
+**Reparto de presupuesto y selección de participantes** en una red de aprendizaje colaborativo: solución base y sus tres variantes.
+Universidad de Caldas · Análisis y Diseño de Algoritmos · Proyecto Semestral 2026-B.
+
+> **Antes de modificar algo** (personas o agentes de IA): leer [AGENTS.md](AGENTS.md). Ahí están las decisiones de modelado y las reglas que salen de la evaluación de la primera entrega ([docs/observaciones_entrega1.md](docs/observaciones_entrega1.md)).
 
 ## Ejecutar
 
@@ -8,18 +11,32 @@ Requisito: **Python 3.10 o superior**. No hay que instalar nada: la ejecución d
 
 ```bash
 git clone https://github.com/Redo08/Proyecto-Analisis-2026-2.git
-python src/ejecutar_casos.py                  # 1. ejecuta todos los casos de casos/
+cd Proyecto-Analisis-2026-2
+python src/menu.py                      # menú interactivo
 ```
-2. Abrir `resultados/resumen.md` y `resultados/<caso>/traza.md`.
+
+```
+  1. Solución base (selección voraz + reparto voraz)
+  2. Variante 1: costos de participación (Khuller et al., 1999)
+  3. Variante 2: T rondas con fallas (uniforme vs. concentrada)
+  4. Variante 3: nodos relacionados (aditivo y competencia)
+  5. Ejecutar todo (1 a 4)
+  0. Salir
+```
+
+Cada opción ejecuta todos los casos de `casos/` y escribe en `resultados/<opción>/`. Luego abrir `resultados/<opción>/resumen.md` y `resultados/<opción>/<caso>/traza.md`.
 
 | Quiero... | Comando |
 |---|---|
-| Ejecutar un solo caso | `python src/ejecutar_casos.py casos/otro.json` |
-| Más repeticiones para el tiempo / otra carpeta de salida | `python src/ejecutar_casos.py -r 10 -o mis_resultados` |
+| Ejecutar una opción sin menú | `python src/menu.py --opcion 2` (código de salida 0 si todas las restricciones se cumplen) |
+| Ejecutar todo sin menú | `python src/menu.py --opcion 5` |
+| Un solo caso / otra carpeta / más repeticiones | `python src/menu.py --opcion 1 casos/otro.json -o mis_resultados -r 10` |
+| Cada parte por separado | `python src/ejecutar_casos.py`, `python src/variante1_costos.py`, `python src/variante2_rondas.py --q 0.3 --simulaciones 500`, `python src/variante3_grafo.py` |
 | Cambiar la función de utilidad (log, sqrt, saturacion, potencia) | `python src/ejecutar_casos.py --utilidad saturacion` (o la clave `funcion_utilidad` del JSON; ver manual §2.2) |
-| Ver todas las opciones | `python src/ejecutar_casos.py --help` |
-| Agregar categorías a un caso que no las trae | `python src/generar_categorias.py caso.json -o caso_con_categorias.json` |
-| Regenerar gráficas del informe (opcional) | `pip install -r requirements.txt` y `python Informe/code/experimentos.py` |
+| Cambiar `q`, `γ`, `h` o el número de simulaciones | clave `parametros_variantes` del JSON (manual §4) |
+| Agregar categorías o costos a un caso que no los trae | `python src/generar_categorias.py caso.json -o caso2.json` y `python src/generar_costos.py caso2.json -o caso3.json` |
+| Probar los exactos y las variantes | `python pruebas/probar_exacto.py` y `python pruebas/probar_variantes.py` |
+| Regenerar gráficas y tablas del informe (opcional) | `pip install -r requirements.txt`, luego `python Informe/code/experimentos.py`, `python Informe/code/experimentos_variantes.py` y `python Informe/code/generar_graficos_tex.py` |
 
 En Windows, si `python` no se reconoce, usar `py`. Para agregar un caso basta con copiar su `.json` a `casos/` y volver a ejecutar; no hay que editar código.
 `matplotlib` (`requirements.txt`) es únicamente para las gráficas del informe.
@@ -28,39 +45,43 @@ En Windows, si `python` no se reconoce, usar `py`. Para agregar un caso basta co
 
 | Qué busco | Dónde |
 |---|---|
-| Manual técnico (algoritmo, código, formatos, limitaciones) | [docs/manual_tecnico.md](docs/manual_tecnico.md) |
-| Informe teórico (LaTeX y PDF) | [Informe/main.pdf](Informe/main.pdf), fuentes en `Informe/tex/` |
+| Reglas del proyecto y observaciones de la evaluación | [AGENTS.md](AGENTS.md), [docs/observaciones_entrega1.md](docs/observaciones_entrega1.md) |
+| Manual técnico (algoritmos, código, formatos, limitaciones) | [docs/manual_tecnico.md](docs/manual_tecnico.md) |
+| Informe teórico (LaTeX y PDF) | [Informe/main.pdf](Informe/main.pdf), fuentes en `Informe/tex/` (variantes en `tex/variantes.tex`) |
 | Casos de entrada | [casos/](casos/) |
-| Resumen de resultados y tiempos | [resultados/resumen.md](resultados/resumen.md) |
-| Salida, tiempo y verificación de un caso | `resultados/<caso>/salida.json` |
-| Traza legible (selección, ganancias marginales, reparto, restricciones) | `resultados/<caso>/traza.md` (misma información en `traza.json`) |
-| Algoritmos del informe (Parte 1 y 2) | [Informe/code/algoritmos.py](Informe/code/algoritmos.py) |
-| Código que aplica la solución a un caso | [src/](src/) |
-| Funciones de utilidad u_i(x) disponibles | [src/utilidades.py](src/utilidades.py) |
-| Agregar categorías a un caso que no las trae | [src/generar_categorias.py](src/generar_categorias.py) (ver manual §4) |
-| Experimentos y gráficas del informe | [Informe/code/experimentos.py](Informe/code/experimentos.py) (requiere `pip install -r requirements.txt`) |
+| Resúmenes de resultados | `resultados/base/resumen.md`, `resultados/variante1_costos/resumen.md`, `resultados/variante2_rondas/resumen.md`, `resultados/variante3_grafo/resumen.md` |
+| Salida, tiempo y verificación de un caso | `resultados/<opción>/<caso>/salida.json` |
+| Traza legible paso a paso | `resultados/<opción>/<caso>/traza.md` (misma información en `traza.json`) |
+| Código | [src/](src/): `menu.py`, `ejecutar_casos.py`, `variante1_costos.py`, `variante2_rondas.py`, `variante3_grafo.py` |
+| Pruebas | [pruebas/](pruebas/) |
+| Experimentos del informe | [Informe/code/](Informe/code/) |
 
-## Resultado del caso incluido (`entrada_G2_red_15_nodos`)
+## Resultados del caso incluido (`entrada_G2_red_15_nodos`)
 
-Los coeficientes de utilidad vienen de la entrada recibida; las **categorías de cada nodo son sintéticas** (la entrada no las traía; se generaron con semilla 2026, ver manual §4).
+Los coeficientes de utilidad, `numero_rondas = 3`, `presupuesto_total_nodo = 18` y el grafo de influencia vienen de la entrada recibida. Las **categorías y los costos de participación son sintéticos** (la entrada no los traía; semilla 2026, ver manual §4). Los parámetros `q`, `γ` y `h` son decisiones del equipo.
 
-- Selección: N03, N10, N08, N09, N01 con f(A) = 20 categorías cubiertas (coincide con el óptimo exacto).
-- Reparto de B = 30 (con la utilidad por defecto `log`): N03=5, N10=8, N08=6, N09=6, N01=5 (utilidad 98.67).
-- Todas las restricciones se cumplen, incluida la coincidencia con las implementaciones de `Informe/code/algoritmos.py`.
-- **Nota:** el algoritmo exacto (referencia para medir al voraz) se hizo por **fuerza bruta** en esta entrega; en la próxima se reemplazará por programación dinámica. Como su costo es exponencial, solo se ejecuta si C(N,k) ≤ 2·10⁶; con más nodos se omite (limitación conocida) y el resultado voraz se entrega igual, sin comparar contra el óptimo.
-- Es la solución **base**: no incluye las variantes (costos de participación distintos, rondas con fallas, nodos relacionados). Si un caso trae esos campos (`grafo`, `numero_rondas`, costos...), se ignoran.
+| Opción | Resultado |
+|---|---|
+| 1 · Base | Voraz: N03, N10, N08, N09, N01 con f(A) = 20; óptimo por programación dinámica f* = 20 (3 391 subproblemas). Reparto de B = 30: N03=5, N10=8, N08=6, N09=6, N01=5 (utilidad 98.67). |
+| 2 · Costos (L = 20) | Voraz modificado f = 19 (garantía ½(1−1/e)), enumeración parcial f = 20 (garantía 1−1/e), óptimo f* = 20. |
+| 3 · Rondas (T = 3, q = 0.1, 200 simulaciones) | Utilidad media: uniforme 294.14, concentrada 291.25; la uniforme gana 154 de 200 comparaciones pareadas. |
+| 4 · Grafo | Aditivo (γ = 0.5): U = 109.17, óptimo. Competencia (γ = 0.3): ignorar la competencia 86.22; voraz consciente y heurística 86.31 = óptimo por enumeración. |
+
+Todas las restricciones se cumplen en las cuatro opciones. Los exactos (programación dinámica y enumeración) son **referencias exponenciales en el peor caso**, porque la selección es NP-difícil; tienen un límite de 2·10⁶ subproblemas o repartos y, si lo superan, el resultado heurístico se entrega igual sin comparar contra el óptimo.
 
 ## Estructura
 
 ```
-VERSION  README.md  requirements.txt
+VERSION  README.md  AGENTS.md  CLAUDE.md  requirements.txt
 casos/        entradas .json
-src/          entrada.py, utilidades.py, solucion.py, verificacion.py, ejecutar_casos.py, generar_categorias.py
-resultados/   generado por ejecutar_casos.py
-docs/         manual_tecnico.md
-Informe/      informe LaTeX, code/ (algoritmos del informe y experimentos)
+src/          menu.py, ejecutar_casos.py (base), variante1_costos.py, variante2_rondas.py, variante3_grafo.py,
+              entrada.py, solucion.py, utilidades.py, verificacion.py, comun.py, generar_categorias.py, generar_costos.py
+pruebas/      probar_exacto.py, probar_variantes.py
+resultados/   base/, variante1_costos/, variante2_rondas/, variante3_grafo/ (generados por menu.py)
+docs/         manual_tecnico.md, observaciones_entrega1.md
+Informe/      informe LaTeX, code/ (algoritmos del informe, experimentos y generador de tablas)
 ```
 
 ## Consistencia de versión
 
-Informe, código, manual y resultados corresponden a la versión de `VERSION`; cada `salida.json`, `traza.*` y `resumen.md` la incluye. Al cambiar el código o los casos, se actualiza `VERSION` y se regeneran los resultados con el comando del paso 1.
+Informe, código, manual y resultados corresponden a la versión de `VERSION`; cada `salida.json`, `traza.*` y `resumen.md` la incluye. Al cambiar el código o los casos, se actualiza `VERSION` y se regeneran los resultados con `python src/menu.py --opcion 5`.

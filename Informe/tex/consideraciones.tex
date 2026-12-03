@@ -8,8 +8,8 @@ Una red de $N$ nodos entrena de forma colaborativa un modelo durante varias rond
 
 Este informe estudia la dificultad computacional de ambas decisiones. Se demuestra que:
 \begin{itemize}
-  \item el \textbf{reparto del presupuesto} (Parte 1) se resuelve de forma exacta en tiempo polinomial con un algoritmo voraz, cuya función de eficiencia es $\Theta(N + B\log N)$ en el peor caso;
-  \item la \textbf{selección de participantes} (Parte 2) es \textbf{NP-difícil}, mediante una reducción desde \MC{}, de modo que no existe un algoritmo exacto de tiempo polinomial a menos que $\mathrm{P}=\mathrm{NP}$; por ello se usa un algoritmo voraz de aproximación con garantía $(1-1/e)$ y costo $\Theta(N\,k)$ evaluaciones.
+  \item el \textbf{reparto del presupuesto} (Parte 1) se resuelve de forma exacta con un algoritmo voraz, cuya función de eficiencia es $\Theta(N + B\log N)$ en el peor caso; con $B$ en binario ese voraz es pseudo-polinomial, y el problema está en P por el método del umbral (Observación~\ref{obs:repB});
+  \item la \textbf{selección de participantes} (Parte 2) es \textbf{NP-difícil}, mediante una reducción desde \MC{}, de modo que no existe un algoritmo exacto de tiempo polinomial a menos que $\mathrm{P}=\mathrm{NP}$. Su óptimo exacto se calcula con \textbf{programación dinámica} sobre los estados $(i,j,C)$, que es exponencial en el peor caso pero polinomial en $N$ cuando el número de categorías $|U|$ es fijo; para instancias grandes se usa un algoritmo voraz de aproximación con garantía $(1-1/e)$ y costo $\Theta(N\,k)$ evaluaciones.
 \end{itemize}
 
 \section{Preliminares}

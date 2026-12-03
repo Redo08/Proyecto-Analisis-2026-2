@@ -2,7 +2,7 @@
 Algoritmos del Subproyecto 2: reparto de presupuesto y selección de participantes.
 
 Parte 1 (reparto):    reparto_voraz      -> exacto, O(N + B log N)
-Parte 2 (selección):  seleccion_exacta   -> exacto, C(N,k) evaluaciones de f
+Parte 2 (selección):  seleccion_exacta   -> exacto por programación dinámica, OPT(i, j, C)
                       seleccion_voraz    -> aproximado (1 - 1/e), N*k evaluaciones de f
 
 La utilidad de la Parte 2 es la de cobertura: f(A) = |unión de S[j] con j en A|.
@@ -49,29 +49,48 @@ def f_cobertura(S, A):
 
 
 # =====================================================================
-# PARTE 2: selección exacta por fuerza bruta (Algoritmo 2 del informe)
+# PARTE 2: selección exacta por programación dinámica (Algoritmo 2 del informe)
 # =====================================================================
 def seleccion_exacta(S, k):
-    """Recorre el árbol incluir / no incluir. Devuelve (v*, A*) y cuántas
-    veces evaluó f (debe ser C(N, k))."""
+    """Resuelve OPT(i, j, C) con memorización:
+         OPT(i, j, C) = |C|                                           si j = 0
+                      = -inf                                          si N - i < j
+                      = max(OPT(i+1, j-1, C | S_i), OPT(i+1, j, C))   en otro caso
+    i = próximo nodo por decidir, j = nodos que faltan, C = categorías cubiertas (máscara de bits;
+    "C | S_i" es la unión).
+    Devuelve (v*, A*, subproblemas): el óptimo, el grupo de menores índices que lo alcanza y
+    cuántos subproblemas (i, j, C) distintos se resolvieron."""
     N = len(S)
-    evaluaciones = [0]
+    bit = {c: b for b, c in enumerate(sorted(set().union(*S), key=str))}
+    M = [sum(1 << bit[c] for c in S[j]) for j in range(N)]       # S_j como máscara de bits
+    memo = {}
 
-    def exacto(i, A):
-        if len(A) == k:                                   # caso 1: cupo lleno (hoja)
-            evaluaciones[0] += 1
-            return f_cobertura(S, A), list(A)
-        quedan, faltan = N - i, k - len(A)                # i va de 0 a N-1 en Python
-        if quedan < faltan:                               # caso 2: poda
-            return -math.inf, []
-        A.append(i)
-        v1, A1 = exacto(i + 1, A)                         # caso 3a: incluir i
-        A.pop()
-        v2, A2 = exacto(i + 1, A)                         # caso 3b: no incluir i
-        return (v1, A1) if v1 >= v2 else (v2, A2)
+    def opt(i, j, C):
+        if j == 0:                                                # caso 1: cupo lleno
+            return C.bit_count()
+        if N - i < j:                                             # caso 2: no alcanzan los nodos
+            return -math.inf
+        if (i, j, C) not in memo:                                 # caso 3: subproblema nuevo
+            memo[(i, j, C)] = max(opt(i + 1, j - 1, C | M[i]),    # incluir el nodo i
+                                  opt(i + 1, j, C))               # no incluir el nodo i
+        return memo[(i, j, C)]
 
-    v, A = exacto(0, [])
-    return v, A, evaluaciones[0]
+    v = opt(0, k, 0)
+    A, C, j = [], 0, k                                            # reconstrucción
+    for i in range(N):
+        if j > 0 and opt(i + 1, j - 1, C | M[i]) >= opt(i + 1, j, C):
+            A.append(i)
+            C |= M[i]
+            j -= 1
+    return v, A, len(memo)
+
+
+def seleccion_exhaustiva(S, k):
+    """Búsqueda exhaustiva (línea base del informe), solo para pruebas: evalúa f en los C(N, k)
+    subconjuntos en orden y devuelve el primero de valor máximo, (v*, A*)."""
+    from itertools import combinations
+    return max(((f_cobertura(S, A), list(A)) for A in combinations(range(len(S)), k)),
+               key=lambda t: t[0])
 
 
 # =====================================================================
