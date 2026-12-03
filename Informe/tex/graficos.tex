@@ -1,208 +1,414 @@
-% {\sloppy
-% \section{Validación experimental}\label{sec:experimentos}
+% ARCHIVO GENERADO por Informe/code/generar_graficos_tex.py a partir de code/resultados.json y
+% code/resultados_variantes.json. No editar las tablas a mano: regenerar con los tres scripts.
+{\sloppy
+\section{Validación experimental}\label{sec:experimentos}
 
-% \subsection{Metodología}
+\subsection{Metodología}
 
-% \paragraph{Implementación.} Los algoritmos están en \texttt{code/algoritmos.py} y siguen línea a línea los Algoritmos~\ref{alg:reparto}, \ref{alg:exacto} y~\ref{alg:voraz}. Los experimentos están en \texttt{code/experimentos.py}, que genera las tablas (\texttt{code/resultados.json}) y las gráficas (\texttt{img/}). Se ejecutaron con Python 3.13 en un procesador Intel Xeon de 2.8\,GHz.
+\paragraph{Implementación.} Los algoritmos de la solución base están en \texttt{code/algoritmos.py} y siguen línea a línea los Algoritmos~\ref{alg:reparto}, \ref{alg:exacto} y~\ref{alg:voraz}; los de las variantes son los mismos módulos de \texttt{src/} que ejecuta el menú. Los experimentos están en \texttt{code/experimentos.py} (base) y \texttt{code/experimentos\_variantes.py} (variantes), que generan los datos (\texttt{code/resultados*.json}) y las gráficas (\texttt{img/}); las tablas de esta sección se escriben automáticamente desde esos datos con \texttt{code/generar\_graficos\_tex.py}. Se ejecutaron con Python 3.13.18.
 
-% \paragraph{Instancias sintéticas (reproducibles).} Todas las instancias se generan con semillas fijas (semilla base $2026$):
-% \begin{itemize}
-%   \item \textbf{Parte 1.} Pesos $w_i\sim U[1,100]$ y utilidad $u_i(x)=w_i\ln(1+x)$, creciente y cóncava, evaluable en $O(1)$.
-%   \item \textbf{Parte 2.} Utilidad de cobertura. Cada nodo $j$ tiene un conjunto $S_j$ de categorías elegidas al azar de un universo $U$, con $|S_j|$ aleatorio entre $s_{\min}$ y $s_{\max}$.
-% \end{itemize}
+\paragraph{Instancias sintéticas (reproducibles).} Todas las instancias se generan con semillas fijas (semilla base $2026$):
+\begin{itemize}
+  \item \textbf{Parte 1.} Pesos $w_i\sim U[1,100]$ y utilidad $u_i(x)=w_i\ln(1+x)$, creciente y cóncava, evaluable en $O(1)$.
+  \item \textbf{Parte 2 y Variante 1.} Utilidad de cobertura. Cada nodo $j$ tiene un conjunto $S_j$ de categorías elegidas al azar de un universo $U$, con $|S_j|$ aleatorio entre $s_{\min}$ y $s_{\max}$; en la Variante 1, costos enteros $c_j\sim U\{1,\dots,5\}$.
+  \item \textbf{Variantes 2 y 3.} El caso recibido y grafos completos con pesos $p_{ij}\sim U[0.2,0.8]$.
+\end{itemize}
 
-% \paragraph{Medición.} Cada punto es la \textbf{mediana} de 5 ejecuciones (3 para el exacto) medidas con \texttt{time.perf\_counter}, con el recolector de basura desactivado durante la medición, como hace \texttt{timeit}. Se usan entre 6 y 7 tamaños por experimento, duplicando el tamaño en cada paso.
+\paragraph{Medición.} Cada punto es la \textbf{mediana} de 5 ejecuciones (3 o 1 en los algoritmos más lentos) medidas con \texttt{time.perf\_counter}, con el recolector de basura desactivado durante la medición, como hace \texttt{timeit}. Se usan al menos 6 tamaños por experimento.
 
-% \paragraph{Contraste con la teoría.} Para cada tamaño se calcula el cociente
-% \[
-% r = \frac{T_{\text{medido}}}{g},
-% \]
-% donde $g$ es la función de la cota $\Theta$ deducida. Si la deducción es correcta, $r$ se mantiene aproximadamente constante al crecer el tamaño. En las gráficas, los puntos son los tiempos medidos y la línea es $c\cdot g$, con $c$ igual a la media geométrica de los cocientes $r$ (ajuste por mínimos cuadrados en escala logarítmica). En escala log--log, un costo $n^a$ se ve como una recta de pendiente $a$.
+\paragraph{Contraste con la teoría.} Para cada tamaño se calcula el cociente
+\[
+r = \frac{T_{\text{medido}}}{g},
+\]
+donde $g$ es la función de la cota deducida. Si la deducción es correcta, $r$ se mantiene aproximadamente constante al crecer el tamaño (y si $g$ es solo una cota superior, $r$ puede bajar, pero no crecer). En las gráficas, los puntos son los tiempos medidos y la línea es $c\cdot g$, con $c$ igual a la media geométrica de los cocientes $r$ (ajuste por mínimos cuadrados en escala logarítmica). En escala log--log, un costo $n^a$ se ve como una recta de pendiente $a$.
 
-% \subsection{Crecimiento teórico}
+\subsection{Crecimiento teórico}
 
-% La Figura~\ref{fig:teorico} compara el número de evaluaciones de $f$ que predicen las cotas de la Sección~\ref{sec:exacto} y la Sección~\ref{sec:voraz} con $k=N/2$.
+La Figura~\ref{fig:teorico} compara el número de evaluaciones de $f$ que predicen las cotas de la Sección~\ref{sec:exacto} y la Sección~\ref{sec:voraz} con $k=N/2$.
 
-% \begin{figure}[H]
-% \centering
-% \begin{tikzpicture}
-% \begin{semilogyaxis}[
-%   width=0.8\linewidth, height=6cm,
-%   xlabel={$N$}, ylabel={evaluaciones de $f$},
-%   legend pos=north west, legend style={font=\small},
-%   grid=major, domain=2:30, samples=29]
-%   \addplot[thick,color=red!70!black] {2^x};
-%   \addlegendentry{$2^N$ (exacto, todos los subconjuntos)}
-%   \addplot[thick,dashed,color=institucional] {x*(x/2)};
-%   \addlegendentry{$N\cdot k$ con $k=N/2$ (voraz)}
-% \end{semilogyaxis}
-% \end{tikzpicture}
-% \caption{Crecimiento teórico (escala logarítmica): exponencial frente a polinomial.}
-% \label{fig:teorico}
-% \end{figure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=0.8\linewidth, height=6cm,
+  xlabel={$N$}, ylabel={evaluaciones de $f$},
+  legend pos=north west, legend style={font=\small},
+  grid=major, domain=2:30, samples=29]
+  \addplot[thick,color=red!70!black] {2^x};
+  \addlegendentry{$2^N$ (búsqueda exhaustiva, todos los subconjuntos)}
+  \addplot[thick,dashed,color=institucional] {x*(x/2)};
+  \addlegendentry{$N\cdot k$ con $k=N/2$ (voraz)}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Crecimiento teórico (escala logarítmica): exponencial frente a polinomial.}
+\label{fig:teorico}
+\end{figure}
 
-% %% ---------------------------------------------------------------------
-% \subsection{Parte 1: reparto voraz}
+%% ---------------------------------------------------------------------
+\subsection{Parte 1: reparto voraz}
 
-% \paragraph{Optimalidad.} Antes de medir tiempos se comprobó el Teorema~\ref{teo:optimo} contra fuerza bruta: en \textbf{200 instancias} pequeñas ($2\le N\le 4$, $1\le B\le 8$) que enumeran todos los repartos con $\sum_i x_i\le B$, el voraz obtuvo la utilidad óptima en \textbf{200 de 200}.
+\paragraph{Optimalidad.} Antes de medir tiempos se comprobó el Teorema~\ref{teo:optimo} contra fuerza bruta: en \textbf{200 instancias} pequeñas ($2\le N\le 4$, $1\le B\le 8$) que enumeran todos los repartos con $\sum_i x_i\le B$, el voraz obtuvo la utilidad óptima en \textbf{200 de 200}.
 
-% \paragraph{Variando $B$ con $N=1000$ fijo.} La teoría predice crecimiento lineal en $B$.
+\paragraph{Variando $B$ con $N$ fijo.} La teoría predice crecimiento lineal en $B$.
 
-% \begin{table}[H]
-% \centering
-% \caption{Parte 1 con $N$ fijo. Teoría: $g(N,B)=N+B\log_2 N$.}
-% \begin{tabular}{rrrr}
-% \toprule
-% \rowcolor{uccielo} $N$ & $B$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
-% \midrule
-% 1\,000 & 10\,000 & 7.7 & $7.66\times10^{-8}$ \\
-% 1\,000 & 20\,000 & 14.6 & $7.31\times10^{-8}$ \\
-% 1\,000 & 40\,000 & 28.8 & $7.20\times10^{-8}$ \\
-% 1\,000 & 80\,000 & 59.1 & $7.41\times10^{-8}$ \\
-% 1\,000 & 160\,000 & 116.0 & $7.27\times10^{-8}$ \\
-% 1\,000 & 320\,000 & 240.2 & $7.53\times10^{-8}$ \\
-% \bottomrule
-% \end{tabular}
-% \end{table}
+\begin{table}[H]
+\centering
+\caption{Parte 1 con $N$ fijo. Teoría: $g(N,B)=N+B\log_2 N$.}
+\begin{tabular}{rrrr}
+\toprule
+\rowcolor{uccielo} $N$ & $B$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+1\,000 & 10\,000 & 6.28 & $6.24\times10^{-8}$ \\
+1\,000 & 20\,000 & 12.3 & $6.16\times10^{-8}$ \\
+1\,000 & 40\,000 & 23.8 & $5.96\times10^{-8}$ \\
+1\,000 & 80\,000 & 49.7 & $6.22\times10^{-8}$ \\
+1\,000 & 160\,000 & 99.4 & $6.23\times10^{-8}$ \\
+1\,000 & 320\,000 & 199.2 & $6.25\times10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% \paragraph{Variando $N$ con $B=10N$.} La teoría predice $\Theta(N + B\log N)=\Theta(N\log N)$.
+\paragraph{Variando $N$ con $B=10N$.} La teoría predice $\Theta(N + B\log N)=\Theta(N\log N)$.
 
-% \begin{table}[H]
-% \centering
-% \caption{Parte 1 con $B=10N$. Teoría: $g(N,B)=N+B\log_2 N$.}
-% \begin{tabular}{rrrr}
-% \toprule
-% \rowcolor{uccielo} $N$ & $B$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
-% \midrule
-% 1\,000 & 10\,000 & 7.5 & $7.47\times10^{-8}$ \\
-% 2\,000 & 20\,000 & 16.0 & $7.24\times10^{-8}$ \\
-% 4\,000 & 40\,000 & 34.2 & $7.09\times10^{-8}$ \\
-% 8\,000 & 80\,000 & 75.8 & $7.25\times10^{-8}$ \\
-% 16\,000 & 160\,000 & 220.2 & $9.79\times10^{-8}$ \\
-% 32\,000 & 320\,000 & 582.1 & $1.21\times10^{-7}$ \\
-% 64\,000 & 640\,000 & 1547.9 & $1.51\times10^{-7}$ \\
-% \bottomrule
-% \end{tabular}
-% \end{table}
+\begin{table}[H]
+\centering
+\caption{Parte 1 con $B=10N$. Teoría: $g(N,B)=N+B\log_2 N$.}
+\begin{tabular}{rrrr}
+\toprule
+\rowcolor{uccielo} $N$ & $B$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+1\,000 & 10\,000 & 6.36 & $6.32\times10^{-8}$ \\
+2\,000 & 20\,000 & 13.4 & $6.06\times10^{-8}$ \\
+4\,000 & 40\,000 & 29.3 & $6.06\times10^{-8}$ \\
+8\,000 & 80\,000 & 60.3 & $5.77\times10^{-8}$ \\
+16\,000 & 160\,000 & 141.6 & $6.29\times10^{-8}$ \\
+32\,000 & 320\,000 & 332.8 & $6.90\times10^{-8}$ \\
+64\,000 & 640\,000 & 829.8 & $8.07\times10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% \begin{figure}[H]
-% \centering
-% \includegraphics[width=0.49\linewidth]{img/reparto_B.png}\hfill
-% \includegraphics[width=0.49\linewidth]{img/reparto_N.png}
-% \caption{Parte 1: tiempo medido (puntos) frente a $c\cdot(N+B\log_2 N)$ (línea), en escala log--log.}
-% \label{fig:reparto}
-% \end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{img/reparto_B.png}\hfill\includegraphics[width=0.49\linewidth]{img/reparto_N.png}
+\caption{Parte 1: tiempo medido (puntos) frente a $c\cdot(N+B\log_2 N)$ (línea), en escala log--log.}
+\label{fig:reparto}
+\end{figure}
 
-% \paragraph{Análisis.} Con $N$ fijo, el cociente $r$ se mantiene en $(7.2$--$7.7)\times10^{-8}$ y la pendiente log--log es 0.99: el tiempo es \textbf{lineal en $B$}, como predice el término $B\log N$. Con $B=10N$, el cociente es estable hasta $N=8000$ y luego crece hasta duplicarse en $N=64\,000$. La causa no es el algoritmo sino la memoria: el análisis supone el modelo RAM, en el que todo acceso cuesta lo mismo, pero cuando el montículo deja de caber en la memoria caché del procesador, cada acceso de \textsc{Extraer-Máximo} e \textsc{Insertar} se vuelve más lento. El crecimiento observado sigue siendo cercano a $N\log N$ (un factor $206$ al multiplicar $N$ por $64$, frente a $102$ predicho, con el factor 2 explicado por la caché) y está muy lejos de un crecimiento cuadrático, que daría un factor $4096$.
+\paragraph{Análisis.} Con $N$ fijo, el cociente $r$ se mantiene entre $5.96$ y $6.25\times10^{-8}$ y la pendiente log--log es 1.00: el tiempo es \textbf{lineal en $B$}, como predice el término $B\log N$. Con $B=10N$, el cociente es estable hasta $N=16\,000$ (entre $5.77\times10^{-8}$ y $6.32\times10^{-8}$) y luego sube hasta $8.07\times10^{-8}$ en $N=64\,000$. La causa no es el algoritmo sino la memoria: el análisis supone el modelo RAM, en el que todo acceso cuesta lo mismo, pero cuando el montículo deja de caber en la memoria caché del procesador, cada \textsc{Extraer-Máximo} e \textsc{Insertar} se vuelve más lento. El crecimiento observado sigue siendo cercano a $N\log N$ (un factor $131$ al multiplicar $N$ por $64$, frente a $102$ predicho) y está muy lejos de un crecimiento cuadrático, que daría un factor $4096$.
 
-% %% ---------------------------------------------------------------------
-% \subsection{Parte 2: selección voraz}
+%% ---------------------------------------------------------------------
+\subsection{Parte 2: selección voraz}
 
-% Universo $|U|=1000$ y $|S_j|\in[10,30]$, de modo que $\tau=O(s)$ con $s\le 30$ constante. La columna ``evaluaciones'' cuenta las ganancias $\Delta_j(A)$ calculadas por el programa, y coincide exactamente con la fórmula $kN-k(k-1)/2$ de la Sección~\ref{sec:voraz}.
+Universo $|U|=1000$ y $|S_j|\in[10,30]$, de modo que $\tau=O(s)$ con $s\le 30$ constante. La columna ``evaluaciones'' cuenta las ganancias $\Delta_j(A)$ calculadas por el programa, y coincide exactamente con la fórmula $kN-k(k-1)/2$ de la Sección~\ref{sec:voraz}.
 
-% \begin{table}[H]
-% \centering
-% \caption{Selección voraz con $k=20$ fijo. Teoría: $g=kN-k(k-1)/2$.}
-% \begin{tabular}{rrrrr}
-% \toprule
-% \rowcolor{uccielo} $N$ & $k$ & evaluaciones & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
-% \midrule
-% 500 & 20 & 9\,810 & 11.7 & $1.19\times10^{-6}$ \\
-% 1\,000 & 20 & 19\,810 & 24.2 & $1.22\times10^{-6}$ \\
-% 2\,000 & 20 & 39\,810 & 53.5 & $1.34\times10^{-6}$ \\
-% 4\,000 & 20 & 79\,810 & 104.2 & $1.31\times10^{-6}$ \\
-% 8\,000 & 20 & 159\,810 & 209.0 & $1.31\times10^{-6}$ \\
-% 16\,000 & 20 & 319\,810 & 416.9 & $1.30\times10^{-6}$ \\
-% \bottomrule
-% \end{tabular}
-% \end{table}
+\begin{table}[H]
+\centering
+\caption{Selección voraz con $k=20$ fijo. Teoría: $g=kN-k(k-1)/2$.}
+\begin{tabular}{rrrrr}
+\toprule
+\rowcolor{uccielo} $N$ & $k$ & evaluaciones & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+500 & 20 & 9\,810 & 10.9 & $1.11\times10^{-6}$ \\
+1\,000 & 20 & 19\,810 & 22.8 & $1.15\times10^{-6}$ \\
+2\,000 & 20 & 39\,810 & 45.5 & $1.14\times10^{-6}$ \\
+4\,000 & 20 & 79\,810 & 90.5 & $1.13\times10^{-6}$ \\
+8\,000 & 20 & 159\,810 & 188.4 & $1.18\times10^{-6}$ \\
+16\,000 & 20 & 319\,810 & 400.9 & $1.25\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% \begin{table}[H]
-% \centering
-% \caption{Selección voraz con $N=2000$ fijo. Teoría: $g=kN-k(k-1)/2$.}
-% \begin{tabular}{rrrrr}
-% \toprule
-% \rowcolor{uccielo} $N$ & $k$ & evaluaciones & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
-% \midrule
-% 2\,000 & 10 & 19\,955 & 27.2 & $1.37\times10^{-6}$ \\
-% 2\,000 & 20 & 39\,810 & 51.4 & $1.29\times10^{-6}$ \\
-% 2\,000 & 40 & 79\,220 & 84.2 & $1.06\times10^{-6}$ \\
-% 2\,000 & 80 & 156\,840 & 141.3 & $9.01\times10^{-7}$ \\
-% 2\,000 & 160 & 307\,280 & 248.9 & $8.10\times10^{-7}$ \\
-% 2\,000 & 320 & 588\,960 & 462.7 & $7.86\times10^{-7}$ \\
-% \bottomrule
-% \end{tabular}
-% \end{table}
+\begin{table}[H]
+\centering
+\caption{Selección voraz con $N=2000$ fijo. Teoría: $g=kN-k(k-1)/2$.}
+\begin{tabular}{rrrrr}
+\toprule
+\rowcolor{uccielo} $N$ & $k$ & evaluaciones & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+2\,000 & 10 & 19\,955 & 26.6 & $1.33\times10^{-6}$ \\
+2\,000 & 20 & 39\,810 & 47.7 & $1.20\times10^{-6}$ \\
+2\,000 & 40 & 79\,220 & 84.9 & $1.07\times10^{-6}$ \\
+2\,000 & 80 & 156\,840 & 138.4 & $8.83\times10^{-7}$ \\
+2\,000 & 160 & 307\,280 & 250.9 & $8.16\times10^{-7}$ \\
+2\,000 & 320 & 588\,960 & 442.6 & $7.51\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% \begin{figure}[H]
-% \centering
-% \includegraphics[width=0.49\linewidth]{img/voraz_N.png}\hfill
-% \includegraphics[width=0.49\linewidth]{img/voraz_k.png}
-% \caption{Selección voraz: tiempo medido frente a $c\cdot(kN-k(k-1)/2)$, en escala log--log.}
-% \label{fig:voraz}
-% \end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{img/voraz_N.png}\hfill\includegraphics[width=0.49\linewidth]{img/voraz_k.png}
+\caption{Selección voraz: tiempo medido frente a $c\cdot(kN-k(k-1)/2)$, en escala log--log.}
+\label{fig:voraz}
+\end{figure}
 
-% \paragraph{Análisis.} Con $k$ fijo, $r$ es prácticamente constante ($\approx1.3\times10^{-6}$\,s por evaluación) y la pendiente log--log es 1.03: el tiempo es \textbf{lineal en $N$}. Con $N$ fijo, la pendiente es 0.82, algo menor que 1, y $r$ baja de $1.4$ a $0.8\times10^{-6}$. La razón es que $\tau=O(s)$ es una cota superior: cuando $k$ es grande casi todas las categorías ya están cubiertas, y calcular $S_j\setminus C(A)$ produce conjuntos pequeños, que son más baratos de construir. El número de evaluaciones sí sigue exactamente $\Theta(Nk)$.
+\paragraph{Análisis.} Con $k$ fijo, $r$ es prácticamente constante (entre $1.11$ y $1.25\times10^{-6}$\,s por evaluación) y la pendiente log--log es 1.04: el tiempo es \textbf{lineal en $N$}. Con $N$ fijo, la pendiente es 0.81, algo menor que 1, y $r$ baja de $1.33\times10^{-6}$ a $7.51\times10^{-7}$. La razón es que $\tau=O(s)$ es una cota superior: cuando $k$ es grande casi todas las categorías ya están cubiertas, y calcular $S_j\setminus C(A)$ produce conjuntos pequeños, que son más baratos de construir. El número de evaluaciones sí sigue exactamente $\Theta(Nk)$.
 
-% %% ---------------------------------------------------------------------
-% \subsection{Parte 2: selección exacta}
+%% ---------------------------------------------------------------------
+\subsection{Parte 2: selección exacta por programación dinámica}
 
-% Instancias con $|U|=60$, $|S_j|\in[3,8]$ y $k=N/2$, el caso más costoso (Lema~\ref{lem:binom}). Cada hoja calcula $f$ desde cero con $\tau=O(k\,s)$, así que se compara contra $g=\binom{N}{k}\cdot k$.
+El Teorema~\ref{teo:efpd} predice que el tiempo es proporcional al número de subproblemas, $T=\Theta(P)$ para $|U|$ y $s$ acotados, con $P$ entre $(N-k+1)k$ y $\min\{Nk2^{|U|},\,I(N,k)\}$. Se midieron dos familias con $k=N/2$: una donde casi todas las coberturas parciales son distintas ($|U|=60\ge N$, $|S_j|\in[3,8]$), cercana al peor caso $P=I(N,k)$, y otra con pocas categorías ($|U|=10$, $|S_j|\in[2,5]$), donde muchas coberturas se repiten.
 
-% \begin{table}[H]
-% \centering
-% \caption{Selección exacta con $k=N/2$. Teoría: $\binom{N}{k}$ evaluaciones; $g=\binom{N}{k}\,k$.}
-% \begin{tabular}{rrrrrr}
-% \toprule
-% \rowcolor{uccielo} $N$ & $k$ & $\binom{N}{k}$ & evaluaciones & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
-% \midrule
-% 8 & 4 & 70 & 70 & 0.204 & $7.29\times10^{-7}$ \\
-% 10 & 5 & 252 & 252 & 0.458 & $3.63\times10^{-7}$ \\
-% 12 & 6 & 924 & 924 & 1.5 & $2.70\times10^{-7}$ \\
-% 14 & 7 & 3\,432 & 3\,432 & 5.7 & $2.38\times10^{-7}$ \\
-% 16 & 8 & 12\,870 & 12\,870 & 22.6 & $2.20\times10^{-7}$ \\
-% 18 & 9 & 48\,620 & 48\,620 & 96.2 & $2.20\times10^{-7}$ \\
-% 20 & 10 & 184\,756 & 184\,756 & 371.8 & $2.01\times10^{-7}$ \\
-% \bottomrule
-% \end{tabular}
-% \end{table}
+\begin{table}[H]
+\centering
+\caption{Programación dinámica, peor caso práctico ($|U|=60$). Teoría: $P\le I(N,k)$; $g=I(N,k)$.}
+\begin{tabular}{rrrrrrr}
+\toprule
+\rowcolor{uccielo} $N$ & $k$ & $\binom{N}{k}$ & $I(N,k)$ & $P$ medido & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+8 & 4 & 70 & 125 & 125 & 0.12 & $9.72\times10^{-7}$ \\
+10 & 5 & 252 & 461 & 460 & 0.27 & $5.78\times10^{-7}$ \\
+12 & 6 & 924 & 1\,715 & 1\,690 & 0.77 & $4.46\times10^{-7}$ \\
+14 & 7 & 3\,432 & 6\,434 & 6\,434 & 2.65 & $4.12\times10^{-7}$ \\
+16 & 8 & 12\,870 & 24\,309 & 23\,082 & 9.05 & $3.72\times10^{-7}$ \\
+18 & 9 & 48\,620 & 92\,377 & 84\,322 & 33.7 & $3.65\times10^{-7}$ \\
+20 & 10 & 184\,756 & 352\,715 & 314\,011 & 148.9 & $4.22\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% \begin{figure}[H]
-% \centering
-% \includegraphics[width=0.6\linewidth]{img/exacto.png}
-% \caption{Selección exacta: tiempo medido frente a $c\cdot\binom{N}{N/2}\frac{N}{2}$ (escala semilogarítmica).}
-% \label{fig:exacto}
-% \end{figure}
+\begin{table}[H]
+\centering
+\caption{Programación dinámica con pocas categorías ($|U|=10$). Teoría: $P\le N\,k\,2^{|U|}$; $g=P$.}
+\begin{tabular}{rrrrrrr}
+\toprule
+\rowcolor{uccielo} $N$ & $k$ & $\binom{N}{k}$ & $N\,k\,2^{|U|}$ & $P$ medido & $T_{\text{medido}}$ (ms) & $r=T/P$ \\
+\midrule
+10 & 5 & 252 & 51\,200 & 253 & 0.15 & $6.04\times10^{-7}$ \\
+15 & 7 & 6\,435 & 107\,520 & 928 & 0.45 & $4.87\times10^{-7}$ \\
+20 & 10 & 184\,756 & 204\,800 & 2\,123 & 1.12 & $5.28\times10^{-7}$ \\
+25 & 12 & 5\,200\,300 & 307\,200 & 3\,264 & 1.52 & $4.64\times10^{-7}$ \\
+30 & 15 & $1.55\times10^{8}$ & 460\,800 & 8\,942 & 3.97 & $4.44\times10^{-7}$ \\
+35 & 17 & $4.54\times10^{9}$ & 609\,280 & 13\,862 & 6.74 & $4.86\times10^{-7}$ \\
+40 & 20 & $1.38\times10^{11}$ & 819\,200 & 12\,541 & 5.79 & $4.62\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% \paragraph{Análisis.} El número de evaluaciones medido es \textbf{exactamente} $\binom{N}{k}$ en todos los casos, como predice la recurrencia de Pascal. En escala semilogarítmica los puntos forman casi una recta: cada vez que $N$ aumenta en 2, el tiempo se multiplica aproximadamente por 4, es decir, crece como $2^N$. Pasar de $N=8$ a $N=20$ multiplica el tiempo por más de $1800$. El cociente $r$ es mayor para $N$ pequeño, donde dominan los costos fijos de las llamadas recursivas, y se estabiliza en $\approx2.2\times10^{-7}$ a partir de $N=14$. Extrapolando, $N=40$ con $k=20$ requeriría $\binom{40}{20}\approx1.4\times10^{11}$ evaluaciones, varios días de cómputo, mientras que el voraz resuelve $N=16\,000$ en menos de medio segundo.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{img/exacto.png}\hfill\includegraphics[width=0.49\linewidth]{img/exacto_U.png}
+\caption{Programación dinámica: tiempo medido frente a $c\cdot g$. Izquierda: peor caso práctico (escala semilogarítmica). Derecha: $|U|=10$ (escala log--log).}
+\label{fig:exacto}
+\end{figure}
 
-% %% ---------------------------------------------------------------------
-% \subsection{Parte 2: verificación de la cota \texorpdfstring{$(1-1/e)$}{(1-1/e)}}
+\paragraph{Análisis.} En las dos familias el cociente tiempo/subproblema queda en el mismo orden de magnitud: con $P\ge2\,000$ se mantiene entre $3.65$ y $5.28\times10^{-7}$\,s, y los valores mayores aparecen solo en las instancias más pequeñas (menos de un milisegundo), donde pesan los costos fijos y el ruido de medición. Esto confirma $T=\Theta(P)$. Con $|U|=60$, $P$ está entre el 89\,\% y el 100\,\% de $I(N,k)$: casi no hay subproblemas repetidos y el crecimiento es exponencial, cerca de $\times4$ cada vez que $N$ sube 2, como en la búsqueda exhaustiva. Con $|U|=10$ el comportamiento cambia: $P$ queda muy por debajo de $N\,k\,2^{10}$ y en $N=40$ la programación dinámica encuentra el óptimo con 12\,541 subproblemas en 5.79\,ms, mientras que la búsqueda exhaustiva necesitaría $\binom{40}{20}\approx1.38\times10^{11}$ evaluaciones. Es la predicción del Lema~\ref{lem:subproblemas}: el costo exponencial se traslada de $N$ a $|U|$, pero no desaparece.
 
-% Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó calculando el óptimo por fuerza bruta. Para cada configuración $(N,k)$ se generaron 100 instancias con $|U|=25$ y $|S_j|\in[2,7]$, y se calculó la razón $f(A_g)/f(A^*)$.
+%% ---------------------------------------------------------------------
+\subsection{Parte 2: verificación de la cota \texorpdfstring{$(1-1/e)$}{(1-1/e)}}
 
-% \begin{table}[H]
-% \centering
-% \caption{Razón entre la utilidad del voraz y la óptima (100 instancias por fila).}
-% \begin{tabular}{rrrrrr}
-% \toprule
-% \rowcolor{uccielo} $N$ & $k$ & instancias & razón mínima & razón media & veces óptimo \\
-% \midrule
-% 10 & 3 & 100 & 0.875 & 0.984 & 80 \\
-% 12 & 4 & 100 & 0.895 & 0.985 & 76 \\
-% 14 & 5 & 100 & 0.905 & 0.986 & 71 \\
-% 16 & 6 & 100 & 0.909 & 0.985 & 71 \\
-% 18 & 6 & 100 & 0.913 & 0.979 & 62 \\
-% \bottomrule
-% \end{tabular}
-% \end{table}
+Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó calculando el óptimo exacto con la programación dinámica (Algoritmo~\ref{alg:exacto}). Para cada configuración $(N,k)$ se generaron 100 instancias con $|U|=25$ y $|S_j|\in[2,7]$, y se calculó la razón $f(A_g)/f(A^*)$.
 
-% \begin{figure}[H]
-% \centering
-% \includegraphics[width=0.65\linewidth]{img/razon.png}
-% \caption{Razón media y mínima frente a la cota $1-1/e$.}
-% \label{fig:razon}
-% \end{figure}
+\begin{table}[H]
+\centering
+\caption{Razón entre la utilidad del voraz y la óptima (100 instancias por fila).}
+\begin{tabular}{rrrrrr}
+\toprule
+\rowcolor{uccielo} $N$ & $k$ & instancias & razón mínima & razón media & veces óptimo \\
+\midrule
+10 & 3 & 100 & 0.875 & 0.984 & 80 \\
+12 & 4 & 100 & 0.895 & 0.985 & 76 \\
+14 & 5 & 100 & 0.905 & 0.986 & 71 \\
+16 & 6 & 100 & 0.909 & 0.985 & 71 \\
+18 & 6 & 100 & 0.913 & 0.979 & 62 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% \paragraph{Análisis.} En las 500 instancias la razón fue siempre mayor que $1-1/e\approx0.632$; la peor fue $0.875$. La cota se cumple con amplio margen: es una garantía para el peor caso posible, y las instancias aleatorias están lejos de ese peor caso. El voraz no siempre es óptimo: falló entre el 20\,\% y el 38\,\% de las veces, lo cual es consistente con la NP-dureza. Un ejemplo pequeño donde falla es $S_1=\{1,2,3,4\}$, $S_2=\{1,2,5\}$, $S_3=\{3,4,6\}$ con $k=2$: el voraz elige $S_1$ primero y obtiene $5$, mientras que el óptimo $\{S_2,S_3\}$ cubre $6$ (razón $5/6$).
-% }
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{img/razon.png}
+\caption{Razón media y mínima frente a la cota $1-1/e$.}
+\label{fig:razon}
+\end{figure}
+
+\paragraph{Análisis.} En las 500 instancias la razón fue siempre mayor que $1-1/e\approx0.632$; la peor fue $0.875$. La cota se cumple con amplio margen: es una garantía para el peor caso posible, y las instancias aleatorias están lejos de ese peor caso. El voraz no siempre es óptimo: falló entre el 20\,\% y el 38\,\% de las veces, lo cual es consistente con la NP-dureza. Un ejemplo pequeño donde falla es $S_1=\{1,2,3,4\}$, $S_2=\{1,2,5\}$, $S_3=\{3,4,6\}$ con $k=2$: el voraz elige $S_1$ primero y obtiene $5$, mientras que el óptimo $\{S_2,S_3\}$ cubre $6$ (razón $5/6$).
+
+%% ---------------------------------------------------------------------
+\subsection{Variante 1: costos de participación}\label{sec:exp_v1}
+
+\paragraph{Calidad.} Para cada $N$ se generaron 100 instancias con $|U|=25$, $|S_j|\in[2,7]$, $c_j\in\{1,\dots,5\}$ y $L=\mathrm{round}(N\bar c/3)$, y se compararon los dos algoritmos de \textcite{khuller1999} con el óptimo de la programación dinámica $\OPT(i,b,C)$.
+
+\begin{table}[H]
+\centering
+\caption{Variante 1: razón frente al óptimo (100 instancias por fila).}
+\begin{tabular}{rrrrrrr}
+\toprule
+\rowcolor{uccielo} $N$ & instancias & \shortstack{mín.\\modificado} & \shortstack{media\\modificado} & \shortstack{óptimo\\modificado} & \shortstack{mín.\\enumeración} & \shortstack{óptimo\\enumeración} \\
+\midrule
+8 & 100 & 0.833 & 0.983 & 79 & 1.000 & 100 \\
+10 & 100 & 0.867 & 0.976 & 67 & 1.000 & 100 \\
+12 & 100 & 0.895 & 0.983 & 72 & 0.947 & 99 \\
+14 & 100 & 0.905 & 0.986 & 74 & 1.000 & 100 \\
+16 & 100 & 0.905 & 0.986 & 72 & 1.000 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{img/v1_razon.png}
+\caption{Variante 1: peor razón observada frente a las garantías $\frac12(1-\frac1e)$ y $1-1/e$.}
+\label{fig:v1razon}
+\end{figure}
+
+\paragraph{Tiempo.} El voraz modificado se midió con $|U|=20N$ (la cobertura no se satura y el ciclo recorre todos los candidatos, que es el peor caso del teorema) y $L=10$; la enumeración parcial con $|U|=25$. Para la enumeración se toma $g=\binom N3N^2$, la cota del Teorema~\ref{teo:enum}.
+
+\begin{table}[H]
+\centering
+\caption{Variante 1, voraz modificado. Teoría: $g=N^2$.}
+\begin{tabular}{rrr}
+\toprule
+\rowcolor{uccielo} $N$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+100 & 1.46 & $1.46\times10^{-7}$ \\
+200 & 4.96 & $1.24\times10^{-7}$ \\
+300 & 11.8 & $1.31\times10^{-7}$ \\
+400 & 22.8 & $1.43\times10^{-7}$ \\
+500 & 37.9 & $1.52\times10^{-7}$ \\
+600 & 55.9 & $1.55\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Variante 1, enumeración parcial. Teoría: $g=\binom N3 N^2$.}
+\begin{tabular}{rrrr}
+\toprule
+\rowcolor{uccielo} $N$ & $g$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+10 & 12\,000 & 1.25 & $1.04\times10^{-7}$ \\
+13 & 48\,334 & 5.28 & $1.09\times10^{-7}$ \\
+16 & 143\,360 & 15.8 & $1.10\times10^{-7}$ \\
+19 & 349\,809 & 32.6 & $9.32\times10^{-8}$ \\
+22 & 745\,360 & 45.8 & $6.15\times10^{-8}$ \\
+25 & 1\,437\,500 & 86.3 & $6.01\times10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{img/v1_tiempo_mod.png}\hfill\includegraphics[width=0.49\linewidth]{img/v1_tiempo_enum.png}
+\caption{Variante 1: tiempo medido frente a $c\cdot g$ (log--log).}
+\label{fig:v1tiempo}
+\end{figure}
+
+\paragraph{Análisis.} En las 500 instancias el voraz modificado nunca bajó de $0.833$ y la enumeración parcial de $0.947$, muy por encima de las garantías $0.316$ y $0.632$. La enumeración fue óptima en 499 de 500 instancias y el voraz modificado en 364: la enumeración paga su costo con mejor calidad. En tiempo, el voraz modificado tiene pendiente log--log 2.04 y cociente $r$ estable, como predice $O(N^2)$. La enumeración parcial tiene pendiente 4.62 y $r$ decreciente: $O(N^5)$ es una cota superior, porque con $L$ fijo en proporción a $N$ cada voraz desde una semilla termina antes de recorrer los $N$ candidatos, y muchas semillas de 3 nodos no caben en $L$.
+
+%% ---------------------------------------------------------------------
+\subsection{Variante 2: \texorpdfstring{$T$}{T} rondas con fallas}\label{sec:exp_v2}
+
+\paragraph{Comparación de políticas.} Para cada probabilidad de falla $q$ se hicieron 200 simulaciones con números aleatorios comunes (semillas $2026,\dots,2225$), en el caso recibido y en una instancia sintética con más rondas ($N=30$, $k=5$, $B=30$, $T=10$, $P_i=30$).
+
+\begin{table}[H]
+\centering
+\caption{Variante 2: utilidad total media (desviación estándar) y comparación pareada en 200 simulaciones.}
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{uccielo} instancia & $q$ & uniforme & concentrada & \shortstack{gana\\uniforme} & \shortstack{gana\\concentrada} \\
+\midrule
+caso recibido & 0.0 & 294.8 (0.0) & 289.5 (0.0) & 200 & 0 \\
+ & 0.1 & 294.1 (2.9) & 291.2 (3.0) & 154 & 46 \\
+ & 0.2 & 292.3 (5.1) & 290.7 (4.8) & 118 & 82 \\
+ & 0.3 & 290.6 (6.9) & 289.8 (6.7) & 91 & 109 \\
+ & 0.5 & 285.7 (13.3) & 286.3 (11.8) & 46 & 154 \\
+sintética & 0.0 & 707.0 (0.0) & 966.8 (0.0) & 0 & 200 \\
+ & 0.1 & 805.7 (43.2) & 996.1 (14.1) & 0 & 200 \\
+ & 0.2 & 859.3 (39.5) & 1010.4 (20.6) & 0 & 200 \\
+ & 0.3 & 889.6 (30.2) & 1017.2 (23.6) & 0 & 200 \\
+ & 0.5 & 921.2 (24.2) & 1030.5 (24.7) & 0 & 200 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/v2_politicas.png}
+\caption{Variante 2: utilidad total media ($\pm$ una desviación estándar) según la probabilidad de falla.}
+\label{fig:v2}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Variante 2: una simulación con $N=30$, $k=5$, $B=30$ y $P_i=6T$. Teoría: lineal en $T$, $g=T$.}
+\begin{tabular}{rrr}
+\toprule
+\rowcolor{uccielo} $T$ & $T_{\text{medido}}$ (ms) & $r=T_{\text{medido}}/T$ \\
+\midrule
+5 & 0.40 & $7.92\times10^{-5}$ \\
+10 & 0.67 & $6.73\times10^{-5}$ \\
+20 & 1.36 & $6.80\times10^{-5}$ \\
+40 & 2.58 & $6.45\times10^{-5}$ \\
+80 & 4.89 & $6.11\times10^{-5}$ \\
+160 & 9.99 & $6.24\times10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{img/v2_tiempo.png}
+\caption{Variante 2: tiempo de una simulación frente a $c\cdot T$ (log--log).}
+\label{fig:v2tiempo}
+\end{figure}
+
+\paragraph{Análisis.} La mejor política \textbf{depende de la instancia}. En el caso recibido ($T=3$, $P_i=18$) la uniforme gana con pocas fallas (con $q=0$ gana las 200 simulaciones, $294.8$ frente a $289.5$), pero a partir de $q=0.3$ la concentrada gana la mayoría de las comparaciones pareadas. La razón es la concavidad: repartir el gasto de un nodo entre rondas da más utilidad que concentrarlo, pero si el nodo puede fallar más adelante, lo que guardó para esas rondas se pierde, y gastarlo pronto es un seguro contra la falla. En la instancia sintética la concentrada gana siempre (por ejemplo $966.8$ frente a $707.0$ con $q=0$). Allí el presupuesto de cada ronda ($B=30$) es mucho mayor que lo que la política uniforme deja gastar a $k=5$ nodos ($\lceil30/10\rceil=3$ cada uno), así que la uniforme desperdicia presupuesto de ronda: gasta en promedio el 17\,\% del total frente al 33\,\% de la concentrada. La concentrada, en cambio, agota pronto a los mejores nodos, y en las rondas siguientes la selección pasa a otros nodos que todavía tienen presupuesto. Por la misma razón, en la sintética la utilidad media \emph{crece} con $q$: las fallas obligan a rotar los participantes y se usa el presupuesto de más nodos. En tiempo, la simulación es lineal en $T$ (pendiente 0.93, $r$ estable), como predice $O(T(Nks+N+B\log k))$.
+
+%% ---------------------------------------------------------------------
+\subsection{Variante 3: nodos relacionados}\label{sec:exp_v3}
+
+\paragraph{Calidad en el caso de competencia.} Para cada configuración se generaron 100 instancias con $u_i(x)=w_i\ln(1+x)$, $w_i\sim U[1,15]$ y un grafo completo con $p_{ij}\sim U[0.2,0.8]$, y se compararon las tres estrategias con el óptimo por enumeración. En las mismas instancias se verificó el Teorema~\ref{teo:aditivo}: en el caso aditivo el voraz sobre $v_j$ dio el óptimo de la enumeración en todas.
+
+\begin{table}[H]
+\centering
+\caption{Variante 3 (competencia): razón frente al óptimo (100 instancias por fila).}
+\begin{tabular}{rrrrrrrr}
+\toprule
+\rowcolor{uccielo} $k$ & $B$ & $\gamma$ & \shortstack{mín.\\ignora} & \shortstack{media\\ignora} & \shortstack{mín.\\consciente} & \shortstack{óptimo\\consciente} & \shortstack{óptimo\\heurística} \\
+\midrule
+3 & 12 & 0.3 & 0.981 & 0.997 & 1.000 & 100 & 100 \\
+4 & 12 & 0.3 & 0.977 & 0.996 & 1.000 & 99 & 100 \\
+5 & 10 & 0.3 & 0.977 & 0.996 & 1.000 & 100 & 100 \\
+3 & 12 & 0.8 & 0.840 & 0.959 & 0.964 & 80 & 100 \\
+4 & 12 & 0.8 & 0.809 & 0.956 & 0.976 & 79 & 99 \\
+5 & 10 & 0.8 & 0.841 & 0.958 & 0.978 & 73 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{img/v3_razon.png}
+\caption{Variante 3 (competencia): peor razón observada de cada estrategia.}
+\label{fig:v3razon}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Variante 3, voraz consciente con $k=10$. Teoría: $g=Bk$.}
+\begin{tabular}{rrrr}
+\toprule
+\rowcolor{uccielo} $B$ & $k$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+250 & 10 & 1.27 & $5.10\times10^{-7}$ \\
+500 & 10 & 2.48 & $4.95\times10^{-7}$ \\
+1\,000 & 10 & 5.07 & $5.07\times10^{-7}$ \\
+2\,000 & 10 & 9.98 & $4.99\times10^{-7}$ \\
+4\,000 & 10 & 19.4 & $4.84\times10^{-7}$ \\
+8\,000 & 10 & 37.4 & $4.68\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{img/v3_tiempo.png}
+\caption{Variante 3: tiempo del voraz consciente frente a $c\cdot Bk$ (log--log).}
+\label{fig:v3tiempo}
+\end{figure}
+
+\paragraph{Análisis.} El caso aditivo fue óptimo en 600 de 600 instancias, como garantiza el teorema. En el caso de competencia, ignorar la interacción cuesta poco cuando es débil ($\gamma=0.3$: peor razón $0.977$), pero mucho cuando es fuerte ($\gamma=0.8$: peor razón $0.809$). El voraz consciente mejora mucho (peor razón $0.964$), aunque con $\gamma=0.8$ solo es óptimo en 73 a 80 de cada 100 instancias, lo que confirma el Teorema~\ref{teo:contraejemplo}: no es un algoritmo exacto. La búsqueda local corrige casi todos esos casos: la heurística fue óptima en 599 de 600 instancias y su peor razón fue $0.9997$. Como no tiene garantía demostrada, estos números describen su comportamiento en estas instancias, no una cota. En tiempo, el voraz consciente es lineal en $B$ (pendiente 0.98, $r$ estable), como predice $O(Bk)$.
+}

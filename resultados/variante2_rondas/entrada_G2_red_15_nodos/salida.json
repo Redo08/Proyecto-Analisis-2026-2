@@ -1,0 +1,317 @@
+{
+  "version": "1.3.0",
+  "variante": "2: T rondas con fallas",
+  "caso": "entrada_G2_red_15_nodos",
+  "parametros": {
+    "N": 15,
+    "k": 5,
+    "B": 30,
+    "T": 3,
+    "presupuesto_total_nodo": {
+      "N01": 18,
+      "N02": 18,
+      "N03": 18,
+      "N04": 18,
+      "N05": 18,
+      "N06": 18,
+      "N07": 18,
+      "N08": 18,
+      "N09": 18,
+      "N10": 18,
+      "N11": 18,
+      "N12": 18,
+      "N13": 18,
+      "N14": 18,
+      "N15": 18
+    },
+    "q": 0.1,
+    "semilla_fallas": 2026,
+    "simulaciones_comparacion": 200,
+    "funcion_utilidad": {
+      "tipo": "log",
+      "formula": "w_i*ln(1+x)"
+    }
+  },
+  "entorno": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+  },
+  "tiempo": {
+    "simulacion_uniforme_mediana_s": 0.00014253099993766227,
+    "simulacion_concentrada_mediana_s": 0.00013704299999517389,
+    "repeticiones": 5
+  },
+  "fallas_simulacion_trazada": {
+    "ronda_1": [],
+    "ronda_2": [
+      "N15"
+    ],
+    "ronda_3": [
+      "N08"
+    ]
+  },
+  "simulacion_trazada": {
+    "uniforme": {
+      "utilidad_total": 292.86763423348503,
+      "cobertura_total": 59.0,
+      "fraccion_gastada": 0.3333333333333333,
+      "rondas": [
+        {
+          "ronda": 1,
+          "elegidos": [
+            "N03",
+            "N10",
+            "N08",
+            "N09",
+            "N01"
+          ],
+          "x": {
+            "N03": 6,
+            "N10": 6,
+            "N08": 6,
+            "N09": 6,
+            "N01": 6
+          },
+          "utilidad": 98.26846252729331,
+          "f": 20
+        },
+        {
+          "ronda": 2,
+          "elegidos": [
+            "N03",
+            "N10",
+            "N08",
+            "N09",
+            "N01"
+          ],
+          "x": {
+            "N03": 6,
+            "N10": 6,
+            "N08": 6,
+            "N09": 6,
+            "N01": 6
+          },
+          "utilidad": 98.26846252729331,
+          "f": 20
+        },
+        {
+          "ronda": 3,
+          "elegidos": [
+            "N03",
+            "N10",
+            "N06",
+            "N13",
+            "N01"
+          ],
+          "x": {
+            "N03": 6,
+            "N10": 6,
+            "N06": 7,
+            "N13": 5,
+            "N01": 6
+          },
+          "utilidad": 96.33070917889843,
+          "f": 19
+        }
+      ]
+    },
+    "concentrada": {
+      "utilidad_total": 288.1391143911678,
+      "cobertura_total": 59.0,
+      "fraccion_gastada": 0.3333333333333333,
+      "rondas": [
+        {
+          "ronda": 1,
+          "elegidos": [
+            "N03",
+            "N10",
+            "N08",
+            "N09",
+            "N01"
+          ],
+          "x": {
+            "N03": 5,
+            "N10": 8,
+            "N08": 6,
+            "N09": 6,
+            "N01": 5
+          },
+          "utilidad": 98.6717094730168,
+          "f": 20
+        },
+        {
+          "ronda": 2,
+          "elegidos": [
+            "N03",
+            "N10",
+            "N08",
+            "N09",
+            "N01"
+          ],
+          "x": {
+            "N03": 5,
+            "N10": 8,
+            "N08": 6,
+            "N09": 6,
+            "N01": 5
+          },
+          "utilidad": 98.6717094730168,
+          "f": 20
+        },
+        {
+          "ronda": 3,
+          "elegidos": [
+            "N03",
+            "N10",
+            "N06",
+            "N13",
+            "N01"
+          ],
+          "x": {
+            "N03": 7,
+            "N10": 2,
+            "N06": 9,
+            "N13": 6,
+            "N01": 6
+          },
+          "utilidad": 90.79569544513423,
+          "f": 19
+        }
+      ]
+    }
+  },
+  "comparacion_politicas": {
+    "uniforme": {
+      "utilidad_media": 294.14158074348376,
+      "utilidad_desv": 2.946374352079046,
+      "cobertura_media": 59.01,
+      "fraccion_gastada_media": 0.3333333333333333
+    },
+    "concentrada": {
+      "utilidad_media": 291.24457870017847,
+      "utilidad_desv": 3.005459792653608,
+      "cobertura_media": 59.01,
+      "fraccion_gastada_media": 0.3333333333333333
+    },
+    "pareado": {
+      "uniforme_mejor": 154,
+      "concentrada_mejor": 46,
+      "empates": 0,
+      "diferencia_media": 2.8970020433053287,
+      "simulaciones": 200,
+      "q": 0.1,
+      "semillas": "2026..2225"
+    }
+  },
+  "verificacion": [
+    {
+      "nombre": "[uniforme] elegidos ⊆ disponibles (no fallaron y tienen presupuesto), sin repetir",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] tamaño de A_t <= k en cada ronda",
+      "esperado": "<= 5",
+      "obtenido": 5,
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] Σ x <= B en cada ronda",
+      "esperado": "<= 30",
+      "obtenido": 30,
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] 0 <= x_i <= tope_i (política uniforme) en cada ronda",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] x_i entero",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] se agota B o todos los elegidos llegan a su tope",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] ninguna transferencia de 1 unidad mejora una ronda (optimalidad con topes)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] f(A_t) y utilidad de cada ronda recalculadas",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] gasto total de cada nodo <= presupuesto_total_nodo",
+      "esperado": "<= 18",
+      "obtenido": 18,
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] elegidos ⊆ disponibles (no fallaron y tienen presupuesto), sin repetir",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] tamaño de A_t <= k en cada ronda",
+      "esperado": "<= 5",
+      "obtenido": 5,
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] Σ x <= B en cada ronda",
+      "esperado": "<= 30",
+      "obtenido": 30,
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] 0 <= x_i <= tope_i (política concentrada) en cada ronda",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] x_i entero",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] se agota B o todos los elegidos llegan a su tope",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] ninguna transferencia de 1 unidad mejora una ronda (optimalidad con topes)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] f(A_t) y utilidad de cada ronda recalculadas",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] gasto total de cada nodo <= presupuesto_total_nodo",
+      "esperado": "<= 18",
+      "obtenido": 18,
+      "cumple": true
+    }
+  ],
+  "restricciones_ok": true
+}

@@ -1,0 +1,576 @@
+{
+  "version": "1.3.0",
+  "caso": "entrada_G2_red_15_nodos",
+  "voraz_por_razon": [
+    {
+      "paso": 1,
+      "mejores": [
+        {
+          "nodo": 0,
+          "delta": 3,
+          "costo": 1,
+          "razon": 3.0
+        },
+        {
+          "nodo": 4,
+          "delta": 3,
+          "costo": 1,
+          "razon": 3.0
+        },
+        {
+          "nodo": 5,
+          "delta": 6,
+          "costo": 2,
+          "razon": 3.0
+        }
+      ],
+      "nodo": 0,
+      "delta": 3,
+      "costo": 1,
+      "razon": 3.0,
+      "accion": "agregado",
+      "gasto": 1,
+      "f_acumulada": 3
+    },
+    {
+      "paso": 2,
+      "mejores": [
+        {
+          "nodo": 5,
+          "delta": 5,
+          "costo": 2,
+          "razon": 2.5
+        },
+        {
+          "nodo": 4,
+          "delta": 2,
+          "costo": 1,
+          "razon": 2.0
+        },
+        {
+          "nodo": 14,
+          "delta": 7,
+          "costo": 4,
+          "razon": 1.75
+        }
+      ],
+      "nodo": 5,
+      "delta": 5,
+      "costo": 2,
+      "razon": 2.5,
+      "accion": "agregado",
+      "gasto": 3,
+      "f_acumulada": 8
+    },
+    {
+      "paso": 3,
+      "mejores": [
+        {
+          "nodo": 4,
+          "delta": 2,
+          "costo": 1,
+          "razon": 2.0
+        },
+        {
+          "nodo": 12,
+          "delta": 5,
+          "costo": 4,
+          "razon": 1.25
+        },
+        {
+          "nodo": 14,
+          "delta": 5,
+          "costo": 4,
+          "razon": 1.25
+        }
+      ],
+      "nodo": 4,
+      "delta": 2,
+      "costo": 1,
+      "razon": 2.0,
+      "accion": "agregado",
+      "gasto": 4,
+      "f_acumulada": 10
+    },
+    {
+      "paso": 4,
+      "mejores": [
+        {
+          "nodo": 2,
+          "delta": 5,
+          "costo": 5,
+          "razon": 1.0
+        },
+        {
+          "nodo": 12,
+          "delta": 4,
+          "costo": 4,
+          "razon": 1.0
+        },
+        {
+          "nodo": 7,
+          "delta": 4,
+          "costo": 5,
+          "razon": 0.8
+        }
+      ],
+      "nodo": 2,
+      "delta": 5,
+      "costo": 5,
+      "razon": 1.0,
+      "accion": "agregado",
+      "gasto": 9,
+      "f_acumulada": 15
+    },
+    {
+      "paso": 5,
+      "mejores": [
+        {
+          "nodo": 9,
+          "delta": 2,
+          "costo": 4,
+          "razon": 0.5
+        },
+        {
+          "nodo": 12,
+          "delta": 2,
+          "costo": 4,
+          "razon": 0.5
+        },
+        {
+          "nodo": 14,
+          "delta": 2,
+          "costo": 4,
+          "razon": 0.5
+        }
+      ],
+      "nodo": 9,
+      "delta": 2,
+      "costo": 4,
+      "razon": 0.5,
+      "accion": "agregado",
+      "gasto": 13,
+      "f_acumulada": 17
+    },
+    {
+      "paso": 6,
+      "mejores": [
+        {
+          "nodo": 12,
+          "delta": 2,
+          "costo": 4,
+          "razon": 0.5
+        },
+        {
+          "nodo": 7,
+          "delta": 2,
+          "costo": 5,
+          "razon": 0.4
+        },
+        {
+          "nodo": 14,
+          "delta": 1,
+          "costo": 4,
+          "razon": 0.25
+        }
+      ],
+      "nodo": 12,
+      "delta": 2,
+      "costo": 4,
+      "razon": 0.5,
+      "accion": "agregado",
+      "gasto": 17,
+      "f_acumulada": 19
+    },
+    {
+      "paso": 7,
+      "mejores": [
+        {
+          "nodo": 7,
+          "delta": 1,
+          "costo": 5,
+          "razon": 0.2
+        },
+        {
+          "nodo": 1,
+          "delta": 0,
+          "costo": 3,
+          "razon": 0.0
+        },
+        {
+          "nodo": 3,
+          "delta": 0,
+          "costo": 5,
+          "razon": 0.0
+        }
+      ],
+      "nodo": 7,
+      "delta": 1,
+      "costo": 5,
+      "razon": 0.2,
+      "accion": "descartado: no cabe",
+      "gasto": 17,
+      "f_acumulada": 19
+    }
+  ],
+  "enumeracion_parcial_semilla_ganadora": [
+    {
+      "paso": 1,
+      "mejores": [
+        {
+          "nodo": 2,
+          "delta": 6,
+          "costo": 5,
+          "razon": 1.2
+        },
+        {
+          "nodo": 5,
+          "delta": 2,
+          "costo": 2,
+          "razon": 1.0
+        },
+        {
+          "nodo": 7,
+          "delta": 5,
+          "costo": 5,
+          "razon": 1.0
+        }
+      ],
+      "nodo": 2,
+      "delta": 6,
+      "costo": 5,
+      "razon": 1.2,
+      "accion": "agregado",
+      "gasto": 15,
+      "f_acumulada": 17
+    },
+    {
+      "paso": 2,
+      "mejores": [
+        {
+          "nodo": 7,
+          "delta": 3,
+          "costo": 5,
+          "razon": 0.6
+        },
+        {
+          "nodo": 5,
+          "delta": 1,
+          "costo": 2,
+          "razon": 0.5
+        },
+        {
+          "nodo": 12,
+          "delta": 1,
+          "costo": 4,
+          "razon": 0.25
+        }
+      ],
+      "nodo": 7,
+      "delta": 3,
+      "costo": 5,
+      "razon": 0.6,
+      "accion": "agregado",
+      "gasto": 20,
+      "f_acumulada": 20
+    }
+  ],
+  "reparto": [
+    {
+      "paso": 1,
+      "nodo": 2,
+      "ganancia": 8.595025038943321,
+      "x_nodo": 1,
+      "proxima_ganancia": 5.027767340541239
+    },
+    {
+      "paso": 2,
+      "nodo": 4,
+      "ganancia": 7.347360113935419,
+      "x_nodo": 1,
+      "proxima_ganancia": 4.297930145946541
+    },
+    {
+      "paso": 3,
+      "nodo": 1,
+      "ganancia": 6.8621570875434585,
+      "x_nodo": 1,
+      "proxima_ganancia": 4.014104570270826
+    },
+    {
+      "paso": 4,
+      "nodo": 3,
+      "ganancia": 6.307639343095502,
+      "x_nodo": 1,
+      "proxima_ganancia": 3.6897324837842937
+    },
+    {
+      "paso": 5,
+      "nodo": 0,
+      "ganancia": 5.891751034759535,
+      "x_nodo": 1,
+      "proxima_ganancia": 3.446453418919397
+    },
+    {
+      "paso": 6,
+      "nodo": 2,
+      "ganancia": 5.027767340541239,
+      "x_nodo": 2,
+      "proxima_ganancia": 3.5672576984020825
+    },
+    {
+      "paso": 7,
+      "nodo": 4,
+      "ganancia": 4.297930145946541,
+      "x_nodo": 2,
+      "proxima_ganancia": 3.0494299679888783
+    },
+    {
+      "paso": 8,
+      "nodo": 1,
+      "ganancia": 4.014104570270826,
+      "x_nodo": 2,
+      "proxima_ganancia": 2.8480525172726328
+    },
+    {
+      "paso": 9,
+      "nodo": 3,
+      "ganancia": 3.6897324837842937,
+      "x_nodo": 2,
+      "proxima_ganancia": 2.6179068593112085
+    },
+    {
+      "paso": 10,
+      "nodo": 2,
+      "ganancia": 3.5672576984020825,
+      "x_nodo": 3,
+      "proxima_ganancia": 2.7669800362962
+    },
+    {
+      "paso": 11,
+      "nodo": 0,
+      "ganancia": 3.446453418919397,
+      "x_nodo": 2,
+      "proxima_ganancia": 2.445297615840138
+    },
+    {
+      "paso": 12,
+      "nodo": 4,
+      "ganancia": 3.0494299679888783,
+      "x_nodo": 3,
+      "proxima_ganancia": 2.365321643930624
+    },
+    {
+      "paso": 13,
+      "nodo": 1,
+      "ganancia": 2.8480525172726328,
+      "x_nodo": 3,
+      "proxima_ganancia": 2.209121158010676
+    },
+    {
+      "paso": 14,
+      "nodo": 2,
+      "ganancia": 2.7669800362962,
+      "x_nodo": 4,
+      "proxima_ganancia": 2.2607873042450386
+    },
+    {
+      "paso": 15,
+      "nodo": 3,
+      "ganancia": 2.6179068593112085,
+      "x_nodo": 3,
+      "proxima_ganancia": 2.0306063169593074
+    },
+    {
+      "paso": 16,
+      "nodo": 0,
+      "ganancia": 2.445297615840138,
+      "x_nodo": 3,
+      "proxima_ganancia": 1.896720186170782
+    },
+    {
+      "paso": 17,
+      "nodo": 4,
+      "ganancia": 2.365321643930624,
+      "x_nodo": 4,
+      "proxima_ganancia": 1.9326085020159205
+    },
+    {
+      "paso": 18,
+      "nodo": 2,
+      "ganancia": 2.2607873042450386,
+      "x_nodo": 5,
+      "proxima_ganancia": 1.9114684298580045
+    },
+    {
+      "paso": 19,
+      "nodo": 1,
+      "ganancia": 2.209121158010676,
+      "x_nodo": 4,
+      "proxima_ganancia": 1.8049834122601514
+    },
+    {
+      "paso": 20,
+      "nodo": 3,
+      "ganancia": 2.0306063169593074,
+      "x_nodo": 4,
+      "proxima_ganancia": 1.6591261668249864
+    },
+    {
+      "paso": 21,
+      "nodo": 4,
+      "ganancia": 1.9326085020159205,
+      "x_nodo": 5,
+      "proxima_ganancia": 1.6339972061689352
+    },
+    {
+      "paso": 22,
+      "nodo": 2,
+      "ganancia": 1.9114684298580045,
+      "x_nodo": 6,
+      "proxima_ganancia": 1.6557892685440798
+    },
+    {
+      "paso": 23,
+      "nodo": 0,
+      "ganancia": 1.896720186170782,
+      "x_nodo": 4,
+      "proxima_ganancia": 1.5497332327486149
+    },
+    {
+      "paso": 24,
+      "nodo": 1,
+      "ganancia": 1.8049834122601514,
+      "x_nodo": 5,
+      "proxima_ganancia": 1.5260917302898562
+    },
+    {
+      "paso": 25,
+      "nodo": 3,
+      "ganancia": 1.6591261668249864,
+      "x_nodo": 5,
+      "proxima_ganancia": 1.4027711864280512
+    },
+    {
+      "paso": 26,
+      "nodo": 2,
+      "ganancia": 1.6557892685440798,
+      "x_nodo": 7,
+      "proxima_ganancia": 1.460509642139158
+    },
+    {
+      "paso": 27,
+      "nodo": 4,
+      "ganancia": 1.6339972061689352,
+      "x_nodo": 6,
+      "proxima_ganancia": 1.4154327618199396
+    },
+    {
+      "paso": 28,
+      "nodo": 0,
+      "ganancia": 1.5497332327486149,
+      "x_nodo": 5,
+      "proxima_ganancia": 1.3102807785316948
+    },
+    {
+      "paso": 29,
+      "nodo": 1,
+      "ganancia": 1.5260917302898562,
+      "x_nodo": 6,
+      "proxima_ganancia": 1.3219607869827747
+    },
+    {
+      "paso": 30,
+      "nodo": 2,
+      "ganancia": 1.460509642139158,
+      "x_nodo": 8,
+      "proxima_ganancia": 1.3064703941570457
+    }
+  ],
+  "verificacion": [
+    {
+      "nombre": "voraz modificado: costo de participación c(A) <= L",
+      "esperado": "<= 20",
+      "obtenido": 17,
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado: nodos distintos y válidos",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado: f(A) recalculada desde cero",
+      "esperado": 19,
+      "obtenido": 19,
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: costo de participación c(A) <= L",
+      "esperado": "<= 20",
+      "obtenido": 20,
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: nodos distintos y válidos",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: f(A) recalculada desde cero",
+      "esperado": 20,
+      "obtenido": 20,
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado = máx(voraz por razón, mejor individual)",
+      "esperado": 19,
+      "obtenido": 19,
+      "cumple": true
+    },
+    {
+      "nombre": "Σ x = B (reparto entre los elegidos)",
+      "esperado": 30,
+      "obtenido": 30,
+      "cumple": true
+    },
+    {
+      "nombre": "x_i entero >= 0",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "ganancias del reparto no crecientes",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "óptimo exacto (PD): c(A*) <= L y f(A*) recalculada = f*",
+      "esperado": 20,
+      "obtenido": 20,
+      "cumple": true
+    },
+    {
+      "nombre": "f* >= f(enumeración parcial) y f* >= f(voraz modificado)",
+      "esperado": ">= 20",
+      "obtenido": 20,
+      "cumple": true
+    },
+    {
+      "nombre": "garantía voraz modificado: f >= (1/2)(1-1/e) f*",
+      "esperado": ">= 6.321",
+      "obtenido": 19,
+      "cumple": true
+    },
+    {
+      "nombre": "garantía enumeración parcial: f >= (1-1/e) f*",
+      "esperado": ">= 12.642",
+      "obtenido": 20,
+      "cumple": true
+    }
+  ]
+}

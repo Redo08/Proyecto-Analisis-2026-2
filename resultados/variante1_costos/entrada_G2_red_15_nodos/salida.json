@@ -1,0 +1,208 @@
+{
+  "version": "1.3.0",
+  "variante": "1: costos de participación (Khuller et al., 1999)",
+  "caso": "entrada_G2_red_15_nodos",
+  "parametros": {
+    "N": 15,
+    "L": 20,
+    "B": 30,
+    "costos": {
+      "N01": 1,
+      "N02": 3,
+      "N03": 5,
+      "N04": 5,
+      "N05": 1,
+      "N06": 2,
+      "N07": 5,
+      "N08": 5,
+      "N09": 5,
+      "N10": 4,
+      "N11": 5,
+      "N12": 5,
+      "N13": 4,
+      "N14": 5,
+      "N15": 4
+    },
+    "origen_costos": "sintéticos: semilla 2026, costos enteros en [1, 5], L = 20 = round(k * costo promedio) (src/generar_costos.py)",
+    "funcion_utilidad": {
+      "tipo": "log",
+      "formula": "w_i*ln(1+x)"
+    }
+  },
+  "entorno": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+  },
+  "tiempo": {
+    "voraz_modificado_mediana_s": 6.263899990699429e-05,
+    "enumeracion_parcial_mas_reparto_mediana_s": 0.011693465999996988,
+    "exacto_pd_s": 0.002882976000137205,
+    "repeticiones": 5
+  },
+  "seleccion": {
+    "voraz_modificado": {
+      "A": [
+        "N01",
+        "N06",
+        "N05",
+        "N03",
+        "N10",
+        "N13"
+      ],
+      "f": 19,
+      "costo": 17,
+      "garantia": "(1/2)(1-1/e) ≈ 0.316",
+      "gana": "voraz por razón",
+      "voraz_por_razon": {
+        "A": [
+          "N01",
+          "N06",
+          "N05",
+          "N03",
+          "N10",
+          "N13"
+        ],
+        "f": 19,
+        "costo": 17
+      },
+      "mejor_individual": {
+        "nodo": "N03",
+        "f": 7
+      }
+    },
+    "enumeracion_parcial": {
+      "A": [
+        "N01",
+        "N09",
+        "N10",
+        "N03",
+        "N08"
+      ],
+      "f": 20,
+      "costo": 20,
+      "garantia": "1-1/e ≈ 0.632",
+      "semilla": [
+        "N01",
+        "N09",
+        "N10"
+      ],
+      "grupos_1_2": 120,
+      "grupos_3": 455,
+      "evaluaciones": 28650
+    },
+    "entregada": "enumeracion_parcial"
+  },
+  "referencia_exacta": {
+    "metodo": "programación dinámica OPT(i, b, C)",
+    "calculada": true,
+    "f_optimo": 20,
+    "A": [
+      "N01",
+      "N03",
+      "N08",
+      "N09",
+      "N10"
+    ],
+    "costo": 20,
+    "subproblemas": 6972,
+    "razon_voraz_modificado": 0.95,
+    "razon_enumeracion": 1.0
+  },
+  "reparto": {
+    "x": {
+      "N01": 5,
+      "N09": 6,
+      "N10": 8,
+      "N03": 5,
+      "N08": 6
+    },
+    "utilidad_total": 98.6717094730168
+  },
+  "verificacion": [
+    {
+      "nombre": "voraz modificado: costo de participación c(A) <= L",
+      "esperado": "<= 20",
+      "obtenido": 17,
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado: nodos distintos y válidos",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado: f(A) recalculada desde cero",
+      "esperado": 19,
+      "obtenido": 19,
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: costo de participación c(A) <= L",
+      "esperado": "<= 20",
+      "obtenido": 20,
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: nodos distintos y válidos",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: f(A) recalculada desde cero",
+      "esperado": 20,
+      "obtenido": 20,
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado = máx(voraz por razón, mejor individual)",
+      "esperado": 19,
+      "obtenido": 19,
+      "cumple": true
+    },
+    {
+      "nombre": "Σ x = B (reparto entre los elegidos)",
+      "esperado": 30,
+      "obtenido": 30,
+      "cumple": true
+    },
+    {
+      "nombre": "x_i entero >= 0",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "ganancias del reparto no crecientes",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "óptimo exacto (PD): c(A*) <= L y f(A*) recalculada = f*",
+      "esperado": 20,
+      "obtenido": 20,
+      "cumple": true
+    },
+    {
+      "nombre": "f* >= f(enumeración parcial) y f* >= f(voraz modificado)",
+      "esperado": ">= 20",
+      "obtenido": 20,
+      "cumple": true
+    },
+    {
+      "nombre": "garantía voraz modificado: f >= (1/2)(1-1/e) f*",
+      "esperado": ">= 6.321",
+      "obtenido": 19,
+      "cumple": true
+    },
+    {
+      "nombre": "garantía enumeración parcial: f >= (1-1/e) f*",
+      "esperado": ">= 12.642",
+      "obtenido": 20,
+      "cumple": true
+    }
+  ],
+  "restricciones_ok": true
+}
