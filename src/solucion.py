@@ -3,7 +3,8 @@ Solución base del Subproyecto 2 aplicada a un caso, con traza opcional.
 
   Parte 2  seleccion_voraz_traza : voraz por ganancia marginal (Algoritmo 3 del informe)
   Parte 1  reparto_voraz_traza   : voraz con montículo (Algoritmo 1 del informe)
-  Apoyo    f_cobertura, seleccion_exacta_ref, resolver
+  Parte 2  seleccion_exacta_pd   : óptimo exacto por programación dinámica (Algoritmo 2), referencia
+  Apoyo    f_cobertura, resolver
 
 La traza solo OBSERVA: con o sin ella, las decisiones son las mismas.
 Desempate: siempre gana el nodo de menor índice (orden del archivo).
@@ -13,8 +14,8 @@ Utilidad individual (Parte 1): u_i(x) elegible (ver utilidades.py; por defecto w
 con w_i = coeficiente_utilidad.
 """
 import heapq
-import itertools
 import math
+import sys
 
 from utilidades import construir
 
@@ -80,26 +81,76 @@ def seleccion_voraz_traza(S, k, traza=None):
     return A, len(cubierto)
 
 
-def seleccion_exacta_ref(S, k, limite=2_000_000):
-    """Óptimo exacto de la selección por fuerza bruta; sirve de referencia para medir al voraz.
+class LimiteExcedido(Exception):
+    """La programación dinámica superó el número de subproblemas permitido."""
 
-    Prueba los C(N, k) subconjuntos y devuelve el de mayor f. Solo se ejecuta si C(N, k) <= limite,
-    porque el problema es NP-difícil.
+
+def seleccion_exacta_pd(S, k, limite=2_000_000):
+    """Óptimo exacto de la selección por programación dinámica (Algoritmo 2 del informe).
+
+    Sirve de referencia para medir al voraz. Resuelve la recurrencia
+        OPT(i, j, C) = |C|                                              si j = 0
+                     = -inf                                             si N - i < j
+                     = max( OPT(i+1, j-1, C ∪ S_i),  OPT(i+1, j, C) )   en otro caso
+    donde i es el próximo nodo por decidir, j cuántos nodos faltan por elegir y C las categorías
+    ya cubiertas. El futuro solo depende de (i, j, C), no de QUÉ nodos se eligieron: dos grupos
+    parciales con la misma cobertura comparten el subproblema y se resuelve una sola vez (memorización).
+    C se guarda como entero de bits (un bit por categoría), así la unión es un OR.
+
+    Desempate: si incluir y no incluir el nodo i empatan, se incluye; así A* es el óptimo de
+    menores índices (el mismo que daría la búsqueda exhaustiva recorriendo los grupos en orden).
 
     Args:
         S:      S[j] = conjunto de categorías del nodo j.
-        k:      tamaño del subconjunto.
-        limite: máximo de combinaciones que se acepta evaluar.
+        k:      tamaño del subconjunto (1 <= k < N).
+        limite: máximo de subproblemas (i, j, C) que se acepta memorizar. El problema es NP-difícil,
+                así que en el peor caso el número de subproblemas es exponencial.
 
     Returns:
-        (f*, A*) con el mejor valor y un subconjunto que lo alcanza, o None si C(N, k) > limite.
+        (f*, A*, subproblemas): mejor valor, el grupo que lo alcanza (lista creciente de índices) y
+        cuántos subproblemas distintos se resolvieron; None si se superó `limite`.
 
-    Complejidad: O(C(N, k) * k * s) tiempo; O(k) memoria.
+    Complejidad: O(P * ceil(|U|/w)) tiempo y O(P) memoria, con P = subproblemas distintos,
+    (N-k+1) k <= P <= min(N k 2^|U|, I(N, k)), con I(N, k) <= k C(N, k) los nodos internos del árbol
+    de la búsqueda exhaustiva (Lema de número de subproblemas del informe).
     """
-    if math.comb(len(S), k) > limite:
+    N = len(S)
+    bit = {c: b for b, c in enumerate(sorted(set().union(*S), key=str))}
+    M = [sum(1 << bit[c] for c in S[j]) for j in range(N)]   # máscara de bits de S_j
+    memo = {}
+
+    def opt(i, j, C):
+        if j == 0:                                  # caso 1: cupo lleno
+            return C.bit_count()
+        if N - i < j:                               # caso 2: no alcanzan los nodos
+            return -math.inf
+        clave = (i, j, C)
+        v = memo.get(clave)
+        if v is None:                               # caso 3: subproblema nuevo
+            if len(memo) >= limite:
+                raise LimiteExcedido
+            v = max(opt(i + 1, j - 1, C | M[i]),    # incluir el nodo i
+                    opt(i + 1, j, C))               # no incluir el nodo i
+            memo[clave] = v
+        return v
+
+    profundidad = sys.getrecursionlimit()
+    sys.setrecursionlimit(max(profundidad, N + 100))
+    try:
+        f_opt = opt(0, k, 0)
+        A, C, j = [], 0, k                          # reconstrucción: seguir las decisiones óptimas
+        for i in range(N):
+            if j == 0:
+                break
+            if opt(i + 1, j - 1, C | M[i]) >= opt(i + 1, j, C):
+                A.append(i)
+                C |= M[i]
+                j -= 1
+    except LimiteExcedido:
         return None
-    return max(((f_cobertura(S, A), list(A)) for A in itertools.combinations(range(len(S)), k)),
-               key=lambda t: t[0])
+    finally:
+        sys.setrecursionlimit(profundidad)
+    return f_opt, A, len(memo)
 
 
 def reparto_voraz_traza(w, B, traza=None, spec=None):

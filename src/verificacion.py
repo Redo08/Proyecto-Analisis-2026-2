@@ -41,7 +41,11 @@ def verificar(caso, A, fA, x, tr_sel, tr_rep, ref):
       - Reparto idéntico al de Informe/code/algoritmos.py.
       - Optimalidad del reparto: mover una unidad de un nodo a otro nunca mejora la utilidad
         (para u_i cóncavas, equivale a ser un óptimo global).
-      - Garantía f(A) >= (1 - 1/e) * f(óptimo), solo si se calculó el óptimo exacto.
+      Si se calculó el óptimo exacto por programación dinámica (ref no es None):
+      - |A*| = k, nodos distintos y válidos, y f(A*) recalculada desde cero = f*.
+      - Óptimo idéntico (valor y grupo) al de Informe/code/algoritmos.py.
+      - f* >= f(voraz) (el óptimo no puede ser peor que una solución factible).
+      - Garantía f(A) >= (1 - 1/e) * f*.
 
     Args:
         caso:           `Caso` (ver entrada.py).
@@ -49,12 +53,14 @@ def verificar(caso, A, fA, x, tr_sel, tr_rep, ref):
         fA:             f(A) devuelta por la selección.
         x:              x[i] = unidades que recibió A[i].
         tr_sel, tr_rep: trazas de la selección y del reparto.
-        ref:            (f*, A*) del óptimo exacto, o None si no se calculó.
+        ref:            (f*, A*, subproblemas) del óptimo exacto por programación dinámica,
+                        o None si no se calculó (se superó el límite de subproblemas).
 
     Returns:
         Lista de chequeos (dicts).
 
-    Complejidad: O(k N s + k^2 + B log k), dominada por repetir los algoritmos de referencia.
+    Complejidad: O(k N s + k^2 + B log k) más, si hay óptimo exacto, repetir la programación
+    dinámica de algoritmos.py (mismo costo que calcularlo).
     """
     w = [caso.coef[j] for j in A]
     u = construir(caso.utilidad, w)
@@ -84,6 +90,15 @@ def verificar(caso, A, fA, x, tr_sel, tr_rep, ref):
     cs.append(_chk("reparto óptimo: ninguna transferencia de 1 unidad mejora la utilidad", "<= 0",
                    f"{mejora:.3e}", mejora <= EPS))
     if ref is not None:
-        cota = (1 - 1 / math.e) * ref[0]
+        f_opt, A_opt = ref[0], ref[1]
+        bien = (len(A_opt) == caso.k and len(set(A_opt)) == len(A_opt)
+                and all(0 <= j < caso.N for j in A_opt) and f_cobertura(caso.S, A_opt) == f_opt)
+        cs.append(_chk("óptimo exacto (PD): tamaño de A* = k, nodos válidos y f(A*) recalculada = f*",
+                       f_opt, f_cobertura(caso.S, A_opt), bien))
+        f_inf, A_opt_inf, _ = algoritmos.seleccion_exacta(caso.S, caso.k)
+        cs.append(_chk("óptimo exacto idéntico a la implementación del informe (algoritmos.py)",
+                       [f_inf, A_opt_inf], [f_opt, A_opt], (f_inf, A_opt_inf) == (f_opt, A_opt)))
+        cs.append(_chk("f(óptimo) >= f(voraz)", f">= {fA}", f_opt, f_opt >= fA))
+        cota = (1 - 1 / math.e) * f_opt
         cs.append(_chk("garantía f(voraz) >= (1-1/e) f(óptimo)", f">= {cota:.4f}", fA, fA >= cota - EPS))
     return cs

@@ -1,4 +1,4 @@
-# Traza del caso `entrada_G2_red_15_nodos` (versión 1.1.0)
+# Traza del caso `entrada_G2_red_15_nodos` (versión 1.2.0)
 
 N=15, k=5, B=30. u_i(x) = w_i*ln(1+x). Desempates: menor índice.
 
@@ -14,7 +14,9 @@ N=15, k=5, B=30. u_i(x) = w_i*ln(1+x). Desempates: menor índice.
 | 4 | N09 | 2 | C03, C04 | 19 | N09: 2, N13: 2, N01: 1 | N06 (3 → 1) |
 | 5 | N01 | 1 | C11 | 20 | N01: 1, N05: 1, N13: 1 | N13 (2 → 1) |
 
-A = ['N03', 'N10', 'N08', 'N09', 'N01'],  f(A) = 20  (óptimo exacto f* = 20, razón 1.0000)
+A = ['N03', 'N10', 'N08', 'N09', 'N01'],  f(A) = 20
+
+**Óptimo exacto de referencia (programación dinámica, Algoritmo 2 del informe):** A* = ['N01', 'N03', 'N08', 'N09', 'N10'], f* = 20; 3391 subproblemas (i, j, C) distintos resueltos en 1.488 ms. Razón voraz/óptimo = 1.0000 (cota 1−1/e ≈ 0.6321).
 
 ## 2. Reparto del presupuesto de ruido (una unidad por paso al mayor g_i(x))
 
@@ -67,4 +69,7 @@ Reparto final: N03=5, N10=8, N08=6, N09=6, N01=5  (suma = 30, utilidad = 98.6717
 | ganancias del reparto no crecientes (concavidad) | True | True | CUMPLE |
 | reparto idéntico a la implementación del informe (algoritmos.py) | [5, 8, 6, 6, 5] | [5, 8, 6, 6, 5] | CUMPLE |
 | reparto óptimo: ninguna transferencia de 1 unidad mejora la utilidad | <= 0 | 0.000e+00 | CUMPLE |
+| óptimo exacto (PD): tamaño de A* = k, nodos válidos y f(A*) recalculada = f* | 20 | 20 | CUMPLE |
+| óptimo exacto idéntico a la implementación del informe (algoritmos.py) | [20, [0, 2, 7, 8, 9]] | [20, [0, 2, 7, 8, 9]] | CUMPLE |
+| f(óptimo) >= f(voraz) | >= 20 | 20 | CUMPLE |
 | garantía f(voraz) >= (1-1/e) f(óptimo) | >= 12.6424 | 20 | CUMPLE |

@@ -125,7 +125,7 @@ Cuando $B\ge N$ (caso usual, más unidades que nodos), $N + B\log N \in \Theta(B
 \[
 c_i(\lambda)=\big|\{x\ge 0 : g_i(x)\ge\lambda\}\big|,
 \]
-y como $g_i$ es no creciente, $c_i(\lambda)$ se obtiene con búsqueda binaria sobre $x\in\{0,\dots,B\}$ en $O(\log B)$ evaluaciones. Con una segunda búsqueda binaria sobre $\lambda$ se encuentra el umbral para el que $\sum_i c_i(\lambda)$ alcanza $B$, y las unidades empatadas en $\lambda$ se reparten hasta completar $B$. Si las ganancias son enteras y acotadas por $G$, el costo es $O(N\log B\log G)$, polinomial en el número de bits de la entrada. Esto confirma que \REP{} está en P aun cuando $B$ es muy grande. Para los tamaños del proyecto se usa el voraz con montículo, que es más simple y es el que pide el enunciado.
+y como $g_i$ es no creciente, $c_i(\lambda)$ se obtiene con búsqueda binaria sobre $x\in\{0,\dots,B\}$ en $O(\log B)$ evaluaciones. Con una segunda búsqueda binaria sobre $\lambda$ se encuentra el umbral para el que $\sum_i c_i(\lambda)$ alcanza $B$, y las unidades empatadas en $\lambda$ se reparten hasta completar $B$. Si las ganancias son enteras y acotadas por $G$, el costo es $O(N\log B\log G)$; en general, si las ganancias tienen $p$ bits de precisión, la búsqueda sobre $\lambda$ hace $O(p)$ pasos y el costo es $O(N\,p\log B)$. En ambos casos es polinomial en el número de bits de la entrada. Esto es lo que justifica que \REP{} está en P con $B$ en binario (Observación~\ref{obs:repB}), aun cuando el voraz con montículo sea pseudo-polinomial. Para los tamaños del proyecto se usa el voraz con montículo, que es más simple y es el que pide el enunciado.
 
 \paragraph{Presupuesto continuo (nivelación, \emph{water-filling}).} Si $x_i\in\R_{\ge0}$ y las $u_i$ son derivables, cóncavas y crecientes, el problema es convexo y las condiciones de optimalidad (KKT) dicen que existe $\lambda\ge 0$ con
 \[
@@ -137,44 +137,15 @@ x_i(\lambda)=\max\!\left(0,\ \frac{w_i}{\lambda}-1\right).
 \]
 Como $\sum_i x_i(\lambda)$ es decreciente en $\lambda$, el nivel se encuentra ordenando los $w_i$ y probando cuántos nodos quedan activos, en $O(N\log N)$, o con búsqueda binaria sobre $\lambda$ en $O(N\log(1/\varepsilon))$ para precisión $\varepsilon$. En el caso continuo el costo ya no depende de $B$, porque no hay unidades que entregar una por una.
 
-\subsection{Parte 2: algoritmo exacto (búsqueda exhaustiva)}\label{sec:exacto}
+\subsection{Parte 2: algoritmo exacto por programación dinámica}\label{sec:exacto}
 
-Como \SEL{} es NP-difícil (Sección~\ref{sec:reduccion}), no se conoce un algoritmo exacto polinomial. El algoritmo exacto natural recorre el árbol de decisiones ``incluir / no incluir'' cada nodo.
+Como \SEL{} es NP-difícil (Sección~\ref{sec:reduccion}), no se conoce un algoritmo exacto polinomial. El algoritmo exacto de este informe usa \textbf{programación dinámica}: parte del árbol de decisiones ``incluir / no incluir'' de la búsqueda exhaustiva, identifica que ese árbol resuelve muchas veces el mismo subproblema y lo resuelve una sola vez. Primero se analiza la búsqueda exhaustiva, que sirve de línea base; después se construye la programación dinámica y se compara.
 
-\emph{Nota:} en esta entrega el algoritmo exacto se implementó por fuerza bruta; en la próxima entrega se reemplazará por una solución con programación dinámica. Como su costo es exponencial, solo es viable para pocos nodos; esta limitación es conocida y es la que se resolverá en la próxima entrega.
+\subsubsection{Línea base: búsqueda exhaustiva}
 
-\begin{algorithm}[H]
-\caption{\textsc{SelecciónExacta}$(V, f, k)$}\label{alg:exacto}
-\SetKwFunction{FExacto}{Exacto}
-\SetKwProg{Fn}{función}{:}{fin}
-\KwIn{nodos $V=\{1,\dots,N\}$; utilidad $f$; cupo $k$}
-\KwOut{el mejor grupo $A^*$ con $|A^*|=k$ y su utilidad $v^*=f(A^*)$}
-\BlankLine
-\Fn{\FExacto{$i,\ A$}}{
-  \If(\tcp*[h]{caso 1: el cupo ya está lleno}){$|A| = k$}{
-    \Return{$\big(f(A),\ A\big)$}\;
-  }
-  $\textit{quedan} \leftarrow N - i + 1$ \tcp*{nodos que faltan por decidir}
-  $\textit{faltan} \leftarrow k - |A|$ \tcp*{lugares libres en el cupo}
-  \If(\tcp*[h]{caso 2: no alcanzan los nodos}){$\textit{quedan} < \textit{faltan}$}{
-    \Return{$(-\infty,\ \emptyset)$}\;
-  }
-  $(v_1, A_1) \leftarrow$ \FExacto{$i+1,\ A\cup\{i\}$} \tcp*{caso 3a: incluir el nodo $i$}
-  $(v_2, A_2) \leftarrow$ \FExacto{$i+1,\ A$} \tcp*{caso 3b: no incluir el nodo $i$}
-  \eIf{$v_1 \ge v_2$}{
-    \Return{$(v_1,\ A_1)$}\;
-  }{
-    \Return{$(v_2,\ A_2)$}\;
-  }
-}
-\BlankLine
-$(v^*, A^*) \leftarrow$ \FExacto{$1,\ \emptyset$} \tcp*{llamada inicial}
-\Return{$(v^*, A^*)$}\;
-\end{algorithm}
+La búsqueda exhaustiva recorre los nodos en orden y, para cada uno, prueba las dos opciones: incluirlo en el grupo o no. Cuando el grupo parcial $A$ llega a $k$ nodos evalúa $f(A)$, y abandona una rama cuando los nodos que quedan no alcanzan para llenar el cupo. Al final se queda con el mejor grupo.
 
-\subsubsection{Recurrencia sin poda: \texorpdfstring{$\Theta(2^N)$}{Theta(2\^{}N)}}
-
-Si se elimina el cupo y se recorren todos los subconjuntos (la recursión llega siempre hasta $i>N$ y evalúa $f$ en cada hoja), cada llamada con $n$ nodos por decidir hace dos llamadas con $n-1$ y trabajo constante $c$:
+\paragraph{Recurrencia sin cupo: $\Theta(2^N)$.} Si se recorren todos los subconjuntos, cada llamada con $n$ nodos por decidir hace dos llamadas con $n-1$ y trabajo constante $c$:
 \[
 T(n) = 2\,T(n-1) + c, \qquad T(0) = \tau .
 \]
@@ -187,21 +158,17 @@ T(n) &= 2T(n-1) + c \\
      &= 2^jT(n-j) + c\sum_{l=0}^{j-1}2^l = 2^jT(n-j) + c\,(2^j-1).
 \end{align*}
 Con $j=n$: $T(n) = 2^n \tau + c\,(2^n - 1)$. Por lo tanto
-\resultado{$T(N) = (\tau + c)\,2^N - c \;\in\; \Theta\!\left(2^N\right)$ (con $\tau$ constante), o $\Theta(2^N \tau)$ en general.}
+\resultado{$T(N) = (\tau + c)\,2^N - c \;\in\; \Theta\!\left(2^N \tau\right)$.}
 
-\subsubsection{Recurrencia con cupo \texorpdfstring{$k$}{k}: \texorpdfstring{$\binom{N}{k}$}{C(N,k)} evaluaciones}
-
-Sea $L(n,r)$ el número de evaluaciones de $f$ (hojas) cuando quedan $n$ nodos por decidir y faltan $r$ por escoger. De las dos llamadas recursivas (líneas 8 y 9):
+\paragraph{Recurrencia con cupo $k$: $\binom{N}{k}$ evaluaciones.} Sea $L(n,r)$ el número de evaluaciones de $f$ (hojas) cuando quedan $n$ nodos por decidir y faltan $r$ por escoger. De las dos ramas:
 \[
 L(n,r) = L(n-1,\,r-1) + L(n-1,\,r), \qquad L(n,0)=1,\qquad L(n,r)=0 \ \text{si } r>n .
 \]
-Es la recurrencia del triángulo de Pascal, cuya solución es $L(n,r)=\binom{n}{r}$ (por inducción, usando $\binom{n}{r}=\binom{n-1}{r-1}+\binom{n-1}{r}$). El algoritmo evalúa $f$ exactamente $\binom{N}{k}$ veces, y como cada llamada interna conduce a alguna hoja y la profundidad es a lo sumo $N$, hay a lo sumo $N\binom{N}{k}$ llamadas internas. Entonces
+Es la recurrencia del triángulo de Pascal, cuya solución es $L(n,r)=\binom{n}{r}$ (por inducción, usando $\binom{n}{r}=\binom{n-1}{r-1}+\binom{n-1}{r}$). La búsqueda exhaustiva evalúa $f$ exactamente $\binom{N}{k}$ veces, cada evaluación cuesta $\tau=O(k\,s)$ porque une $k$ conjuntos desde cero, y su árbol tiene
 \[
-T_{\text{exacto}}(N,k) \in \Omega\!\left(\binom{N}{k}\tau\right), \qquad T_{\text{exacto}}(N,k) \in O\!\left(\binom{N}{k}(N+\tau)\right),
+I(N,k)=\sum_{j=1}^{k}\binom{N-j+1}{k-j+1}
 \]
-y el número de evaluaciones es exactamente $\binom{N}{k}$, es decir $\Theta\big(\binom{N}{k}\big)$. El algoritmo hace siempre el mismo recorrido, así que el mejor y el peor caso coinciden.
-
-\subsubsection{Por qué esto no es polinomial}
+nodos internos (estados con $j\ge1$ lugares libres; la suma sale de agrupar por $j$ y aplicar la identidad del palo de hockey). Como el término $j=1$ es $\binom{N}{k}$ y ningún término lo supera, $\binom{N}{k}\le I(N,k)\le k\binom{N}{k}$. En total, la búsqueda exhaustiva hace siempre $\binom{N}{k}$ evaluaciones y cuesta $O\big(\binom{N}{k}\,k\,s\big)$; el mejor y el peor caso coinciden porque el recorrido no depende de los datos.
 
 \begin{lema}\label{lem:binom}
 $\displaystyle\binom{N}{\floor{N/2}} \;\ge\; \frac{2^N}{N+1}$.
@@ -210,10 +177,167 @@ $\displaystyle\binom{N}{\floor{N/2}} \;\ge\; \frac{2^N}{N+1}$.
 Por el Lema~\ref{lem:potencia}, los $N+1$ números $\binom{N}{0},\dots,\binom{N}{N}$ suman $2^N$. El mayor de ellos es $\binom{N}{\floor{N/2}}$, y el mayor de $N+1$ números es al menos su promedio, $2^N/(N+1)$.
 \end{proof}
 
-Así, para $k=\floor{N/2}$ el algoritmo exacto hace $\Omega(2^N/N)$ evaluaciones: crece de forma \textbf{exponencial}. Para $k$ constante, $\binom{N}{k}\in\Theta(N^k)$, un polinomio cuyo grado crece con $k$; como $k$ es parte de la entrada, el algoritmo no es polinomial en general. Este comportamiento es consistente con la NP-dureza: no se espera que exista un algoritmo exacto polinomial.
+Así, para $k=\floor{N/2}$ la búsqueda exhaustiva hace $\Omega(2^N/N)$ evaluaciones: crece de forma \textbf{exponencial} en $N$.
+
+\subsubsection{Subestructura óptima y subproblemas repetidos}
+
+La observación clave es que, para completar un grupo parcial, \textbf{no importa qué nodos se eligieron, sino qué categorías ya cubren}. Si después de decidir los nodos $1,\dots,i-1$ el grupo parcial $A$ cubre $C=C(A)$ y quedan $j$ lugares, entonces para cualquier conjunto $R\subseteq\{i,\dots,N\}$ de nodos que se agreguen,
+\[
+f(A\cup R)=\Big|C(A)\cup\bigcup_{r\in R}S_r\Big|,
+\]
+que depende de $A$ \emph{solo} a través de $C(A)$. Esto define el subproblema.
+
+\begin{definicion}[Subproblema]\label{def:opt}
+Para $1\le i\le N+1$, $0\le j\le k$ y $C\subseteq U$,
+\[
+\OPT(i,j,C)=\max\Big\{\,\Big|C\cup\bigcup_{r\in R}S_r\Big| \;:\; R\subseteq\{i,\dots,N\},\ |R|=j\,\Big\},
+\]
+con $\max\emptyset=-\infty$. Es la mejor cobertura que se puede alcanzar si ya se cubre $C$, el próximo nodo por decidir es $i$ y faltan $j$ nodos por elegir. La respuesta del problema es $v^*=\OPT(1,k,\emptyset)=\max_{|A|=k}f(A)$.
+\end{definicion}
+
+\begin{teorema}[Recurrencia]\label{teo:recurrencia}
+\[
+\OPT(i,j,C)=
+\begin{cases}
+|C| & \text{si } j=0,\\[2pt]
+-\infty & \text{si } N-i+1<j,\\[2pt]
+\max\big\{\OPT(i+1,\,j-1,\,C\cup S_i),\ \OPT(i+1,\,j,\,C)\big\} & \text{en otro caso.}
+\end{cases}
+\]
+\end{teorema}
+\begin{proof}
+Si $j=0$, el único $R$ posible es $\emptyset$ y el valor es $|C|$. Si $N-i+1<j$, no hay $j$ nodos en $\{i,\dots,N\}$ y el máximo es sobre el conjunto vacío. En otro caso, cada $R$ factible cae en uno de dos grupos:
+\begin{itemize}
+  \item \textbf{$i\in R$.} Entonces $R=\{i\}\cup R'$ con $R'\subseteq\{i+1,\dots,N\}$ y $|R'|=j-1$, y $\big|C\cup\bigcup_{r\in R}S_r\big|=\big|(C\cup S_i)\cup\bigcup_{r\in R'}S_r\big|$. El mejor valor de este grupo es $\OPT(i+1,j-1,C\cup S_i)$.
+  \item \textbf{$i\notin R$.} Entonces $R\subseteq\{i+1,\dots,N\}$ con $|R|=j$, y el mejor valor es $\OPT(i+1,j,C)$.
+\end{itemize}
+El máximo sobre todos los $R$ es el mayor de los dos máximos.
+\end{proof}
+
+\paragraph{Subproblemas repetidos.} Con $S_1=\{1,2,3\}$, $S_2=\{3,4\}$, $S_3=\{1,4\}$, $S_4=\{4,5,6\}$ y $k=3$, los grupos parciales $\{1,2\}$ y $\{1,3\}$ son distintos pero, después de decidir los nodos 1 a 3, ambos cubren $\{1,2,3,4\}$ y les falta un nodo: llegan al mismo subproblema $\OPT(4,1,\{1,2,3,4\})$. La búsqueda exhaustiva lo resuelve dos veces (evalúa $\{1,2,4\}$ y $\{1,3,4\}$ por separado); la programación dinámica lo resuelve una vez y guarda el resultado en una tabla $T$ (memorización).
+
+\subsubsection{Algoritmo}
+
+$C$ se representa como un entero de $|U|$ bits, un bit por categoría: la unión $C\cup S_i$ es un \textsc{or} de bits y $|C|$ es el número de bits encendidos. La tabla $T$ es un diccionario indexado por $(i,j,C)$.
+
+\begin{algorithm}[H]
+\caption{\textsc{SelecciónExactaPD}$(V, S_1,\dots,S_N, k)$}\label{alg:exacto}
+\SetKwFunction{FOpt}{Opt}
+\SetKwProg{Fn}{función}{:}{fin}
+\KwIn{nodos $V=\{1,\dots,N\}$; conjuntos $S_1,\dots,S_N$ (descripción compacta de $f$); cupo $k$}
+\KwOut{un grupo óptimo $A^*$ con $|A^*|=k$ y su utilidad $v^*=f(A^*)$}
+\BlankLine
+\Fn{\FOpt{$i,\ j,\ C$}}{
+  \lIf(\tcp*[f]{caso 1: cupo lleno}){$j = 0$}{\Return{$|C|$}}
+  \lIf(\tcp*[f]{caso 2: no alcanzan los nodos}){$N-i+1 < j$}{\Return{$-\infty$}}
+  \lIf(\tcp*[f]{caso 3: ya resuelto}){$(i,j,C)\in T$}{\Return{$T[i,j,C]$}}
+  $v_1 \leftarrow$ \FOpt{$i+1,\ j-1,\ C\cup S_i$} \tcp*{incluir el nodo $i$}
+  $v_2 \leftarrow$ \FOpt{$i+1,\ j,\ C$} \tcp*{no incluir el nodo $i$}
+  $T[i,j,C] \leftarrow \max(v_1, v_2)$ \tcp*{memorizar}
+  \Return{$T[i,j,C]$}\;
+}
+\BlankLine
+$T \leftarrow$ tabla vacía; $\ v^* \leftarrow$ \FOpt{$1,\ k,\ \emptyset$} \tcp*{llamada inicial}
+$A^* \leftarrow \emptyset$; $\ C \leftarrow \emptyset$; $\ j \leftarrow k$ \tcp*{reconstrucción}
+\For{$i\leftarrow 1$ \KwTo $N$}{
+  \If{$j>0$ \textbf{y} \FOpt{$i+1,\ j-1,\ C\cup S_i$} $\ge$ \FOpt{$i+1,\ j,\ C$}}{
+    $A^* \leftarrow A^*\cup\{i\}$; $\ C \leftarrow C\cup S_i$; $\ j \leftarrow j-1$\;
+  }
+}
+\Return{$(v^*, A^*)$}\;
+\end{algorithm}
+
+\paragraph{Correctitud.} Las líneas 2--8 calculan la recurrencia del Teorema~\ref{teo:recurrencia}: los casos 1 y 2 son los casos base, y las líneas 5--7 son el tercer caso. La línea 4 solo devuelve un valor ya calculado con esa misma recurrencia. Por inducción sobre $N-i+1$, \FOpt{$i,j,C$}$\,=\OPT(i,j,C)$, y por la Definición~\ref{def:opt} $v^*$ es el óptimo. La reconstrucción (líneas 10--13) recorre los nodos y sigue, en cada uno, la rama que conserva el valor óptimo; cuando incluir y no incluir empatan, incluye el nodo, así que $A^*$ es el grupo óptimo de menores índices (el mismo que la búsqueda exhaustiva encontraría primero). Todas las llamadas de la reconstrucción ya están en $T$.
+
+\paragraph{Correspondencia con la implementación.}\mbox{}\\
+Siguen el pseudocódigo la función \texttt{seleccion\_exacta\_pd}, en el archivo \texttt{src/solucion.py}, y la función \texttt{seleccion\_exacta}, en el archivo \texttt{Informe/code/algoritmos.py}:
+
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+\rowcolor{uccielo} \textbf{Líneas} & \textbf{Python} \\
+\midrule
+2 & \texttt{if j == 0: return C.bit\_count()} \\
+3 & \texttt{if N - i < j: return -math.inf} \quad (en Python los índices empiezan en 0) \\
+4, 8 & \texttt{v = memo.get((i, j, C))} \\
+5--7 & \texttt{v = max(opt(i+1, j-1, C | M[i]), opt(i+1, j, C)); memo[...] = v} \\
+9 & \texttt{f\_opt = opt(0, k, 0)} \\
+10--13 & ciclo de reconstrucción con la misma comparación \texttt{>=} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\texttt{M[i]} es $S_i$ como máscara de bits. Como el problema es NP-difícil, la implementación acepta un límite de subproblemas ($2\cdot10^6$ por defecto); si se supera, informa que no calculó el óptimo en lugar de quedarse sin memoria.
+
+\subsubsection{Función de eficiencia}
+
+Sea $P$ el número de subproblemas distintos que se guardan en $T$: los estados $(i,j,C)$ con $j\ge1$ y $N-i+1\ge j$ alcanzables desde $(1,k,\emptyset)$. Cada uno se calcula una sola vez.
+
+\begin{lema}[Número de subproblemas]\label{lem:subproblemas}
+\[
+(N-k+1)\,k \;\le\; P \;\le\; \min\Big\{\,N\,k\,2^{|U|},\ I(N,k)\,\Big\} \;\le\; \min\Big\{\,N\,k\,2^{|U|},\ k\binom{N}{k}\,\Big\}.
+\]
+\end{lema}
+\begin{proof}
+\emph{Cota inferior.} Para cada $j\in\{1,\dots,k\}$, todo $i$ con $k-j+1\le i\le N-j+1$ es alcanzable: basta elegir $k-j$ de los primeros $i-1$ nodos. Son $N-k+1$ valores de $i$ por cada $j$, y estados con $(i,j)$ distintos son distintos.
+
+\emph{Primera cota superior.} Hay a lo sumo $N$ valores de $i$, $k$ de $j$ y $2^{|U|}$ subconjuntos $C\subseteq U$.
+
+\emph{Segunda cota superior.} Cada estado alcanzado proviene de al menos un grupo parcial $A\subseteq\{1,\dots,i-1\}$ con $|A|=k-j$, es decir, de al menos un nodo interno del árbol de la búsqueda exhaustiva, y cada nodo del árbol produce un solo estado. Por lo tanto $P\le I(N,k)\le k\binom{N}{k}$.
+\end{proof}
+
+\begin{teorema}[Función de eficiencia de la programación dinámica]\label{teo:efpd}
+Con $w$ el tamaño de palabra de la máquina y $s=\max_j|S_j|$,
+\[
+T_{\text{PD}}(N,k,|U|) \in \Theta\!\Big(N\,s + P\,\big\lceil |U|/w\big\rceil\Big),
+\]
+y la tabla $T$ ocupa $\Theta(P)$ entradas.
+\end{teorema}
+\begin{proof}
+Construir las máscaras de bits de los $S_i$ cuesta $\Theta(\sum_i|S_i|)=O(N\,s)$. Cada llamada a \FOpt{} termina en un caso base, en una consulta a $T$, o en un subproblema nuevo; un subproblema nuevo hace una unión de bits, dos llamadas y una escritura en $T$, y cada operación sobre $C$ (unión, conteo de bits, cálculo de la clave) cuesta $\Theta(\lceil|U|/w\rceil)$. Solo los $P$ subproblemas nuevos generan llamadas, dos cada uno, así que hay a lo sumo $2P+1$ llamadas. La reconstrucción hace $2N$ llamadas que ya están en $T$, y $N\le P+k$. Sumando, el costo es $\Theta(N\,s+P\lceil|U|/w\rceil)$.
+\end{proof}
+
+Con el Lema~\ref{lem:subproblemas}:
+
+\begin{itemize}
+  \item \textbf{Mejor caso:} todos los $S_j$ iguales. Las coberturas parciales solo toman dos valores ($\emptyset$ si no se ha elegido nadie, $S$ si sí), y $P=(N-k+1)\,k$ exactamente:
+  \resultado{$T_{\text{mejor}}\in\Theta\big(N\,s + (N-k+1)\,k\big)$, es decir $\Theta(N\,k)$ para $k\le N/2$ y $s$ acotado.}
+  \item \textbf{Peor caso:} conjuntos no vacíos y disjuntos (requiere $|U|\ge N$). Grupos parciales distintos cubren conjuntos distintos, ningún subproblema se repite y $P=I(N,k)$:
+  \resultado{$T_{\text{peor}}\in\Omega\!\left(\binom{N}{k}\right)\ \text{y}\ O\!\left(k\binom{N}{k}\lceil|U|/w\rceil\right)$; con $k=\floor{N/2}$, $\Omega(2^N/N)$ (Lema~\ref{lem:binom}).}
+  \item \textbf{En general:}
+  \[
+  T_{\text{PD}}\in\Omega\big((N-k+1)\,k\big), \qquad T_{\text{PD}}\in O\Big(N\,s+\min\big\{N\,k\,2^{|U|},\ k\tbinom{N}{k}\big\}\,\lceil|U|/w\rceil\Big).
+  \]
+\end{itemize}
+
+\subsubsection{Comparación con la búsqueda exhaustiva}
+
+La programación dinámica nunca resuelve más subproblemas que nodos internos tiene el árbol de la búsqueda exhaustiva ($P\le I(N,k)$), y además no evalúa $f$ desde cero en las hojas: donde la búsqueda exhaustiva paga $\tau=O(k\,s)$ por cada uno de los $\binom{N}{k}$ grupos, la programación dinámica solo cuenta los bits de $C$. La ganancia es grande cuando hay pocas categorías, porque entonces muchos grupos parciales cubren lo mismo. La Tabla~\ref{tab:pd_vs_exhaustiva} lo muestra con el caso docente y con instancias sintéticas (\texttt{Informe/code/experimentos.py}, semilla 2026).
+
+\begin{table}[H]
+\centering
+\caption{Grupos evaluados por la búsqueda exhaustiva ($\binom{N}{k}$) frente a subproblemas de la programación dinámica ($P$).}\label{tab:pd_vs_exhaustiva}
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{uccielo} Instancia & $N$ & $k$ & $|U|$ & $\binom{N}{k}$ & $P$ \\
+\midrule
+Caso docente & 15 & 5 & 20 & 3\,003 & 3\,391 \\
+Sintética, pocas categorías & 20 & 10 & 10 & 184\,756 & 2\,123 \\
+Sintética, pocas categorías & 30 & 15 & 10 & $1.55\times10^{8}$ & 8\,942 \\
+Sintética, pocas categorías & 40 & 20 & 10 & $1.38\times10^{11}$ & 12\,541 \\
+Sintética, peor caso práctico & 20 & 10 & 60 & 184\,756 & 314\,011 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En el caso docente las 20 categorías permiten muchas coberturas distintas y $P$ es del orden de $\binom{N}{k}$ (aunque cada subproblema es más barato que una evaluación de $f$). Con 10 categorías y $N=40$, la búsqueda exhaustiva necesitaría $1.38\times10^{11}$ evaluaciones y la programación dinámica resuelve el problema con $12\,541$ subproblemas. En la última fila casi todas las coberturas son distintas: $P$ supera a $\binom{N}{k}$ porque cuenta nodos internos, pero sigue por debajo de $I(20,10)=352\,715$.
+
+\subsubsection{Por qué sigue siendo exponencial}
+
+La programación dinámica \textbf{no} contradice la NP-dureza. Su costo está acotado por $N\,k\,2^{|U|}$, que es polinomial en $N$ si el número de categorías $|U|$ es fijo, pero exponencial en $|U|$; y en la reducción de la Sección~\ref{sec:reduccion} el universo $U$ es parte de la entrada y puede crecer con ella. Cuando $|U|\ge N$ y los conjuntos no se solapan, el peor caso es exponencial en $N$. Es el mismo fenómeno que la programación dinámica $O(nW)$ de la mochila 0/1: el algoritmo traslada la parte exponencial a un parámetro (aquí $|U|$, allá el valor de $W$) que en las instancias prácticas suele ser pequeño.
 
 \begin{observacion}[Cota del algoritmo vs.\ cota del problema]
-Las cotas $O$, $\Omega$ y $\Theta$ anteriores son del \emph{algoritmo exacto}. La NP-dureza no demuestra una cota inferior $\Omega$ exponencial para \emph{todo} algoritmo posible; demuestra que un algoritmo polinomial implicaría $\mathrm{P}=\mathrm{NP}$.
+Las cotas $O$, $\Omega$ y $\Theta$ anteriores son de los \emph{algoritmos exactos} estudiados. La NP-dureza no demuestra una cota inferior $\Omega$ exponencial para \emph{todo} algoritmo posible; demuestra que un algoritmo polinomial implicaría $\mathrm{P}=\mathrm{NP}$.
 \end{observacion}
 
 \subsection{Parte 2: algoritmo voraz de aproximación}\label{sec:voraz}
@@ -257,7 +381,7 @@ El algoritmo realiza siempre las mismas iteraciones, así que el mejor y el peor
   \[
   T_{\text{voraz}}(N,k)\in\Theta(N\,k)\ \text{evaluaciones}, \qquad \text{tiempo } O(N\,k\,s).
   \]
-  \item \textbf{Exacto.} Cada hoja calcula la unión de $k$ conjuntos desde cero: $\tau=O(k\,s)$. En total, $\binom{N}{k}$ evaluaciones y tiempo $O\big(\binom{N}{k}(N + k\,s)\big)$.
+  \item \textbf{Exacto (programación dinámica).} No evalúa $f$ desde cero: cada subproblema hace una unión $C\cup S_i$ y un conteo $|C|$ sobre máscaras de bits, que cuestan $O(\lceil|U|/w\rceil)$ (constante si $|U|\le 64$). El tiempo es $\Theta(N\,s+P\lceil|U|/w\rceil)$ (Teorema~\ref{teo:efpd}). La búsqueda exhaustiva, en cambio, paga $\tau=O(k\,s)$ por cada uno de los $\binom{N}{k}$ grupos.
 \end{itemize}
 
 \paragraph{Garantía de aproximación.}
@@ -269,7 +393,7 @@ f(A_g) \;\ge\; \left(1-\frac1e\right) f(A^*) \;\approx\; 0.632\, f(A^*),
 donde $A^*$ es un grupo óptimo de tamaño a lo sumo $k$.
 \end{teorema}
 
-\textbf{Aplicación.} Las hipótesis del teorema son exactamente las condiciones 1--3 de $f$ en la formulación de \SEL. Para verificarlo en los datos, en instancias pequeñas (donde el Algoritmo~\ref{alg:exacto} es viable) se calcula la razón $f(A_g)/f(A^*)$ y se comprueba que es $\ge 1-1/e$.
+\textbf{Aplicación.} Las hipótesis del teorema son exactamente las condiciones 1--3 de $f$ en la formulación de \SEL. Para verificarlo en los datos, en las instancias donde la programación dinámica (Algoritmo~\ref{alg:exacto}) es viable se calcula la razón $f(A_g)/f(A^*)$ y se comprueba que es $\ge 1-1/e$.
 
 \textbf{La cota no se puede mejorar.} \textcite{feige1998} demostró que \MC{} no admite una aproximación mejor que $1-1/e$ en tiempo polinomial a menos que $\mathrm{P}=\mathrm{NP}$. Como \MC{} es un caso particular de \SEL{} (Sección~\ref{sec:reduccion}), el voraz alcanza la mejor garantía posible.
 
@@ -284,9 +408,12 @@ donde $A^*$ es un grupo óptimo de tamaño a lo sumo $k$.
 \multirow{2}{*}{Reparto voraz (P1)} & \multirow{2}{*}{$N + B\log N$} & \multirow{2}{*}{$N + B$} & peor: $N + B\log N$ \\
  & & & mejor: $N+B$ \\
 \addlinespace
-Selección exacta con cupo (P2) & $\binom{N}{k}(N+\tau)$ & $\binom{N}{k}\tau$ & $\binom{N}{k}$ evaluaciones \\
+\multirow{2}{*}{Selección exacta por PD (P2)} & $Ns+\min\{Nk2^{|U|},$ & \multirow{2}{*}{$(N-k+1)k$} & \multirow{2}{*}{$Ns+P\lceil|U|/w\rceil$} \\
+ & $\ k\binom{N}{k}\}\lceil|U|/w\rceil$ & & \\
 \addlinespace
-Selección exacta sin cupo (P2) & $2^N \tau$ & $2^N \tau$ & $2^N \tau$ \\
+Búsqueda exhaustiva (línea base) & $\binom{N}{k}\,k\,s$ & $\binom{N}{k}$ & $\binom{N}{k}$ evaluaciones \\
+\addlinespace
+Búsqueda exhaustiva sin cupo & $2^N \tau$ & $2^N \tau$ & $2^N \tau$ \\
 \addlinespace
 Selección voraz (P2) & $Nk\tau$ & $Nk\tau$ & $Nk$ evaluaciones \\
 \bottomrule

@@ -24,7 +24,7 @@ RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
 
 from entrada import cargar                          # noqa: E402
-from solucion import resolver, seleccion_exacta_ref  # noqa: E402
+from solucion import resolver, seleccion_exacta_pd   # noqa: E402
 from utilidades import construir, describir, FUNCIONES  # noqa: E402
 from verificacion import verificar                  # noqa: E402
 
@@ -62,7 +62,8 @@ def ejecutar_caso(ruta, repeticiones, utilidad=None):
         utilidad:     especificación de u_i(x) que reemplaza a la del archivo (None = la del archivo).
 
     Returns:
-        (caso, ref, t, ts, res): `ref` es el óptimo exacto (f*, A*) o None; `t` y `ts` son la mediana y
+        (caso, ref, t, ts, res): `ref` es el óptimo exacto (f*, A*, subproblemas) calculado por
+        programación dinámica, o None si superó el límite de subproblemas; `t` y `ts` son la mediana y
         todas las mediciones de tiempo; `res` es un dict con la selección, f(A), el reparto, la utilidad,
         las trazas y la verificación (los nodos van por id).
 
@@ -71,7 +72,11 @@ def ejecutar_caso(ruta, repeticiones, utilidad=None):
     """
     caso = cargar(ruta, utilidad)
     t, ts = medir(caso, repeticiones)
-    ref = seleccion_exacta_ref(caso.S, caso.k)
+    t0 = time.perf_counter()
+    ref = seleccion_exacta_pd(caso.S, caso.k)
+    t_ref = time.perf_counter() - t0
+    if ref is not None:
+        ref = (*ref, t_ref)
     tr_sel, tr_rep = [], []
     A, fA, x = resolver(caso, tr_sel, tr_rep)
     u = construir(caso.utilidad, [caso.coef[j] for j in A])
@@ -103,7 +108,11 @@ def escribir(caso, ref, t, ts, res, repeticiones, dir_caso):
                         funcion_utilidad=dict(caso.utilidad, formula=describir(caso.utilidad))),
         entorno=dict(python=platform.python_version(), sistema=platform.platform()),
         tiempo=dict(mediana_s=t, repeticiones=repeticiones, todas_s=ts),
-        referencia_exacta=None if ref is None else dict(f_optimo=ref[0], A=[caso.ids[j] for j in ref[1]]),
+        referencia_exacta=dict(metodo="programación dinámica", calculada=False,
+                               motivo="se superó el límite de subproblemas") if ref is None else
+        dict(metodo="programación dinámica", calculada=True, f_optimo=ref[0],
+             A=[caso.ids[j] for j in ref[1]], subproblemas=ref[2], tiempo_s=ref[3],
+             razon_voraz=res["f_A"] / ref[0] if ref[0] else 1.0),
         restricciones_ok=ok,
         resultado={k: v for k, v in res.items() if not k.startswith("traza")})
     traza = dict(version=version(), caso=caso.nombre, seleccion=res["traza_seleccion"],
@@ -142,9 +151,16 @@ def traza_md(caso, ref, res):
             seguido = f"{c} ({desc[c]} → {t['deltas'].get(c, 0)})"
         L.append(f"| {t['iteracion']} | {t['elegido']} | {t['ganancia']} | {', '.join(t['nuevas'])} | "
                  f"{t['f_acumulada']} | " + ", ".join(f"{q}: {d}" for q, d in top) + f" | {seguido} |")
-    razon = "" if ref is None else f"  (óptimo exacto f* = {ref[0]}, razón {res['f_A'] / ref[0]:.4f})"
-    L += ["", f"A = {res['seleccion']},  f(A) = {res['f_A']}{razon}", "",
-          "## 2. Reparto del presupuesto de ruido (una unidad por paso al mayor g_i(x))", "",
+    L += ["", f"A = {res['seleccion']},  f(A) = {res['f_A']}", ""]
+    if ref is None:
+        L += ["**Óptimo exacto (programación dinámica):** no calculado; se superó el límite de "
+              "subproblemas. No se verifica la garantía (1−1/e).", ""]
+    else:
+        L += ["**Óptimo exacto de referencia (programación dinámica, Algoritmo 2 del informe):** "
+              f"A* = {[caso.ids[j] for j in ref[1]]}, f* = {ref[0]}; "
+              f"{ref[2]} subproblemas (i, j, C) distintos resueltos en {ref[3] * 1e3:.3f} ms. "
+              f"Razón voraz/óptimo = {res['f_A'] / ref[0]:.4f} (cota 1−1/e ≈ 0.6321).", ""]
+    L += ["## 2. Reparto del presupuesto de ruido (una unidad por paso al mayor g_i(x))", "",
           "| Paso | Nodo | Ganancia marginal g | x del nodo | Próxima ganancia del nodo |",
           "|---|---|---|---|---|"]
     for t in res["traza_reparto"]:
@@ -195,16 +211,18 @@ def main():
             sys.exit(f"Error en {ruta}: {e}")
         s = escribir(caso, ref, t, ts, res, a.repeticiones, os.path.join(a.salida, caso.nombre))
         filas.append((caso.nombre, caso.N, caso.k, caso.B, t, res["f_A"], ref[0] if ref else None,
-                      s["restricciones_ok"]))
+                      s["restricciones_ok"], ref[2] if ref else None))
         print(f"{caso.nombre}: tiempo = {t * 1e3:.3f} ms | f(A) = {res['f_A']} | "
               f"restricciones: {'OK' if s['restricciones_ok'] else 'FALLAN'}")
     L = [f"# Resumen de ejecución (versión {version()})", "",
          f"Python {platform.python_version()}, {platform.platform()}. "
          f"Tiempo = mediana de {a.repeticiones} repeticiones (selección + reparto, sin traza).", "",
-         "| Caso | N | k | B | Tiempo (ms) | f(A) | f óptimo | Restricciones |", "|---|---|---|---|---|---|---|---|"]
-    for n, N, k, B, t, f, fo, ok in filas:
+         "f óptimo = óptimo exacto por programación dinámica (vacío si superó el límite de subproblemas).", "",
+         "| Caso | N | k | B | Tiempo (ms) | f(A) | f óptimo | Subproblemas PD | Restricciones |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    for n, N, k, B, t, f, fo, ok, sp in filas:
         L.append(f"| {n} | {N} | {k} | {B} | {t * 1e3:.3f} | {f} | {'' if fo is None else fo} | "
-                 f"{'OK' if ok else 'FALLAN'} |")
+                 f"{'' if sp is None else sp} | {'OK' if ok else 'FALLAN'} |")
     with open(os.path.join(a.salida, "resumen.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
     print(f"Resultados en {a.salida}")
