@@ -26,27 +26,6 @@ $H \leftarrow$ lista vacía\;
 \Return{$(x_1,\dots,x_N)$}\;
 \end{algorithm}
 
-\paragraph{Correspondencia con la implementación.}
-Cada línea del pseudocódigo corresponde a una instrucción de la función \texttt{reparto\_voraz}, que está en el archivo \texttt{code/algoritmos.py}:
-
-\begin{center}
-\begin{tabular}{cl}
-\toprule
-\rowcolor{uccielo} \textbf{Línea} & \textbf{Python} \\
-\midrule
-1 & \texttt{x = [0] * N} \\
-2--3 & \texttt{H = [(-g(i, 0), i) for i in range(N)]} \\
-4 & \texttt{heapq.heapify(H)} \\
-5 & \texttt{for \_ in range(B):} \\
-6 & \texttt{\_, i = heapq.heappop(H)} \\
-7 & \texttt{x[i] += 1} \\
-8 & \texttt{heapq.heappush(H, (-g(i, x[i]), i))} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Como \texttt{heapq} es un montículo de \emph{mínimos}, las ganancias se guardan con signo negativo: la mayor ganancia queda como el número más pequeño y sale primero.
-
 \subsubsection{Optimalidad (argumento de intercambio)}
 
 \begin{teorema}\label{teo:optimo}
@@ -131,7 +110,7 @@ y como $g_i$ es no creciente, $c_i(\lambda)$ se obtiene con búsqueda binaria so
 \[
 u_i'(x_i)=\lambda \ \text{ si } x_i>0, \qquad u_i'(0)\le\lambda \ \text{ si } x_i=0, \qquad \sum_i x_i = B .
 \]
-Es la versión continua del umbral: todos los nodos que reciben presupuesto terminan con la \emph{misma} ganancia marginal $\lambda$, como agua que se nivela. Para la utilidad implementada, $u_i(x)=w_i\ln(1+x)$, se tiene $u_i'(x)=w_i/(1+x)$ y por lo tanto
+Es la versión continua del umbral: todos los nodos que reciben presupuesto terminan con la \emph{misma} ganancia marginal $\lambda$, como agua que se nivela. Para la utilidad adoptada, $u_i(x)=w_i\ln(1+x)$, se tiene $u_i'(x)=w_i/(1+x)$ y por lo tanto
 \[
 x_i(\lambda)=\max\!\left(0,\ \frac{w_i}{\lambda}-1\right).
 \]
@@ -249,26 +228,6 @@ $A^* \leftarrow \emptyset$; $\ C \leftarrow \emptyset$; $\ j \leftarrow k$ \tcp*
 
 \paragraph{Correctitud.} Las líneas 2--8 calculan la recurrencia del Teorema~\ref{teo:recurrencia}: los casos 1 y 2 son los casos base, y las líneas 5--7 son el tercer caso. La línea 4 solo devuelve un valor ya calculado con esa misma recurrencia. Por inducción sobre $N-i+1$, \FOpt{$i,j,C$}$\,=\OPT(i,j,C)$, y por la Definición~\ref{def:opt} $v^*$ es el óptimo. La reconstrucción (líneas 10--13) recorre los nodos y sigue, en cada uno, la rama que conserva el valor óptimo; cuando incluir y no incluir empatan, incluye el nodo, así que $A^*$ es el grupo óptimo de menores índices (el mismo que la búsqueda exhaustiva encontraría primero). Todas las llamadas de la reconstrucción ya están en $T$.
 
-\paragraph{Correspondencia con la implementación.}\mbox{}\\
-Siguen el pseudocódigo la función \texttt{seleccion\_exacta\_pd}, en el archivo \texttt{src/solucion.py}, y la función \texttt{seleccion\_exacta}, en el archivo \texttt{Informe/code/algoritmos.py}:
-
-\begin{center}
-\begin{tabular}{cl}
-\toprule
-\rowcolor{uccielo} \textbf{Líneas} & \textbf{Python} \\
-\midrule
-2 & \texttt{if j == 0: return C.bit\_count()} \\
-3 & \texttt{if N - i < j: return -math.inf} \quad (en Python los índices empiezan en 0) \\
-4, 8 & \texttt{v = memo.get((i, j, C))} \\
-5--7 & \texttt{v = max(opt(i+1, j-1, C | M[i]), opt(i+1, j, C)); memo[...] = v} \\
-9 & \texttt{f\_opt = opt(0, k, 0)} \\
-10--13 & ciclo de reconstrucción con la misma comparación \texttt{>=} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\texttt{M[i]} es $S_i$ como máscara de bits. Como el problema es NP-difícil, la implementación acepta un límite de subproblemas ($2\cdot10^6$ por defecto); si se supera, informa que no calculó el óptimo en lugar de quedarse sin memoria.
-
 \subsubsection{Función de eficiencia}
 
 Sea $P$ el número de subproblemas distintos que se guardan en $T$: los estados $(i,j,C)$ con $j\ge1$ y $N-i+1\ge j$ alcanzables desde $(1,k,\emptyset)$. Cada uno se calcula una sola vez.
@@ -285,6 +244,8 @@ Sea $P$ el número de subproblemas distintos que se guardan en $T$: los estados 
 
 \emph{Segunda cota superior.} Cada estado alcanzado proviene de al menos un grupo parcial $A\subseteq\{1,\dots,i-1\}$ con $|A|=k-j$, es decir, de al menos un nodo interno del árbol de la búsqueda exhaustiva, y cada nodo del árbol produce un solo estado. Por lo tanto $P\le I(N,k)\le k\binom{N}{k}$.
 \end{proof}
+
+\paragraph{Representación de $C$.} Cada conjunto de categorías se guarda como una \emph{máscara de bits}: un entero con un bit por categoría de $U$, encendido si la categoría está cubierta. Así la unión $C\cup S_i$ es un \textsc{or} bit a bit y $|C|$ es el número de bits encendidos; con palabras de $w$ bits, cada una de esas operaciones cuesta $\Theta(\lceil|U|/w\rceil)$.
 
 \begin{teorema}[Función de eficiencia de la programación dinámica]\label{teo:efpd}
 Con $w$ el tamaño de palabra de la máquina y $s=\max_j|S_j|$,
@@ -312,7 +273,7 @@ Con el Lema~\ref{lem:subproblemas}:
 
 \subsubsection{Comparación con la búsqueda exhaustiva}
 
-La programación dinámica nunca resuelve más subproblemas que nodos internos tiene el árbol de la búsqueda exhaustiva ($P\le I(N,k)$), y además no evalúa $f$ desde cero en las hojas: donde la búsqueda exhaustiva paga $\tau=O(k\,s)$ por cada uno de los $\binom{N}{k}$ grupos, la programación dinámica solo cuenta los bits de $C$. La ganancia es grande cuando hay pocas categorías, porque entonces muchos grupos parciales cubren lo mismo. La Tabla~\ref{tab:pd_vs_exhaustiva} lo muestra con el caso docente y con instancias sintéticas (\texttt{Informe/code/experimentos.py}, semilla 2026).
+La programación dinámica nunca resuelve más subproblemas que nodos internos tiene el árbol de la búsqueda exhaustiva ($P\le I(N,k)$), y además no evalúa $f$ desde cero en las hojas: donde la búsqueda exhaustiva paga $\tau=O(k\,s)$ por cada uno de los $\binom{N}{k}$ grupos, la programación dinámica solo cuenta los bits de $C$. La ganancia es grande cuando hay pocas categorías, porque entonces muchos grupos parciales cubren lo mismo. La Tabla~\ref{tab:pd_vs_exhaustiva} lo muestra con el caso docente y con instancias sintéticas (semilla 2026).
 
 \begin{table}[H]
 \centering
@@ -361,8 +322,7 @@ $A \leftarrow \emptyset$; $\ f_A \leftarrow 0$ \tcp*{grupo vacío, utilidad $0$}
 \Return{$A$}\;
 \end{algorithm}
 
-\paragraph{Correspondencia con la implementación.}\mbox{}\\
-En la función \texttt{seleccion\_voraz} del archivo \texttt{code/algoritmos.py} la utilidad es la de cobertura, $f(A)=|C(A)|$. En lugar de guardar $f_A$ se guarda el conjunto \texttt{cubierto} $=C(A)$, y la ganancia de la línea 6 se calcula con el Lema~\ref{lem:ganancia}: \texttt{delta = len(S[j] - cubierto)}, es decir, $\Delta_j(A)=|S_j\setminus C(A)|$. Al agregar el nodo se actualiza \texttt{cubierto |= S[mejor]}.
+\paragraph{Cálculo de la ganancia con la cobertura.} Con $f(A)=|C(A)|$ no hace falta guardar $f_A$: basta mantener el conjunto $C(A)$ de categorías ya cubiertas. La ganancia de la línea 6 sale del Lema~\ref{lem:ganancia}, $\Delta_j(A)=|S_j\setminus C(A)|$, y al agregar el nodo elegido se actualiza $C(A)\leftarrow C(A)\cup S_{j}$.
 
 \paragraph{Conteo de evaluaciones.} En la iteración $i$ quedan $N-(i-1)$ candidatos, y se evalúa $f$ una vez por candidato:
 \[
@@ -375,7 +335,7 @@ Como $k<N$, se tiene $\frac{k(k-1)}{2} < \frac{kN}{2}$, y por lo tanto
 \resultado{$T_{\text{voraz}}(N,k)\in\Theta(N\,k)$ evaluaciones de $f$; tiempo total $\Theta(N\,k\,\tau)$.}
 El algoritmo realiza siempre las mismas iteraciones, así que el mejor y el peor caso coinciden: $O(Nk)$, $\Omega(Nk)$ y $\Theta(Nk)$.
 
-\paragraph{Valor de $\tau$ para la utilidad implementada.} El enunciado exige precisar $\tau$. Con la utilidad de cobertura $f(A)=\big|\bigcup_{i\in A}S_i\big|$ y $s=\max_j|S_j|$:
+\paragraph{Valor de $\tau$ para la utilidad adoptada.} El enunciado exige precisar $\tau$. Con la utilidad de cobertura $f(A)=\big|\bigcup_{i\in A}S_i\big|$ y $s=\max_j|S_j|$:
 \begin{itemize}
   \item \textbf{Voraz.} Se mantiene el conjunto de categorías ya cubiertas, $C(A)$, en una tabla hash. Por el Lema~\ref{lem:ganancia}, la ganancia es $\Delta_j(A)=|S_j\setminus C(A)|$, que se calcula recorriendo $S_j$: $\tau=O(s)$. Agregar el nodo elegido a $C(A)$ cuesta otro $O(s)$ por paso. En total,
   \[

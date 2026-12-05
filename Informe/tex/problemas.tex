@@ -29,7 +29,7 @@ Como cada $u_i$ es creciente, gastar una unidad sobrante nunca reduce la utilida
   \item $N$, el número de nodos: cada nodo agrega una función $u_i$ a la entrada y un candidato más a cada decisión.
   \item $B$, el número de unidades de presupuesto: el voraz toma una decisión por unidad, así que $B$ es el número de pasos.
 \end{itemize}
-Por eso la función de eficiencia es de dos variables, $T(N,B)$. Se supone que evaluar $u_i(x)$ cuesta tiempo constante, como en la utilidad implementada, $u_i(x)=w_i\ln(1+x)$, donde $w_i>0$ mide la cantidad o calidad de los datos del nodo $i$. Con esta convención, la entrada se describe con $N$ números $w_i$ y el número $B$.
+Por eso la función de eficiencia es de dos variables, $T(N,B)$. Se supone que evaluar $u_i(x)$ cuesta tiempo constante, como en la utilidad adoptada, $u_i(x)=w_i\ln(1+x)$, donde $w_i>0$ mide la cantidad o calidad de los datos del nodo $i$. Con esta convención, la entrada se describe con $N$ números $w_i$ y el número $B$.
 
 \begin{observacion}[Representación de $B$ y pseudo-polinomialidad]\label{obs:repB}
 \textbf{Convención.} En todo el informe $B$ se codifica en \textbf{binario}, con $\lceil\log_2(B+1)\rceil$ bits, y cada $w_i$ es un número de precisión fija. Con esta representación se distinguen dos afirmaciones, que son compatibles:
@@ -87,7 +87,7 @@ es decir, lo que aporta el nodo $j$ al grupo $A$. Se exige que $f$ sea:
 El dominio $\pot{V}$ tiene $2^N$ elementos (Lema~\ref{lem:potencia}). Si $f$ se diera como una tabla con todos sus valores, la entrada tendría tamaño exponencial en $N$, y recorrerla parecería ``lineal'' en el tamaño de la entrada, ocultando la dificultad real. Por ello $f$ se describe de forma compacta.
 \end{observacion}
 
-\paragraph{Utilidad implementada.} En la implementación se usa la utilidad de \textbf{cobertura}: hay un universo $U$ de categorías de datos, el nodo $j$ tiene datos de las categorías $S_j\subseteq U$, y
+\paragraph{Utilidad adoptada.} Para las instancias del proyecto se adopta la utilidad de \textbf{cobertura}: hay un universo $U$ de categorías de datos, el nodo $j$ tiene datos de las categorías $S_j\subseteq U$, y
 \[
 f(A)=\Big|\bigcup_{j\in A}S_j\Big| .
 \]

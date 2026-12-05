@@ -308,6 +308,43 @@ La optimalidad del reparto se comprueba probando todas las transferencias de **u
 | Otro chequeo | Agregar un `cs.append(_chk(...))` en `verificar`. |
 | Otro formato de salida | `escribir` y `traza_md`. |
 
+### 3.12 Del pseudocódigo del informe al código
+
+El informe solo trae el pseudocódigo y su análisis; esta sección conecta cada algoritmo con el código. `Informe/code/algoritmos.py` es una versión corta y sin traza de los tres algoritmos de la solución base, pensada para leerla junto al informe; `src/` es la implementación que ejecuta los casos. Las dos dan los mismos resultados (lo comprueba la verificación de cada caso).
+
+**Reparto voraz (Algoritmo 1 del informe)** — `reparto_voraz` en `Informe/code/algoritmos.py` (`reparto_voraz_traza` en `src/solucion.py` es la misma con traza):
+
+| Línea del pseudocódigo | Python |
+|---|---|
+| 1 | `x = [0] * N` |
+| 2–3 | `H = [(-g(i, 0), i) for i in range(N)]` |
+| 4 | `heapq.heapify(H)` |
+| 5 | `for _ in range(B):` |
+| 6 | `_, i = heapq.heappop(H)` |
+| 7 | `x[i] += 1` |
+| 8 | `heapq.heappush(H, (-g(i, x[i]), i))` |
+
+`heapq` es un montículo de **mínimos**, así que las ganancias se guardan con signo negativo: la mayor ganancia queda como el número más pequeño y sale primero. La tupla `(-g, i)` hace que, en empate, salga el nodo de menor índice.
+
+**Selección exacta por programación dinámica (Algoritmo 2)** — `seleccion_exacta_pd` en `src/solucion.py` y `seleccion_exacta` en `Informe/code/algoritmos.py`:
+
+| Líneas del pseudocódigo | Python |
+|---|---|
+| 2 | `if j == 0: return C.bit_count()` |
+| 3 | `if N - i < j: return -math.inf` (en Python los índices empiezan en 0) |
+| 4, 8 | `v = memo.get((i, j, C))` |
+| 5–7 | `v = max(opt(i+1, j-1, C | M[i]), opt(i+1, j, C)); memo[...] = v` |
+| 9 | `f_opt = opt(0, k, 0)` |
+| 10–13 | ciclo de reconstrucción con la misma comparación `>=` (en empate incluye el nodo) |
+
+`M[i]` es `S_i` como máscara de bits (`int` de Python con un bit por categoría). Como el problema es NP-difícil, la función acepta un límite de subproblemas (`2·10⁶` por defecto); si se supera, lanza `LimiteExcedido` y la salida informa que no se calculó el óptimo, en lugar de quedarse sin memoria.
+
+**Selección voraz (Algoritmo 3)** — `seleccion_voraz` en `Informe/code/algoritmos.py` (`seleccion_voraz_traza` en `src/solucion.py`): en lugar de guardar `f(A)` se guarda el conjunto `cubierto` = `C(A)`; la ganancia de la línea 6 es `delta = len(S[j] - cubierto)`, es decir `Δ_j(A) = |S_j \ C(A)|` (Lema de la ganancia del informe), y al agregar el nodo se hace `cubierto |= S[mejor]`. El desempate por menor índice sale de la comparación estricta `>`.
+
+**Variantes.** La correspondencia de los algoritmos de las variantes (voraz modificado, enumeración parcial, programación dinámica `OPT(i, b, C)`, reparto con topes, voraz consciente, búsqueda local y ramificación y poda) con sus funciones está en §10 y en la tabla de §9. La única diferencia entre informe y código es de rendimiento: sin traza, `voraz_razon` usa la versión perezosa descrita en §10.2, que toma las mismas decisiones.
+
+**Experimentos del informe.** `Informe/code/experimentos.py` (solución base) y `Informe/code/experimentos_variantes.py` (variantes) generan los datos (`Informe/code/resultados*.json`) y las gráficas (`Informe/img/`); `Informe/code/generar_graficos_tex.py` escribe `Informe/tex/graficos.tex` desde esos datos, así que las tablas de la validación experimental nunca se copian a mano.
+
 ## 4. Formato de entrada (JSON)
 
 ```json
