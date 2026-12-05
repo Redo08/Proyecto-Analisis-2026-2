@@ -1,4 +1,4 @@
-# Variante 2 — 3 rondas con fallas · caso variante_2 (versión 1.5.0)
+# Variante 2 — 3 rondas con fallas · caso variante_2 (versión 1.6.0)
 
 N = 10, k = 4 por ronda, T = 3, presupuesto de ruido B = 15 para las 3 rondas (presupuesto_ruido_B: total para las T rondas). Utilidad: tabla 'utilidad' de cada nodo (posición x = u(x)). Fallas: fijadas en la entrada.
 
@@ -22,7 +22,7 @@ Políticas (lo que una ronda no gasta pasa a la siguiente):
 
 Fallas: ronda 1: N09, N10; ronda 2: N01, N02, N03, N04, N10; ronda 3: N01, N02, N03, N04.
 
-**Tiempos** (mediana de 5 repeticiones de la simulación completa, time.perf_counter, sin traza): uniforme 0.087 ms; concentrada 0.078 ms.
+**Tiempos** (mediana de 5 repeticiones de la simulación completa, time.perf_counter, sin traza): uniforme 0.075 ms; concentrada 0.065 ms.
 
 Precondiciones del voraz (tablas): utilidad u_i: creciente (ganancias >= 0): sí; utilidad u_i: cóncava (ganancias no crecientes): sí.
 

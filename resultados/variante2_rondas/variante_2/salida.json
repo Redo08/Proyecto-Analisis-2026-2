@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "variante": "2: T rondas con fallas",
   "caso": "variante_2",
   "formato_entrada": "segunda_entrega",
@@ -48,8 +48,8 @@
     "sistema": "Windows-11-10.0.26300-SP0"
   },
   "tiempo": {
-    "simulacion_uniforme_mediana_s": 8.659999002702534e-05,
-    "simulacion_concentrada_mediana_s": 7.790001109242439e-05,
+    "simulacion_uniforme_mediana_s": 7.490001735277474e-05,
+    "simulacion_concentrada_mediana_s": 6.53000024612993e-05,
     "repeticiones": 5
   },
   "fallas_por_ronda": {

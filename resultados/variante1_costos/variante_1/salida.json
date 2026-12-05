@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "variante": "1: costos de participación (Khuller et al., 1999)",
   "caso": "variante_1",
   "formato_entrada": "segunda_entrega",
@@ -28,9 +28,9 @@
     "sistema": "Windows-11-10.0.26300-SP0"
   },
   "tiempo": {
-    "voraz_modificado_mediana_s": 2.579999272711575e-05,
-    "enumeracion_parcial_mediana_s": 0.00040779999108053744,
-    "exacto_pd_s": 0.0002544000162743032,
+    "voraz_modificado_mediana_s": 4.809998790733516e-05,
+    "enumeracion_parcial_mediana_s": 0.0007949999999254942,
+    "exacto_pd_s": 0.0004222999850753695,
     "repeticiones": 5
   },
   "seleccion": {

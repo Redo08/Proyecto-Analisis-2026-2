@@ -1,4 +1,4 @@
-# Variante 3 — nodos relacionados · caso variante_3 (versión 1.5.0)
+# Variante 3 — nodos relacionados · caso variante_3 (versión 1.6.0)
 
 ## Caso aditivo: U_i = u_i(x_i) + γ Σ_{j vecino} p_ij h(x_j)
 

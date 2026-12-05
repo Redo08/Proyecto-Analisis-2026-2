@@ -1,4 +1,4 @@
-# Variante 2 — T rondas con fallas (versión 1.5.0)
+# Variante 2 — T rondas con fallas (versión 1.6.0)
 
 | Caso | T | B total | Fallas | Utilidad uniforme | Utilidad concentrada | Gana | Restricciones |
 |---|---|---|---|---|---|---|---|

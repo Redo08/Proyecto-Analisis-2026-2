@@ -73,7 +73,7 @@ Cada caso de la profesora debe tener, en `traza.md` y `salida.json`:
 - **No mezclar resultados guardados con resultados nuevos.** Si cambia el código o los casos: subir `VERSION`, regenerar `resultados/` con `python src/menu.py --opcion 5` en la máquina del equipo, regenerar las tablas del informe (`experimentos.py`, `experimentos_variantes.py` y `generar_graficos_tex.py`; **no** editar a mano `Informe/tex/graficos.tex`) y recompilar `Informe/main.pdf`. Para pruebas locales, usar otra carpeta (`-o otra_carpeta`) y no tocar `resultados/`.
 - No versionar archivos auxiliares de LaTeX (ver `.gitignore`).
 
-## 4. Variantes (versión 1.5.0)
+## 4. Variantes (versión 1.6.0)
 
 | Opción | Módulo | Qué se entrega | Garantía / tipo | Referencia de comparación |
 |---|---|---|---|---|

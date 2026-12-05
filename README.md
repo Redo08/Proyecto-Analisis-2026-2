@@ -32,7 +32,7 @@ Cada opción toma de `casos/` (y sus subcarpetas) los archivos que traen los dat
 python src/menu.py --opcion 5 ruta/a/la/carpeta_nueva        # o: python src/menu.py --opcion 3 ruta/variante_2.json
 ```
 
-Para ensayar antes con entradas grandes de esa misma estructura: `python src/generar_entrada_grande.py -n 50 -o casos/sinteticas/n50`.
+Para ensayar antes con entradas grandes (base y variantes): `python src/generar_entrada_grande.py -n 200 --compleja --sufijo -o entradas_grandes/n200` (`--solo base 1 2 3` elige cuáles).
 
 | Quiero... | Comando |
 |---|---|

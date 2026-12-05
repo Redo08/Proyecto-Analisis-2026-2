@@ -1,4 +1,4 @@
-# Manual técnico — Subproyecto 2, solución base y variantes (versión 1.5.0)
+# Manual técnico — Subproyecto 2, solución base y variantes (versión 1.6.0)
 
 Contenido: 1. Problema · 2. Algoritmos · 3. Explicación del código · 4. Formato de entrada · 5. Formato de salida y traza · 6. Pasos de ejecución · 7. Verificación de restricciones · 8. Limitaciones · 9. Correspondencia con el informe · 10. Variantes y menú
 
@@ -385,6 +385,8 @@ El informe solo trae el pseudocódigo y su análisis; esta sección conecta cada
 El nombre del caso es el nombre del archivo sin `.json`.
 
 ## 5. Formato de salida y traza
+
+**Entradas muy grandes (límites operativos).** Con `N > 2000` la traza de la selección guarda solo los 20 mejores candidatos de cada iteración (las decisiones no cambian). El óptimo por programación dinámica no se intenta con `N > 5000` o si sus máscaras no caben en 1 GB aproximado, y con universos enormes admite menos subproblemas; en esos casos la salida dice que no se calculó y no se verifica la garantía contra el óptimo.
 
 Por caso, en `resultados/base/<caso>/`:
 

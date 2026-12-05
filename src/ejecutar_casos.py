@@ -24,7 +24,8 @@ RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
 
 from entrada import cargar                          # noqa: E402
-from solucion import resolver, seleccion_exacta_pd   # noqa: E402
+from solucion import (resolver, seleccion_exacta_pd, MAX_N_TRAZA_COMPLETA,  # noqa: E402
+                      CANDIDATOS_EN_TRAZA)
 from utilidades import construir, describir, FUNCIONES  # noqa: E402
 from verificacion import verificar                  # noqa: E402
 from comun import consola_utf8                       # noqa: E402
@@ -111,7 +112,7 @@ def escribir(caso, ref, t, ts, res, repeticiones, dir_caso):
         entorno=dict(python=platform.python_version(), sistema=platform.platform()),
         tiempo=dict(mediana_s=t, repeticiones=repeticiones, todas_s=ts),
         referencia_exacta=dict(metodo="programación dinámica", calculada=False,
-                               motivo="se superó el límite de subproblemas") if ref is None else
+                               motivo="se superó el límite de subproblemas o de tamaño") if ref is None else
         dict(metodo="programación dinámica", calculada=True, f_optimo=ref[0],
              A=[caso.ids[j] for j in ref[1]], subproblemas=ref[2], tiempo_s=ref[3],
              razon_voraz=res["f_A"] / ref[0] if ref[0] else 1.0),
@@ -138,6 +139,8 @@ def traza_md(caso, ref, res):
          "aún no cubren los ya elegidos. Se recalcula en cada iteración (por eso un nodo con Δ alto al "
          "inicio puede aportar poco después). La última columna sigue al mejor candidato descartado en "
          "la iteración anterior.", "",
+         *([f"Entrada grande (N = {caso.N}): la traza guarda solo los {CANDIDATOS_EN_TRAZA} mejores candidatos "
+            "de cada iteración.", ""] if caso.N > MAX_N_TRAZA_COMPLETA else []),
          "| Iter | Elegido | Δ | Categorías nuevas | f(A) acumulada | Mejores 3 candidatos (nodo: Δ) "
          "| Mejor descartado antes (Δ antes → Δ ahora) |",
          "|---|---|---|---|---|---|---|"]
@@ -150,13 +153,13 @@ def traza_md(caso, ref, res):
             prev = ts[n - 1]
             desc = {c: d for c, d in prev["deltas"].items() if c != prev["elegido"]}
             c = max(desc, key=lambda q: desc[q])      # empate: el primero (menor índice)
-            seguido = f"{c} ({desc[c]} → {t['deltas'].get(c, 0)})"
+            seguido = f"{c} ({desc[c]} → {t['deltas'].get(c, 'fuera de los guardados')})"
         L.append(f"| {t['iteracion']} | {t['elegido']} | {t['ganancia']} | {', '.join(t['nuevas'])} | "
                  f"{t['f_acumulada']} | " + ", ".join(f"{q}: {d}" for q, d in top) + f" | {seguido} |")
     L += ["", f"A = {res['seleccion']},  f(A) = {res['f_A']}", ""]
     if ref is None:
         L += ["**Óptimo exacto (programación dinámica):** no calculado; se superó el límite de "
-              "subproblemas. No se verifica la garantía (1−1/e).", ""]
+              "subproblemas o de tamaño. No se verifica la garantía (1−1/e).", ""]
     else:
         L += ["**Óptimo exacto de referencia (programación dinámica, Algoritmo 2 del informe):** "
               f"A* = {[caso.ids[j] for j in ref[1]]}, f* = {ref[0]}; "

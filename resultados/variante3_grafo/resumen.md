@@ -1,4 +1,4 @@
-# Variante 3 — nodos relacionados (versión 1.5.0)
+# Variante 3 — nodos relacionados (versión 1.6.0)
 
 | Caso | U aditivo (óptimo) | Competencia: ignora | Consciente | Heurística | Óptimo | Restricciones |
 |---|---|---|---|---|---|---|

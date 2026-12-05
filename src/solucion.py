@@ -51,7 +51,8 @@ def seleccion_voraz_traza(S, k, traza=None):
         S:     S[j] = conjunto de categorías del nodo j.
         k:     número de nodos a elegir (1 <= k < N).
         traza: lista opcional; si se da, se le agrega un dict por iteración con las claves
-               iteracion, deltas ({nodo: Delta_j} de TODOS los candidatos), elegido, ganancia (su Delta),
+               iteracion, deltas ({nodo: Delta_j} de TODOS los candidatos; con N > MAX_N_TRAZA_COMPLETA,
+               solo los CANDIDATOS_EN_TRAZA mejores), elegido, ganancia (su Delta),
                nuevas (categorías que aporta el elegido, ordenadas) y f_acumulada (f(A) tras agregarlo).
                No afecta a las decisiones.
 
@@ -77,9 +78,18 @@ def seleccion_voraz_traza(S, k, traza=None):
         en_A[mejor] = True
         cubierto |= S[mejor]
         if traza is not None:
+            if N > MAX_N_TRAZA_COMPLETA:      # entrada grande: guardar todos agotaría la memoria
+                deltas = dict(heapq.nsmallest(CANDIDATOS_EN_TRAZA, deltas.items(), key=lambda t: (-t[1], t[0])))
             traza.append(dict(iteracion=it, deltas=deltas, elegido=mejor, ganancia=mejor_delta,
                               nuevas=nuevas, f_acumulada=len(cubierto)))
     return A, len(cubierto)
+
+
+# Límites operativos para entradas muy grandes (no cambian ninguna decisión de los algoritmos).
+MAX_N_TRAZA_COMPLETA = 2_000      # con más nodos, la traza guarda solo los mejores candidatos de cada iteración
+CANDIDATOS_EN_TRAZA = 20
+MAX_N_PD = 5_000                  # con más nodos no se intenta la PD (recursión de profundidad N)
+MEMORIA_PD = 1_000_000_000        # bytes aproximados que se permite ocupar a las máscaras y a la memorización
 
 
 class LimiteExcedido(Exception):
@@ -109,14 +119,21 @@ def seleccion_exacta_pd(S, k, limite=2_000_000):
 
     Returns:
         (f*, A*, subproblemas): mejor valor, el grupo que lo alcanza (lista creciente de índices) y
-        cuántos subproblemas distintos se resolvieron; None si se superó `limite`.
+        cuántos subproblemas distintos se resolvieron; None si se superó `limite` o si la entrada es
+        demasiado grande para intentarlo (N > MAX_N_PD o las máscaras no caben en MEMORIA_PD).
 
     Complejidad: O(P * ceil(|U|/w)) tiempo y O(P) memoria, con P = subproblemas distintos,
     (N-k+1) k <= P <= min(N k 2^|U|, I(N, k)), con I(N, k) <= k C(N, k) los nodos internos del árbol
     de la búsqueda exhaustiva (Lema de número de subproblemas del informe).
     """
     N = len(S)
+    if N > MAX_N_PD:
+        return None
     bit = {c: b for b, c in enumerate(sorted(set().union(*S), key=str))}
+    por_mascara = len(bit) // 8 + 200                 # bytes aproximados de una máscara y su entrada
+    if N * por_mascara > MEMORIA_PD:
+        return None
+    limite = min(limite, MEMORIA_PD // por_mascara)   # con universos enormes caben menos subproblemas
     M = [sum(1 << bit[c] for c in S[j]) for j in range(N)]   # máscara de bits de S_j
     memo = {}
 

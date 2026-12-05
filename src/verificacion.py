@@ -95,7 +95,10 @@ def verificar(caso, A, fA, x, tr_sel, tr_rep, ref):
                 and all(0 <= j < caso.N for j in A_opt) and f_cobertura(caso.S, A_opt) == f_opt)
         cs.append(_chk("óptimo exacto (PD): tamaño de A* = k, nodos válidos y f(A*) recalculada = f*",
                        f_opt, f_cobertura(caso.S, A_opt), bien))
+        profundidad = sys.getrecursionlimit()
+        sys.setrecursionlimit(max(profundidad, caso.N + 100))      # la PD baja un nivel por nodo
         f_inf, A_opt_inf, _ = algoritmos.seleccion_exacta(caso.S, caso.k)
+        sys.setrecursionlimit(profundidad)
         cs.append(_chk("óptimo exacto idéntico a la implementación del informe (algoritmos.py)",
                        [f_inf, A_opt_inf], [f_opt, A_opt], (f_inf, A_opt_inf) == (f_opt, A_opt)))
         cs.append(_chk("f(óptimo) >= f(voraz)", f">= {fA}", f_opt, f_opt >= fA))

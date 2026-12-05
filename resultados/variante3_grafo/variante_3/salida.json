@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "variante": "3: nodos relacionados (grafo de influencia)",
   "caso": "variante_3",
   "formato_entrada": "segunda_entrega",
@@ -107,7 +107,7 @@
         "N10": 0
       }
     },
-    "tiempo_mediana_s": 6.369999027810991e-05,
+    "tiempo_mediana_s": 4.610000178217888e-05,
     "precondiciones": [
       {
         "nombre": "utilidad u_i: creciente (ganancias >= 0)",
@@ -210,9 +210,9 @@
     "voraz_consciente_es_optimo": false,
     "heuristica_es_optima": true,
     "tiempo": {
-      "consciente_mediana_s": 2.7499976567924023e-05,
-      "heuristica_mediana_s": 0.004790400009369478,
-      "exacto_s": 0.00020190002396702766
+      "consciente_mediana_s": 3.269998705945909e-05,
+      "heuristica_mediana_s": 0.0064854000229388475,
+      "exacto_s": 0.0002629999944474548
     },
     "precondiciones": [
       {
