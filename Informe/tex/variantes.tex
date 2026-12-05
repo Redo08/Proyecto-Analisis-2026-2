@@ -1,33 +1,35 @@
 \clearpage
 \section{Variantes}\label{sec:variantes}
 
-El enunciado pide tres variantes del problema base. Cada una se implementó en un módulo aparte, que reutiliza las partes de la solución base sin cambiarlas, y se ejecuta desde el menú del proyecto (\texttt{python src/menu.py}):
+El enunciado pide tres variantes del problema base. Cada una se implementó en un módulo aparte, que reutiliza las partes de la solución base sin cambiarlas, y se ejecuta desde el menú del proyecto (\texttt{python src/menu.py}). Cada opción del menú toma, de las entradas que se le den, los archivos que traen los datos de esa variante:
 
 \begin{center}
 \small
-\begin{tabular}{cp{0.30\linewidth}lp{0.27\linewidth}}
+\begin{tabular}{cp{0.26\linewidth}lp{0.33\linewidth}}
 \toprule
-\rowcolor{uccielo} \textbf{Opción} & \textbf{Problema} & \textbf{Módulo} & \textbf{Campos de entrada que activa} \\
+\rowcolor{uccielo} \textbf{Opción} & \textbf{Problema} & \textbf{Módulo} & \textbf{Entrada de la segunda entrega} \\
 \midrule
-1 & solución base (Sec.~\ref{sec:p1}--\ref{sec:voraz}) & \texttt{ejecutar\_casos.py} & \texttt{categorias}, \texttt{coeficiente\_utilidad} \\
-2 & Variante 1: costos de participación & \texttt{variante1\_costos.py} & \texttt{costo\_participacion}, $L$ \\
-3 & Variante 2: $T$ rondas con fallas & \texttt{variante2\_rondas.py} & \texttt{numero\_rondas}, \texttt{presupuesto\_total\_nodo} \\
-4 & Variante 3: nodos relacionados & \texttt{variante3\_grafo.py} & \texttt{grafo} (\texttt{peso\_influencia}) \\
+1 & solución base (Sec.~\ref{sec:p1}--\ref{sec:voraz}) & \texttt{ejecutar\_casos.py} & --- (formato de la primera entrega) \\
+2 & Variante 1: costos de participación & \texttt{variante1\_costos.py} & \texttt{variante\_1.json}: \texttt{cubre}, \texttt{costo\_participacion}, $W$ \\
+3 & Variante 2: $T$ rondas con fallas & \texttt{variante2\_rondas.py} & \texttt{variante\_2.json}: \texttt{cubre}, tabla \texttt{utilidad}, $P_i$, $k$, $B$, $T$, fallas fijadas \\
+4 & Variante 3: nodos relacionados & \texttt{variante3\_grafo.py} & \texttt{variante\_3.json}: \texttt{aditivo} y \texttt{competencia} (tablas \texttt{utilidad} y $h$, grafo, $B$, $\gamma$) \\
 5 & las cuatro anteriores & \texttt{menu.py} & --- \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\paragraph{Datos y decisiones de modelado.} Los campos \texttt{numero\_rondas}, \texttt{presupuesto\_total\_nodo} y \texttt{grafo} se usan tal como vienen en el caso recibido. Los costos de participación \textbf{no} venían en el caso: se generaron con \texttt{src/generar\_costos.py} (semilla 2026, enteros en $[1,5]$) y $L=\mathrm{round}(k\cdot\bar c)=20$; su origen queda anotado en el archivo de entrada, igual que el de las categorías. Los parámetros que el enunciado no fija son \textbf{decisiones del equipo}, se leen de la clave opcional \texttt{parametros\_variantes} del JSON y tienen estos valores por defecto: probabilidad de falla $q=0.1$, 200 simulaciones con semillas $2026,\dots,2225$, intensidad de la influencia aditiva $\gamma=0.5$ con $h(x)=\ln(1+x)$ y de la competencia $\gamma=0.3$. Las utilidades $u_i$ y la función $f$ son las mismas de la solución base.
+\paragraph{Datos.} Las entradas de la segunda entrega (\texttt{casos/segunda\_entrega/}) traen todos los datos de cada variante: los conjuntos que cubre cada nodo (\texttt{cubre}), las utilidades como \textbf{tablas} ($u_i(x)$ es la posición $x$ de la tabla del nodo $i$), el presupuesto total de cada nodo $P_i$, las fallas de cada ronda, el grafo (sin pesos) y los parámetros $W$, $B$, $\gamma$ y $h$. En la Variante 1 la utilidad conjunta es la misma de la base, $f(A)=|\bigcup_{j\in A}S_j|$ con $S_j=$ \texttt{cubre}. El programa también acepta el caso de la primera entrega (\texttt{entrada\_G2\_red\_15\_nodos.json}), que tiene un único archivo con categorías y costos sintéticos (semilla 2026, \texttt{src/generar\_costos.py}) y $u_i(x)=w_i\ln(1+x)$; para ese caso las fallas se sortean con $q=0.1$ y $\gamma$ y $h$ son decisiones del equipo (clave \texttt{parametros\_variantes}). Para ensayar entradas más grandes con la misma estructura, \texttt{src/generar\_entrada\_grande.py} genera los tres archivos con el número de nodos que se pida.
+
+\paragraph{Precondiciones.} Los voraces exactos de las Variantes 2 y 3 necesitan utilidades crecientes y cóncavas. Como ahora vienen en tablas, el programa lo comprueba (ganancias $u_i(x+1)-u_i(x)\ge0$ y no crecientes) y lo informa en la salida; en las tres entradas recibidas se cumple.
 
 %% =====================================================================
 \subsection{Variante 1: costos de participación distintos}\label{sec:v1}
 
 \begin{definicion}[\textsc{Sel-Costo}]\label{def:selcosto}
-\textbf{Entrada:} $N$ nodos con conjuntos $S_1,\dots,S_N\subseteq U$, costos enteros $c_1,\dots,c_N\ge1$ y un presupuesto de participación $L\in\N$. \textbf{Salida:} un grupo $A\subseteq V$. \textbf{Objetivo:} maximizar $f(A)=\left|\bigcup_{j\in A}S_j\right|$. \textbf{Restricción:} $c(A)=\sum_{j\in A}c_j\le L$ (reemplaza al cupo $|A|\le k$).
+\textbf{Entrada:} $N$ nodos con conjuntos $S_1,\dots,S_N\subseteq U$, costos enteros $c_1,\dots,c_N\ge1$ y un presupuesto de participación $L\in\N$ (en el archivo de la segunda entrega se llama $W$). \textbf{Salida:} un grupo $A\subseteq V$. \textbf{Objetivo:} maximizar $f(A)=\left|\bigcup_{j\in A}S_j\right|$. \textbf{Restricción:} $c(A)=\sum_{j\in A}c_j\le L$ (reemplaza al cupo $|A|\le k$).
 \end{definicion}
 
-Después de elegir $A$, el presupuesto $B$ se reparte entre sus nodos con el Algoritmo~\ref{alg:reparto} sin cambios: los costos solo afectan la selección.
+En la entrada de la segunda entrega solo hay selección. En el caso de la primera entrega, después de elegir $A$ el presupuesto $B$ se reparte entre sus nodos con el Algoritmo~\ref{alg:reparto} sin cambios: los costos solo afectan la selección.
 
 \begin{teorema}\label{teo:v1np}
 \textsc{Sel-Costo} es NP-difícil.
@@ -93,12 +95,14 @@ La segunda desigualdad usa que, con $\sum_i c_i=c(G_{\ell+1})>L$ fija, el produc
 \textcite{khuller1999} enuncian para este algoritmo una constante mayor, $1-1/\sqrt e$, pero su demostración tiene un vacío que se señaló después \parencite{tang2021}. Por eso en este informe se usa solo la garantía $\frac12(1-\frac1e)$, que se acaba de demostrar completa.
 \end{observacion}
 
-\begin{teorema}[Eficiencia del voraz modificado]
+\begin{teorema}[Eficiencia del voraz modificado]\label{teo:efmod}
 En el peor caso el Algoritmo~\ref{alg:vorazmod} calcula a lo sumo $\frac{N(N+1)}2+N$ ganancias, cada una en $\tau=O(s)$, con $s=\max_j|S_j|$: $T(N)=O(N^2 s)$. En el mejor caso (el primer nodo ya cubre todo) cuesta $\Theta(N s)$.
 \end{teorema}
 \begin{proof}
 Cada vuelta del ciclo saca un candidato de $R$, así que hay a lo sumo $N$ vueltas, y la vuelta $m$ evalúa los $N-m+1$ candidatos restantes: $\sum_{m=1}^N(N-m+1)=N(N+1)/2$. El mejor nodo individual cuesta $N$ evaluaciones más. A diferencia del voraz de la base, el número de vueltas no está acotado por $k$, porque los nodos descartados también consumen vueltas.
 \end{proof}
+
+\paragraph{Implementación con evaluación perezosa.} Para que las entradas grandes de la sustentación se resuelvan rápido, el programa ejecuta \textsc{VorazRazón} sin traza de forma \emph{perezosa}: cada $S_j$ es una máscara de bits (la unión es un \textsc{or} y $|\cdot|$ cuenta bits), los candidatos que ya no caben en lo que queda de $L$ se quitan (como el presupuesto solo baja, nunca se agregarían), y las razones se guardan en un montículo como cotas superiores, que son válidas porque, por submodularidad, $\Delta_j(G)$ solo baja cuando $G$ crece. Se saca el primero, se recalcula su razón y, si sigue siendo la mayor (con el mismo desempate), se decide sobre él; si no, se reinserta. Las decisiones salen en el mismo orden que en el Algoritmo~\ref{alg:vorazmod}, así que el grupo es idéntico (se comprueba en las pruebas), y el peor caso sigue siendo $O(N^2s)$; en la práctica se recalculan muchas menos ganancias (Sección~\ref{sec:exp_v1}). La traza que se entrega usa la versión directa, paso por paso.
 
 \subsubsection{Enumeración parcial (Algoritmo 2 de Khuller et al.)}
 
@@ -124,14 +128,14 @@ Por submodularidad y por el orden elegido, para $m=1,2,3$,
 \[ f(Y\cup G_\ell)\ \ge\ \left(1-\tfrac1e\right)\OPT+f(Y)\left(\tfrac1e-\tfrac13\right)\ \ge\ \left(1-\tfrac1e\right)\OPT, \]
 porque $1/e\approx0.368>1/3$. El resultado final es al menos $f(Y\cup G_\ell)$ por monotonía.
 
-\emph{Costo.} Hay $O(N^2)$ grupos de tamaño $\le2$ y $\binom N3=O(N^3)$ semillas, y cada voraz cuesta $O(N^2)$ evaluaciones (teorema anterior): $O(N^5)$ evaluaciones de $O(s)$.
+\emph{Costo.} Hay $O(N^2)$ grupos de tamaño $\le2$ y $\binom N3=O(N^3)$ semillas, y cada voraz cuesta $O(N^2)$ evaluaciones (Teorema~\ref{teo:efmod}): $O(N^5)$ evaluaciones de $O(s)$.
 \end{proof}
 
 La garantía $1-1/e$ es la mejor posible en tiempo polinomial salvo que $\mathrm P=\mathrm{NP}$ \parencite{feige1998}, porque \textsc{Sel-Costo} contiene a \MC. El programa entrega la selección de la enumeración parcial y reporta también la del voraz modificado.
 
-\subsubsection{Óptimo exacto por programación dinámica}
+\subsubsection{Óptimo exacto de referencia}
 
-La programación dinámica de la Sección~\ref{sec:exacto} se adapta cambiando el cupo $j$ por el presupuesto restante $b$:
+\paragraph{Programación dinámica.} La programación dinámica de la Sección~\ref{sec:exacto} se adapta cambiando el cupo $j$ por el presupuesto restante $b$:
 \[
 \OPT(i,b,C)=\begin{cases}
 |C| & \text{si } i=N+1,\\
@@ -139,37 +143,43 @@ La programación dinámica de la Sección~\ref{sec:exacto} se adapta cambiando e
 \max\big\{\OPT(i+1,\,b-c_i,\,C\cup S_i),\ \OPT(i+1,\,b,\,C)\big\} & \text{en otro caso,}
 \end{cases}
 \]
-y el óptimo es $\OPT(1,L,\emptyset)$. La prueba de corrección es la del Teorema~\ref{teo:recurrencia}: el valor futuro de un grupo parcial solo depende de las categorías que ya cubre y del presupuesto que le queda. Hay a lo sumo $P\le N(L+1)2^{|U|}$ subproblemas distintos, cada uno de costo $O(\lceil|U|/w\rceil)$, así que $T=\Theta(Ns+P\lceil|U|/w\rceil)$: el algoritmo es \textbf{pseudo-polinomial en $L$} (exponencial en $\log L$) y exponencial en $|U|$ en el peor caso, como debe ser por el Teorema~\ref{teo:v1np}. Se usa solo como referencia para medir las razones de los dos algoritmos, con el mismo límite de $2\cdot10^6$ subproblemas que en la base.
+y el óptimo es $\OPT(1,L,\emptyset)$. La prueba de corrección es la del Teorema~\ref{teo:recurrencia}: el valor futuro de un grupo parcial solo depende de las categorías que ya cubre y del presupuesto que le queda. Hay a lo sumo $P\le N(L+1)2^{|U|}$ subproblemas distintos, cada uno de costo $O(\lceil|U|/w\rceil)$, así que $T=\Theta(Ns+P\lceil|U|/w\rceil)$: el algoritmo es \textbf{pseudo-polinomial en $L$} (exponencial en $\log L$) y exponencial en $|U|$ en el peor caso, como debe ser por el Teorema~\ref{teo:v1np}. Tiene el mismo límite de $2\cdot10^6$ subproblemas que en la base.
 
-\paragraph{Resultado en el caso recibido.} Con $L=20$ y los costos generados, el voraz modificado obtiene $f=19$, la enumeración parcial $f=20$ y la programación dinámica confirma $\OPT=20$ (6\,972 subproblemas). El detalle de cada paso (razones $\Delta_j/c_j$, nodos agregados y descartados) está en \texttt{resultados/variante1\_costos/}.
+\paragraph{Respaldo: ramificación y poda.} Si la programación dinámica supera su límite (con $|U|$ grande casi no hay estados repetidos), se usa una búsqueda en profundidad que decide cada nodo (incluirlo o no) y poda con la cota
+\[
+f(C\cup R)\ \le\ |C|+\max\Big\{\sum_{j}\lambda_j\Delta_j(C)\ :\ \sum_j\lambda_jc_j\le b,\ 0\le\lambda_j\le1\Big\},
+\]
+donde $C$ son las categorías ya cubiertas, $b$ el presupuesto que queda y $j$ recorre los nodos sin decidir. Es válida porque, por submodularidad, $f(C\cup R)\le|C|+\sum_{j\in R}\Delta_j(C)$ para cualquier grupo factible $R$, y la mochila fraccionaria (que se resuelve ordenando por razón) acota a la entera. Es exacta, exponencial en el peor caso, y tiene un límite de $2\cdot10^6$ nodos o 30 segundos; si ambos métodos lo superan, la salida dice que el óptimo no se calculó y la garantía de la enumeración parcial sigue valiendo.
+
+\paragraph{Resultado en la entrada de la segunda entrega.} Con $W=12$ el voraz por razón toma N01 ($3/2$), N08 ($3/2$), N05 ($4/5$) y N02 ($2/3$), con costo $2+2+5+3=12$ y $f=12$: cubre los 12 elementos del universo, así que es óptimo (la programación dinámica lo confirma con 469 subproblemas). La enumeración parcial llega al mismo grupo desde la semilla $\{$N01, N02, N05$\}$. En el caso de la primera entrega ($L=20$), el voraz modificado obtiene $f=19$, la enumeración parcial $f=20$ y la programación dinámica confirma $\OPT=20$. El detalle de cada paso (razones $\Delta_j/c_j$, nodos agregados y descartados) está en \texttt{resultados/variante1\_costos/}.
 
 %% =====================================================================
 \subsection{Variante 2: repetición en \texorpdfstring{$T$}{T} rondas con nodos que fallan}\label{sec:v2}
 
-\paragraph{Modelo.} El proceso se repite en $T$ rondas. En cada ronda cada nodo falla, de forma independiente, con probabilidad $q$, y si falla no puede participar. Cada nodo $i$ tiene un presupuesto total $P_i$ para todas las rondas, y en cada ronda se reparten a lo sumo $B$ unidades. Sea $R_i$ lo que le queda al nodo $i$. La ronda $t$ es:
+\paragraph{Modelo.} El proceso se repite en $T$ rondas con un presupuesto de ruido $B$ \textbf{total} para las $T$ rondas. En la ronda $t$ fallan los nodos de un conjunto $F_t$ (dado en la entrada, o sorteado con probabilidad $q$ por nodo), que no pueden participar. Cada nodo $i$ tiene un presupuesto total $P_i$ para todo el proyecto y una utilidad por ronda $u_i(x)$. Sea $R_i$ lo que le queda al nodo $i$ y $\textit{gastado}$ lo que se ha gastado en las rondas anteriores. La ronda $t$ es:
 \begin{enumerate}
-  \item $D_t=\{i: i\text{ no falló y } R_i>0\}$ (disponibles);
+  \item cupo de la ronda $b_t$ según la \textbf{política de gasto} (abajo); lo que una ronda no gasta pasa a la siguiente;
+  \item $D_t=\{i\notin F_t : R_i>0\}$ (disponibles);
   \item $A_t\leftarrow$ \textsc{SelecciónVoraz} sobre $D_t$ con cupo $\min(k,|D_t|)$ (Algoritmo~\ref{alg:voraz}, sin cambios);
-  \item cada $i\in A_t$ recibe un tope $\theta_i$ según la \textbf{política de gasto};
-  \item se reparte con el voraz \textbf{con topes} (Algoritmo~\ref{alg:repartotopes}): $0\le x_{i,t}\le\theta_i$ y $\sum_i x_{i,t}\le B$;
-  \item $R_i\leftarrow R_i-x_{i,t}$.
+  \item se reparte con el voraz \textbf{con topes} (Algoritmo~\ref{alg:repartotopes}) con $\theta_i=R_i$ y a lo sumo $b_t$ unidades, sin entregar unidades de ganancia $\le0$ (no aportan y el presupuesto puede servir en otra ronda);
+  \item $R_i\leftarrow R_i-x_{i,t}$ y $\textit{gastado}\leftarrow\textit{gastado}+\sum_ix_{i,t}$.
 \end{enumerate}
-El objetivo es la utilidad total $\sum_{t=1}^T\sum_{i\in A_t}u_i(x_{i,t})$. Las dos políticas que se comparan son:
+El objetivo es la utilidad total $\sum_{t=1}^T\sum_{i\in A_t}u_i(x_{i,t})$. Las dos políticas que pide comparar el enunciado son:
 \begin{itemize}
-  \item \textbf{uniforme:} $\theta_i=\ceil{R_i/(T-t+1)}$, es decir, repartir lo que queda en partes iguales entre las rondas que faltan;
-  \item \textbf{concentrada:} $\theta_i=R_i$, es decir, gastar todo lo posible desde el principio.
+  \item \textbf{uniforme:} $B$ se divide en $T$ cuotas iguales, $\textit{cuota}_t=\lfloor B/T\rfloor$ (más una unidad en las primeras $B\bmod T$ rondas), y $b_t=\sum_{s\le t}\textit{cuota}_s-\textit{gastado}$: la cuota de la ronda más lo que sobró antes;
+  \item \textbf{concentrada al inicio:} $b_t=B-\textit{gastado}$: se puede gastar todo lo que queda desde la primera ronda.
 \end{itemize}
 
 \begin{observacion}[Dificultad]
-Con $T=1$, $q=0$ y $P_i\ge B$ el modelo es exactamente el problema base, así que optimizar la política sobre todas las rondas es al menos tan difícil como \textsc{Sel-Sub} (NP-difícil). Además el objetivo es aleatorio. Por eso no se busca la política óptima: se proponen dos políticas razonables y se comparan por simulación.
+Con $T=1$, sin fallas y $P_i\ge B$ el modelo es exactamente el problema base, así que optimizar la política sobre todas las rondas es al menos tan difícil como \textsc{Sel-Sub} (NP-difícil). Además, si las fallas son aleatorias el objetivo es aleatorio. Por eso no se busca la política óptima: se comparan las dos políticas del enunciado.
 \end{observacion}
 
 \begin{algorithm}[H]
-\caption{\textsc{RepartoConTopes}$(k,\ u,\ B,\ \theta)$}\label{alg:repartotopes}
+\caption{\textsc{RepartoConTopes}$(k,\ u,\ b,\ \theta)$}\label{alg:repartotopes}
 \lFor{$i\leftarrow 1$ \KwTo $k$}{$x_i \leftarrow 0$}
 $H \leftarrow \{(g_i(0),i) : \theta_i>0\}$; \textsc{Construir-Montículo-Max}$(H)$\;
-\For{$b\leftarrow 1$ \KwTo $B$}{
-  \lIf(\tcp*[f]{todos llegaron a su tope}){$H=\emptyset$}{\textbf{break}}
+\For{$m\leftarrow 1$ \KwTo $b$}{
+  \lIf(\tcp*[f]{todos llegaron a su tope o ya nada aporta}){$H=\emptyset$ \textbf{o} \textsc{Máximo}$(H)\le0$}{\textbf{break}}
   $(g,i)\leftarrow$ \textsc{Extraer-Máximo}$(H)$; $\ x_i\leftarrow x_i+1$\;
   \lIf(\tcp*[f]{solo vuelve si no llegó al tope}){$x_i<\theta_i$}{\textsc{Insertar}$\big(H,(g_i(x_i),i)\big)$}
 }
@@ -177,59 +187,82 @@ $H \leftarrow \{(g_i(0),i) : \theta_i>0\}$; \textsc{Construir-Montículo-Max}$(H
 \end{algorithm}
 
 \begin{lema}[Lema de topes]\label{lem:topes}
-Si cada $u_i$ es creciente y cóncava, el Algoritmo~\ref{alg:repartotopes} maximiza $\sum_i u_i(x_i)$ sujeto a $x_i\in\{0,\dots,\theta_i\}$ y $\sum_ix_i\le B$, y reparte exactamente $\min\{B,\sum_i\theta_i\}$ unidades.
+Si cada $u_i$ es creciente y cóncava, el Algoritmo~\ref{alg:repartotopes} maximiza $\sum_i u_i(x_i)$ sujeto a $x_i\in\{0,\dots,\theta_i\}$ y $\sum_ix_i\le b$, y reparte exactamente las $\min\{b,\ \#\{\text{ganancias}>0\}\}$ unidades de mayor ganancia.
 \end{lema}
 \begin{proof}
-Un reparto factible equivale a tomar, de cada nodo $i$, un \emph{prefijo} de su lista de ganancias $g_i(0)\ge g_i(1)\ge\cdots\ge g_i(\theta_i-1)$ (ordenada así por la concavidad), con $\sum_i u_i(x_i)=\sum_iu_i(0)+\sum_i\sum_{m<x_i}g_i(m)$. Sea $\mathcal G$ la colección de las $\sum_i\theta_i$ ganancias disponibles. El montículo contiene siempre la primera ganancia que todavía no se ha tomado de cada nodo; como cada lista es no creciente, la extraída es la mayor de todas las restantes en $\mathcal G$. Así, el algoritmo toma las $B'=\min\{B,\sum_i\theta_i\}$ mayores ganancias de $\mathcal G$, y forman prefijos (de cada lista se toma primero la mayor). Ningún reparto factible puede sumar más de las $B'$ mayores ganancias de $\mathcal G$, y como todas son $\ge0$ (crecimiento), usar menos unidades no ayuda. Con $\theta_i\ge B$ el lema se reduce al Teorema~\ref{teo:optimo}.
+Un reparto factible equivale a tomar, de cada nodo $i$, un \emph{prefijo} de su lista de ganancias $g_i(0)\ge g_i(1)\ge\cdots\ge g_i(\theta_i-1)$ (ordenada así por la concavidad), con $\sum_i u_i(x_i)=\sum_iu_i(0)+\sum_i\sum_{m<x_i}g_i(m)$. Sea $\mathcal G$ la colección de las $\sum_i\theta_i$ ganancias disponibles. El montículo contiene siempre la primera ganancia que todavía no se ha tomado de cada nodo; como cada lista es no creciente, la extraída es la mayor de todas las restantes en $\mathcal G$. Así, el algoritmo toma las mayores ganancias positivas de $\mathcal G$, hasta $b$ de ellas, y forman prefijos (de cada lista se toma primero la mayor). Ningún reparto factible puede sumar más que las $b$ mayores ganancias de $\mathcal G$, y agregar una ganancia $\le0$ no aumenta la suma. Con $\theta_i\ge b$ el lema se reduce al Teorema~\ref{teo:optimo}.
 \end{proof}
 
 \begin{teorema}[Eficiencia de la simulación]
-Una simulación de $T$ rondas cuesta $O\big(T\,(N\,k\,s+N+B\log k)\big)$: es lineal en $T$.
+Una simulación de $T$ rondas cuesta $O\big(T\,(N\,k\,s+N)+\sum_t\min(b_t,kP_{\max})\log k\big)\subseteq O\big(T\,(N\,k\,s+N+B\log k)\big)$: es lineal en $T$.
 \end{teorema}
 \begin{proof}
-Por ronda: calcular $D_t$ y los topes cuesta $O(N)$; la selección voraz, $O(Nk)$ evaluaciones de costo $O(s)$ (Sección~\ref{sec:voraz}); el reparto con topes, $O(k+B\log k)$, porque el montículo tiene a lo sumo $k$ elementos y hay a lo sumo $B$ extracciones e inserciones; actualizar $R$, $O(k)$. Se suman $T$ rondas iguales.
+Por ronda: calcular $b_t$ y $D_t$ cuesta $O(N)$ (las cuotas acumuladas se llevan en un contador); la selección voraz, $O(Nk)$ evaluaciones de costo $O(s)$ (Sección~\ref{sec:voraz}); el reparto con topes, $O(k)$ para el montículo más una extracción e inserción $O(\log k)$ por unidad, y se entregan a lo sumo $\min(b_t,\sum_{i\in A_t}R_i)\le\min(b_t,kP_{\max})$ unidades; actualizar $R$, $O(k)$. Se suman las $T$ rondas y se usa $b_t\le B$.
 \end{proof}
 
-\paragraph{Comparación justa: números aleatorios comunes.} En cada simulación se genera una sola matriz de fallas (semilla fija) y las \textbf{dos} políticas se ejecutan con esa misma matriz. Así la diferencia entre políticas no se confunde con la suerte de las fallas, y se reporta cuántas veces gana cada política en la comparación pareada.
+\paragraph{Resultado en la entrada de la segunda entrega.} $N=10$, $k=4$, $T=3$, $B=15$, fallas fijadas: N09 y N10 en la ronda 1; N01--N04 y N10 en la ronda 2; N01--N04 en la ronda 3. Los nodos N01--N04 cubren más elementos pero tienen $P_i=1$ y utilidades pequeñas; N10 es el más valioso ($u=0,50,90,118$) pero falla en las dos primeras rondas.
 
-\paragraph{Resultado en el caso recibido.} Con $T=3$, $P_i=18$, $B=30$ y $q=0.1$, en 200 simulaciones la política uniforme obtiene una utilidad total media de $294.142$ frente a $291.245$ de la concentrada, y gana en 154 de las 200 comparaciones pareadas. La traza ronda por ronda (fallas, disponibles, selección, topes y reparto) está en \texttt{resultados/variante2\_rondas/}. La Sección~\ref{sec:exp_v2} muestra que la conclusión depende de $q$ y de la relación entre $P_i$, $B$ y $k$.
+\begin{table}[H]
+\centering
+\caption{Variante 2 en \texttt{variante\_2.json}: cupo $b_t$, elegidos, reparto y utilidad por ronda.}\label{tab:v2caso}
+\small
+\begin{tabular}{clllr}
+\toprule
+\rowcolor{uccielo} \textbf{Ronda} & \textbf{Política} & \textbf{Cupo $b_t$} & \textbf{Reparto} & \textbf{Utilidad} \\
+\midrule
+1 & ambas & 5 / 15 & N01=1, N02=1, N03=1, N04=1 (sobra: 1 / 11) & 30 \\
+2 & uniforme & $5+1=6$ & N05=2, N06=2, N07=1, N08=1 & 143 \\
+2 & concentrada & 11 & N05=3, N06=3, N07=3, N08=2 & 220 \\
+3 & uniforme & 5 & N10=3, N05=1, N06=1 & 171 \\
+3 & concentrada & 0 & (no queda presupuesto) & 0 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Total:} uniforme $30+143+171$ \quad concentrada $30+220+0$} & \textbf{344} / 250 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En la ronda 1 los cuatro elegidos solo pueden recibir 4 unidades en total, menos que el cupo de cualquiera de las dos políticas, y lo que sobra pasa a la ronda 2. La concentrada gasta todo en la ronda 2 en nodos de valor medio y llega sin presupuesto a la ronda 3, justo cuando vuelve N10; la uniforme guarda 5 unidades y las usa en N10 (ganancias 50, 40 y 28). Con estas fallas gana la \textbf{uniforme} (344 frente a 250). Con el caso de la primera entrega (fallas sorteadas con $q=0.1$, 200 simulaciones con números aleatorios comunes) también gana la uniforme: la concentrada gasta las 90 unidades en la primera ronda. La Sección~\ref{sec:exp_v2} muestra cómo cambia con $q$.
+
+\paragraph{Comparación justa con fallas aleatorias: números aleatorios comunes.} Cuando las fallas se sortean, en cada simulación se genera una sola matriz de fallas (semilla fija) y las \textbf{dos} políticas se ejecutan con esa misma matriz. Así la diferencia entre políticas no se confunde con la suerte de las fallas, y se reporta cuántas veces gana cada política en la comparación pareada.
 
 %% =====================================================================
 \subsection{Variante 3: nodos relacionados entre sí}\label{sec:v3}
 
-Los nodos forman un grafo con pesos simétricos $p_{ij}=p_{ji}\in[0,1]$ (\texttt{peso\_influencia}). La selección de $A$ con $|A|=k$ se hace igual que en la base; lo que cambia es el reparto: ahora el presupuesto de un nodo afecta a sus vecinos dentro de $A$. Se estudian dos casos.
+Los nodos forman un grafo no dirigido $G$; $N(i)$ son los vecinos de $i$. El enunciado escribe la influencia con una suma sobre $N(i)$; para tratar también entradas con pesos (\texttt{peso\_influencia}, como el caso de la primera entrega) se escribe con pesos $p_{ij}=p_{ji}\in[0,1]$, donde $p_{ij}=1$ si $i$ y $j$ son vecinos y la entrada no trae pesos, y $p_{ij}=0$ si no son vecinos. Con la entrada de la segunda entrega, que no trae pesos, las fórmulas son \textbf{exactamente} las del enunciado. Participan todos los nodos de la entrada (en el caso de la primera entrega, los $k$ de la selección voraz), y cada uno recibe a lo sumo $\textit{tope}_i$ unidades (su \texttt{presupuesto\_total\_nodo}, que es hasta donde llega su tabla de utilidad).
 
 \subsubsection{Caso aditivo: la influencia ayuda}
 
-La utilidad del nodo $i\in A$ es
+La utilidad del nodo $i$ es
 \[
-U_i(x)=u_i(x_i)+\gamma\sum_{j\in A,\,j\ne i}p_{ij}\,h(x_j),
+U_i(x)=u_i(x_i)+\gamma\sum_{j\in N(i)}p_{ij}\,h(x_j),
 \]
 con $\gamma\ge0$ y $h$ creciente y cóncava con $h(0)=0$: el presupuesto de un vecino también le sirve al nodo $i$, con rendimientos decrecientes.
 
 \begin{teorema}[Separabilidad]\label{teo:aditivo}
-Sea $\pi_j=\sum_{i\in A,\,i\ne j}p_{ij}$. Entonces $\sum_{i\in A}U_i(x)=\sum_{j\in A}v_j(x_j)$ con $v_j(x)=u_j(x)+\gamma\,\pi_j\,h(x)$, cada $v_j$ es creciente y cóncava, y el Algoritmo~\ref{alg:reparto} aplicado a las $v_j$ da un reparto óptimo en $O(k^2+B\log k)$.
+Sea $\pi_j=\sum_{i\in N(j)}p_{ij}$ (el grado de $j$ si no hay pesos). Entonces $\sum_{i}U_i(x)=\sum_{j}v_j(x_j)$ con $v_j(x)=u_j(x)+\gamma\,\pi_j\,h(x)$, cada $v_j$ es creciente y cóncava, y el voraz de la Parte 1 con topes (Algoritmo~\ref{alg:repartotopes}) aplicado a las $v_j$ da un reparto óptimo en $O(n+|E|+B\log n)$.
 \end{teorema}
 \begin{proof}
-Intercambiando el orden de la suma doble,
+Intercambiando el orden de la suma doble (cada arista $\{i,j\}$ aparece una vez como ``$j$ vecino de $i$'' y otra como ``$i$ vecino de $j$''),
 \[
-\sum_{i\in A}\sum_{j\ne i}p_{ij}h(x_j)=\sum_{j\in A}h(x_j)\sum_{i\ne j}p_{ij}=\sum_{j\in A}\pi_j\,h(x_j).
+\sum_{i}\sum_{j\in N(i)}p_{ij}h(x_j)=\sum_{j}h(x_j)\sum_{i\in N(j)}p_{ij}=\sum_{j}\pi_j\,h(x_j).
 \]
-Como $\gamma\pi_j\ge0$, $v_j$ es suma de dos funciones crecientes y cóncavas, y por lo tanto también lo es. El problema queda igual al de la Parte 1 con $v_j$ en lugar de $u_j$, y el Teorema~\ref{teo:optimo} da la optimalidad. Calcular los $\pi_j$ cuesta $O(k^2)$ y el voraz $O(k+B\log k)$.
+Como $\gamma\pi_j\ge0$, $v_j$ es suma de dos funciones crecientes y cóncavas, y por lo tanto también lo es. El problema queda igual al de la Parte 1 con $v_j$ en lugar de $u_j$ y con topes, y el Lema~\ref{lem:topes} da la optimalidad. Calcular los $\pi_j$ cuesta $O(n+|E|)$ y el voraz $O(n+B\log n)$.
 \end{proof}
 
-En el caso recibido ($\gamma=0.5$, $h=\ln(1+x)$) se obtiene $U=109.1698$, y la enumeración de los 46\,376 repartos con $\sum x=B$ confirma que es el óptimo.
+\paragraph{Verificación independiente.} Para no depender de la concavidad de las tablas, el programa calcula también el óptimo de $\max\sum_jv_j(x_j)$ con $0\le x_j\le\textit{tope}_j$ y $\sum_jx_j\le B$ por programación dinámica (mochila acotada, $O(nB\,\textit{tope}_{\max})$), y comprueba que coincide con el voraz y que $U$ calculada nodo por nodo según la definición es igual a $\sum_jv_j(x_j)$.
+
+En la entrada de la segunda entrega ($B=8$, $\gamma=1$, $h=(0,3,5,6)$, grafo camino N01--N10 con cinco aristas más) los grados van de 1 (N10) a 4 (N05). El voraz sobre $v_j$ da la primera unidad a N05 ($v$ gana $8+4\cdot3=20$), y reparte N05=2 y una unidad a N02, N03, N04, N07, N08 y N09, con $U=118$; la programación dinámica confirma que es el óptimo. Si se reparte mirando solo $u_i$, sin los vecinos, se obtiene $U=116$. En el caso de la primera entrega ($\gamma=0.5$, $h=\ln(1+x)$, pesos del grafo) se obtiene $U=109.1698$, también óptimo.
 
 \subsubsection{Caso de competencia: la influencia estorba}
 
 Ahora el presupuesto de los vecinos \emph{reduce} la utilidad del nodo:
 \[
-U_i(x)=u_i(x_i)\Big(1-\gamma\sum_{j\in A,\,j\ne i}p_{ij}\,\frac{x_j}{B}\Big),\qquad 0\le\gamma\le1.
+U_i(x)=u_i(x_i)\Big(1-\gamma\sum_{j\in N(i)}p_{ij}\,\frac{x_j}{B}\Big),\qquad 0\le\gamma\le1.
 \]
 Como $\sum_jx_j\le B$ y $p_{ij}\le1$, el factor está en $[0,1]$. El producto $u_i(x_i)\,x_j$ hace que $\sum_iU_i$ \textbf{no sea separable}, y el argumento de intercambio de la Parte 1 deja de valer.
 
 \begin{teorema}\label{teo:contraejemplo}
-En el caso de competencia el voraz por ganancia marginal no es óptimo, ni siquiera cuando calcula la ganancia con la competencia incluida.
+En el caso de competencia el voraz por ganancia marginal no es óptimo, ni siquiera cuando calcula la ganancia total, con la competencia incluida.
 \end{teorema}
 \begin{proof}
 Contraejemplo: dos nodos con $u_1=u_2=\ln(1+x)$, $p_{12}=1$, $\gamma=\frac12$ y $B=3$, de modo que
@@ -239,25 +272,37 @@ Contraejemplo: dos nodos con $u_1=u_2=\ln(1+x)$, $p_{12}=1$, $\gamma=\frac12$ y 
 El \emph{voraz que ignora la competencia} usa las ganancias de $u$: $\ln2$, luego $\ln2$ en el otro nodo (frente a $\ln\frac32$) y luego $\ln\frac32$, y llega al mismo $(2,1)$. Pero $U(3,0)=\ln4\approx1.3863>1.3776$. Revisando los diez repartos con $x_1+x_2\le3$ se comprueba que $(3,0)$ y $(0,3)$ son los óptimos. El fallo se debe a que, una vez que los dos nodos tienen presupuesto, cada unidad nueva perjudica al otro, y el voraz no puede deshacer la decisión de repartir.
 \end{proof}
 
-\paragraph{Heurística propuesta.} Como no hay un voraz exacto, se usa un procedimiento en dos fases y el resultado se compara con el óptimo exacto en instancias pequeñas:
+\paragraph{El contraejemplo de la entrada de la segunda entrega.} Con $B=2$, $\gamma=1$, N09 con $u=(0,11,18,20)$ y N10 con $u=(0,12,16,17)$, que son vecinos (N10 solo tiene a N09 como vecino), y los demás nodos con $u=(0,3,5,6)$:
+\begin{itemize}
+  \item el voraz por ganancia total da la primera unidad a N10 ($+12$, frente a $+11$ de N09). Para la segunda: otra a N10 da $+4$; una a N09 da $11\cdot\frac12+12\cdot\frac12-12=-0.5$, porque cada uno le quita la mitad al otro; a un nodo lejano, $+3$. Termina en N10=2 con $U=16$;
+  \item el óptimo es N09=2 con $U=18$ (sus vecinos no reciben nada, así que no pierden).
+\end{itemize}
+Además, desde N10=2 \emph{ningún movimiento de una sola unidad mejora}: pasar una unidad a N09 da $11.5$ y pasarla a otro nodo da $12+3=15$. Hay que mover las dos unidades juntas.
+
+\paragraph{Heurística propuesta.} Como no hay un voraz exacto, se usa una búsqueda local con movimientos de \emph{bloque} desde varios puntos de partida, y el resultado se compara con el óptimo exacto:
 \begin{enumerate}
-  \item \textbf{Voraz consciente:} cada unidad va al nodo con mayor $\Delta U$ (con la competencia), y se detiene si ningún $\Delta U$ es positivo; por eso puede repartir menos de $B$. Con $s_i=\sum_{j\ne i}p_{ij}x_j$ y $t_a=\sum_{i\ne a}p_{ia}u_i(x_i)$ mantenidos de forma incremental, darle una unidad a $a$ cambia $U$ en
-  \[ \Delta_a=\big(u_a(x_a+1)-u_a(x_a)\big)\Big(1-\frac{\gamma s_a}{B}\Big)-\frac{\gamma}{B}\,t_a, \]
-  que se calcula en $O(1)$, y actualizar $s$ y $t$ cuesta $O(k)$: en total $O(Bk)$.
-  \item \textbf{Búsqueda local:} desde el reparto anterior, se prueban todos los movimientos de una unidad (transferir de $a$ a $b$, agregar a $b$ si sobra presupuesto, quitar de $a$) y se aplica el mejor mientras aumente $U$. Cada iteración revisa $O(k^2)$ movimientos y evalúa $U$ en $O(k^2)$: $O(k^4)$ por iteración. Termina porque $U$ crece estrictamente y hay finitos repartos; además se limita a $Bk$ iteraciones.
+  \item \textbf{Voraz consciente (por ganancia total):} cada unidad va al nodo con mayor $\Delta U$, con la competencia incluida, y se detiene si ningún $\Delta U$ es positivo; por eso puede repartir menos de $B$. Con $s_a=\sum_{j\in N(a)}p_{aj}x_j$, darle una unidad a $a$ cambia $U$ en
+  \[ \Delta_a=\big(u_a(x_a+1)-u_a(x_a)\big)\Big(1-\frac{\gamma s_a}{B}\Big)-\frac{\gamma}{B}\sum_{j\in N(a)}p_{aj}\,u_j(x_j), \]
+  es decir, lo que gana $a$ menos lo que pierden sus vecinos. Cada paso cuesta $O(n+|E|)$: en total $O\big(B(n+|E|)\big)$.
+  \item \textbf{Búsqueda local con movimientos de bloque:} desde un reparto se prueban todos los movimientos de $m\ge1$ unidades: pasar $m$ de $a$ a $b$, agregar $m$ a $b$ (si sobra presupuesto) o quitar $m$ de $a$, dentro de los topes; se aplica el mejor mientras aumente $U$. El cambio de $U$ se calcula mirando solo los nodos tocados y sus vecinos, en $O(d_{\max})$. Cada iteración prueba $O(n^2B)$ movimientos: $O(n^2B\,d_{\max})$ por iteración. Termina porque $U$ crece estrictamente y hay finitos repartos; además se limita a $Bn$ iteraciones.
+  \item \textbf{Varios arranques:} la búsqueda local se corre desde el voraz consciente, desde el voraz que ignora la competencia y desde el reparto que pone todo lo que cabe en uno solo de los $r=10$ nodos más valiosos (con competencia fuerte el óptimo suele concentrar el presupuesto en nodos no vecinos). Se entrega el mejor. Costo total: $O\big(B(n+|E|)+(r+2)\,I\,n^2B\,d_{\max}\big)$ con $I\le Bn$ iteraciones.
 \end{enumerate}
-La búsqueda local nunca empeora el voraz consciente y, en el contraejemplo, pasa de $(2,1)$ a $(3,0)$ con dos transferencias. Es una heurística: \textbf{no tiene garantía demostrada}, y su calidad se mide en la Sección~\ref{sec:exp_v3}.
+En la entrada de la segunda entrega, la búsqueda local desde el voraz consciente pasa las dos unidades de N10 a N09 en un solo movimiento y llega a $U=18$, el óptimo. La heurística nunca empeora al voraz consciente, pero \textbf{no tiene garantía demostrada}: su calidad se mide en la Sección~\ref{sec:exp_v3}.
 
-\paragraph{Óptimo exacto de referencia.} Se enumeran los $\binom{B+k}{k}$ repartos con $\sum x\le B$ y se evalúa $U$ en $O(k^2)$ cada uno: $\Theta\big(\binom{B+k}{k}k^2\big)$, exponencial en $k$ y pseudo-polinomial en $B$. Se usa solo si hay a lo sumo $2\cdot10^6$ repartos.
+\paragraph{Óptimo exacto de referencia: ramificación y poda.} Se decide $x$ de un nodo a la vez (primero los de mayor utilidad posible), probando de $\min(\textit{tope},\text{presupuesto restante})$ hacia $0$. Para una rama con algunos nodos decididos se usa la cota superior
+\[
+\sum_{i\ \text{decidido}}u_i(x_i)\Big(1-\frac{\gamma s^{\mathrm{dec}}_i}{B}\Big)\;+\;\max\Big\{\sum_{j\ \text{sin decidir}}u_j(y_j)\Big(1-\frac{\gamma s^{\mathrm{dec}}_j}{B}\Big):\ \sum_jy_j\le b,\ 0\le y_j\le\textit{tope}_j\Big\},
+\]
+donde $s^{\mathrm{dec}}_i$ suma solo los vecinos ya decididos y $b$ es el presupuesto restante. Es válida porque los vecinos que falten solo pueden \emph{bajar} cada factor ($\gamma,p,x\ge0$), y el máximo separable se calcula exacto con la mochila acotada anterior. La rama se poda si la cota no supera al mejor reparto conocido (se arranca con el de la heurística). En el peor caso explora todos los repartos, $\prod_j(\textit{tope}_j+1)$, así que es exponencial en $n$; tiene un límite de $2\cdot10^6$ nodos o 30 segundos, y si lo supera la salida dice que el óptimo no se calculó.
 
-\paragraph{Resultado en el caso recibido.} Con $\gamma=0.3$ y $k=5$, el voraz que ignora la competencia obtiene $U=86.2161$; el voraz consciente y la heurística obtienen $86.3149$, que la enumeración de los 324\,632 repartos confirma como óptimo.
+\paragraph{Resultado en el caso de la primera entrega.} Con $\gamma=0.3$ y $k=5$, el voraz que ignora la competencia obtiene $U=86.2161$; el voraz consciente y la heurística obtienen $86.3149$, que la ramificación y poda confirma como óptimo (23\,473 nodos explorados).
 
 %% =====================================================================
 \subsection{Resumen de las variantes}
 
 \begin{table}[H]
 \centering
-\caption{Algoritmos de las variantes, sus garantías y su costo en el peor caso.}\label{tab:variantes}
+\caption{Algoritmos de las variantes, sus garantías y su costo en el peor caso ($n$ participantes, $d_{\max}$ grado máximo).}\label{tab:variantes}
 \footnotesize
 \begin{tabular}{llll}
 \toprule
@@ -266,11 +311,12 @@ La búsqueda local nunca empeora el voraz consciente y, en el contraejemplo, pas
 1 · costos & voraz modificado & $\ge\frac12(1-\frac1e)\OPT$ (Teo.~\ref{teo:vorazmod}) & $O(N^2s)$ \\
            & enumeración parcial & $\ge(1-\frac1e)\OPT$ (Teo.~\ref{teo:enum}) & $O(N^5s)$ \\
            & programación dinámica & exacto & $\Theta(Ns+P\lceil|U|/w\rceil)$ \\
+           & ramificación y poda & exacto & exponencial (respaldo) \\
 2 · rondas & simulación con topes & reparto óptimo por ronda & $O(T(Nks+N+B\log k))$ \\
-3 · aditivo & voraz sobre $v_j$ & exacto (Teo.~\ref{teo:aditivo}) & $O(k^2+B\log k)$ \\
-3 · competencia & voraz consciente & ninguna (Teo.~\ref{teo:contraejemplo}) & $O(Bk)$ \\
-                & + búsqueda local & ninguna ($\ge$ consciente) & $O(Bk+I\,k^4)$, $I\le Bk$ \\
-                & enumeración & exacto & $\Theta(\binom{B+k}{k}k^2)$ \\
+3 · aditivo & voraz sobre $v_j$ con topes & exacto (Teo.~\ref{teo:aditivo}) & $O(n+|E|+B\log n)$ \\
+3 · competencia & voraz consciente & ninguna (Teo.~\ref{teo:contraejemplo}) & $O(B(n+|E|))$ \\
+                & búsqueda local (arranques) & ninguna ($\ge$ consciente) & $O((r+2)\,I\,n^2B\,d_{\max})$ \\
+                & ramificación y poda & exacto & exponencial (referencia) \\
 \bottomrule
 \end{tabular}
 \end{table}

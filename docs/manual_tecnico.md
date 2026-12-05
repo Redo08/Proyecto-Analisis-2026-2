@@ -1,4 +1,4 @@
-# Manual técnico — Subproyecto 2, solución base y variantes (versión 1.3.0)
+# Manual técnico — Subproyecto 2, solución base y variantes (versión 1.4.0)
 
 Contenido: 1. Problema · 2. Algoritmos · 3. Explicación del código · 4. Formato de entrada · 5. Formato de salida y traza · 6. Pasos de ejecución · 7. Verificación de restricciones · 8. Limitaciones · 9. Correspondencia con el informe · 10. Variantes y menú
 
@@ -106,6 +106,8 @@ Esta sección recorre el código real, en el orden en que se ejecuta, y lo conec
 | `src/verificacion.py` | Chequeos de restricciones (§7), incluida la comparación con `Informe/code/algoritmos.py`. |
 | `pruebas/probar_exacto.py` | Prueba aparte: compara la programación dinámica con la búsqueda exhaustiva en 300 instancias aleatorias y comprueba las cotas de subproblemas. |
 | `src/variante1_costos.py`, `src/variante2_rondas.py`, `src/variante3_grafo.py` | Variantes 1, 2 y 3 (§10). |
+| `src/instancias.py` | Lee las entradas de las variantes en sus dos formatos (segunda y primera entrega), las valida y las convierte en una instancia por variante; decide qué archivos sirven para cada opción del menú. |
+| `src/generar_entrada_grande.py` | Genera entradas sintéticas con la estructura de la segunda entrega y el número de nodos que se pida (ensayo de la sustentación). |
 | `src/comun.py` | Utilidades compartidas por las variantes: versión, entorno, medición, chequeos, escritura de salidas, consola UTF-8. |
 | `src/generar_costos.py` | Herramienta aparte: agrega costos de participación sintéticos reproducibles y `L`. |
 | `pruebas/probar_variantes.py` | Pruebas de las variantes contra métodos exhaustivos y el contraejemplo del informe. |
@@ -326,7 +328,8 @@ La optimalidad del reparto se comprueba probando todas las transferencias de **u
 ```
 
 - Los ids de nodo no pueden repetirse; las categorías son textos cualesquiera (`"C11"`, `"datos_imagen"`, ...).
-- **Campos de las variantes** (la solución base los ignora; cada variante exige los suyos y, si faltan, se detiene con un mensaje que dice cómo generarlos):
+- **Formato de la segunda entrega (variantes).** Las entradas de `casos/segunda_entrega/` (`variante_1.json`, `variante_2.json`, `variante_3.json`) tienen otro formato, descrito en §10.0; el programa reconoce solo qué formato tiene cada archivo.
+- **Campos de las variantes en el formato de la primera entrega** (la solución base los ignora; cada variante exige los suyos y, si faltan, se detiene con un mensaje que dice cómo generarlos):
 
   | Campo | Dónde | Variante |
   |---|---|---|
@@ -374,7 +377,7 @@ No se requieren dependencias para estos pasos (solo biblioteca estándar).
 Código de salida: `0` si las restricciones se cumplen en todos los casos; `1` si alguna falla. Para casos de la profesora: copiar sus `.json` a `casos/` y ejecutar el mismo comando; para uno solo, `python src/ejecutar_casos.py ruta/al/caso.json`.
 Con otra utilidad: `python src/ejecutar_casos.py --utilidad saturacion -o resultados_saturacion`.
 Para regenerar gráficas y tablas del informe (opcional): `pip install -r requirements.txt`, `python Informe/code/experimentos.py`, `python Informe/code/experimentos_variantes.py` y `python Informe/code/generar_graficos_tex.py` (este último reescribe `Informe/tex/graficos.tex` con los números nuevos); después recompilar el PDF.
-Para probar las variantes: `python pruebas/probar_variantes.py` (2 203 comprobaciones; código 0 si todo se cumple).
+Para probar las variantes: `python pruebas/probar_variantes.py` (3 440 comprobaciones, incluidos los resultados calculados a mano de las tres entradas de la segunda entrega; código 0 si todo se cumple).
 Para probar la programación dinámica contra la búsqueda exhaustiva: `python pruebas/probar_exacto.py` (300 instancias aleatorias con semillas fijas más los casos extremos de la cota de subproblemas; código de salida 0 si todo coincide).
 
 ## 7. Verificación de restricciones
@@ -420,13 +423,31 @@ Los cuatro últimos chequeos solo se hacen si la programación dinámica no supe
 | Algoritmo 3, selección voraz | `seleccion_voraz_traza` (`Informe/code/algoritmos.py: seleccion_voraz`) |
 | Utilidad de cobertura `f(A)=\|∪ S_j\|` | `f_cobertura` |
 | §6.1, Algoritmos 6 y 7, Teoremas de garantía (Khuller et al., 1999) | `variante1_costos.py`: `voraz_razon`, `voraz_modificado`, `enumeracion_parcial` |
-| §6.1.3, `OPT(i, b, C)` | `seleccion_exacta_pd_costos` |
+| §6.1.3, `OPT(i, b, C)` y ramificación y poda | `seleccion_exacta_pd_costos`, `seleccion_exacta_rp_costos`, `referencia_exacta` |
 | §6.2, Algoritmo 8 y Lema de topes | `solucion.py: reparto_voraz_general`; `variante2_rondas.py: simular`, `comparar` |
-| §6.3, Teorema de separabilidad | `variante3_grafo.py: reparto_aditivo` |
-| §6.3, contraejemplo y heurística | `voraz_consciente`, `busqueda_local`, `heuristica_competencia`, `exacto_enumeracion`; contraejemplo en `pruebas/probar_variantes.py` |
+| §6.3, Teorema de separabilidad | `variante3_grafo.py: reparto_aditivo`, verificación con `optimo_separable` |
+| §6.3, contraejemplos y heurística | `voraz_consciente`, `busqueda_local`, `arranques`, `heuristica_competencia`, `exacto_competencia`; contraejemplos en `pruebas/probar_variantes.py` |
 | §7, validación experimental | `Informe/code/experimentos.py`, `experimentos_variantes.py`, `generar_graficos_tex.py` |
 
 ## 10. Variantes y menú
+
+### 10.0 Formatos de entrada de las variantes
+
+El programa acepta dos formatos y reconoce solo cuál tiene cada archivo (`src/instancias.py: formato`, `aplica`):
+
+**Segunda entrega** (formato de la profesora; un archivo por variante, en `casos/segunda_entrega/`). Es el formato de la entrada grande que se recibirá en la sustentación.
+
+| Archivo | Claves | Significado |
+|---|---|---|
+| `variante_1.json` | `parametros.variante = "costos_participacion"`, `parametros.presupuesto_participacion_W`; por nodo `id`, `costo_participacion`, `cubre` | Selección con presupuesto `W`: maximizar `f(A) = |unión de cubre|` con `Σ c_j ≤ W`. No hay reparto. |
+| `variante_2.json` | `parametros.variante = "rondas_con_fallas"`, `numero_rondas`, `cupo_participantes_por_ronda_k`, `presupuesto_ruido_B`; `fallas.modo = "fijadas"` y `fallas.por_ronda` (lista de `T` listas de ids); por nodo `presupuesto_total_nodo`, `utilidad`, `cubre` | `B` es el presupuesto **total** de las `T` rondas. `utilidad` es una tabla: la posición `x` es `u_i(x)` (utilidad de recibir `x` unidades en una ronda). Si `fallas` no viene, se sortean con `parametros_variantes.probabilidad_falla_q` (0.1). |
+| `variante_3.json` | dos entradas, `aditivo` y `competencia`, cada una con `parametros` (`presupuesto_ruido_B`, `gamma`), `grafo` (aristas `{"u", "v"}`, no dirigido) y nodos con `presupuesto_total_nodo` y `utilidad`; el aditivo trae además la tabla `h` | Participan todos los nodos. `x_i ≤ presupuesto_total_nodo`. Sin `peso_influencia`, `p_ij = 1` para vecinos (fórmula del enunciado); si una arista trae `peso_influencia`, se usa ese peso. |
+
+Validaciones: ids únicos, `numero_nodos` = número de nodos, enteros no negativos, tablas con al menos `presupuesto_total_nodo + 1` valores, `h` con al menos `tope + 1` valores, aristas entre nodos conocidos y sin lazos, `0 ≤ γ ≤ 1` y `B > 0` en competencia. Además se comprueba que las tablas sean **crecientes y cóncavas** (precondición de los voraces); el resultado aparece en `salida.json` → `precondiciones` y, si no se cumple, el programa corre igual y lo advierte.
+
+**Primera entrega** (`casos/entrada_G2_red_15_nodos.json`): un solo archivo con los campos de §4. Para las variantes se usan `costo_participacion` y `presupuesto_participacion_L` (V1), `numero_rondas` y `presupuesto_total_nodo` (V2; el presupuesto total es `presupuesto_ruido_por_ronda_B × T`) y `grafo` con `peso_influencia` (V3; participan los `k` de la selección voraz). `u_i = w_i ln(1+x)`, y `q`, `γ` y `h` salen de `parametros_variantes`.
+
+**Entradas más grandes para ensayar:** `python src/generar_entrada_grande.py -n 50 -o casos/sinteticas/n50` escribe los tres archivos con el formato de la segunda entrega y 50 nodos (datos aleatorios con semilla, tablas cóncavas). Luego `python src/menu.py --opcion 5 casos/sinteticas/n50`. Tiempos de referencia en el contenedor de desarrollo: con `N = 60`, unos 13 s la Variante 1 y menos de 1 s las otras; con `N = 100`, unos 40 s la Variante 1 (casi todo en el óptimo exacto de referencia, que tiene un límite de 30 s).
 
 ### 10.1 Menú (`src/menu.py`)
 
@@ -436,7 +457,7 @@ python src/menu.py --opcion 3           # sin preguntas (sirve para scripts); c�
 python src/menu.py --opcion 5 casos/mi_caso.json -o otra_carpeta -r 10
 ```
 
-Cada opción recorre los casos y escribe `resultados/<base|variante1_costos|variante2_rondas|variante3_grafo>/<caso>/{salida.json, traza.json, traza.md}` y un `resumen.md` por opción. Las variantes reutilizan sin cambios la selección voraz y el reparto de la base (`src/solucion.py`); el voraz de reparto general (`reparto_voraz_general`) admite topes por nodo y es el mismo algoritmo con una condición más. Los módulos también se pueden ejecutar solos (`python src/variante1_costos.py`, etc.).
+Cada opción toma, de las entradas dadas (por defecto `casos/` con sus subcarpetas), los archivos que traen los datos de esa opción, y escribe `resultados/<base|variante1_costos|variante2_rondas|variante3_grafo>/<caso>/{salida.json, traza.json, traza.md}` y un `resumen.md` por opción. Con la entrada grande de la sustentación: `python src/menu.py --opcion 5 carpeta_de_la_entrada/` (o un archivo: `python src/menu.py --opcion 4 variante_3.json`). Las variantes reutilizan sin cambios la selección voraz y el reparto de la base (`src/solucion.py`); el voraz de reparto general (`reparto_voraz_general`) admite topes por nodo y es el mismo algoritmo con una condición más. Los módulos también se pueden ejecutar solos (`python src/variante1_costos.py`, etc.).
 
 ### 10.2 Variante 1 — costos de participación (`src/variante1_costos.py`)
 
@@ -448,35 +469,54 @@ Cada opción recorre los casos y escribe `resultados/<base|variante1_costos|vari
 | `voraz_modificado` | Algoritmo 1 de Khuller, Moss y Naor (1999): el mejor entre `voraz_razon(∅)` y el mejor nodo individual | `f ≥ ½(1 − 1/e) f*` (demostrada en el informe) | `O(N² s)` |
 | `enumeracion_parcial` | Algoritmo 2 de Khuller et al.: mejor grupo de 1 o 2 nodos, o `voraz_razon` desde cada trío factible | `f ≥ (1 − 1/e) f*` | `O(N⁵ s)` |
 | `seleccion_exacta_pd_costos` | Programación dinámica `OPT(i, b, C)` (referencia), límite `2·10⁶` subproblemas | exacta | pseudo-polinomial en `L`, exponencial en `|U|` |
+| `seleccion_exacta_rp_costos` | Ramificación y poda con cota de mochila fraccionaria; respaldo si la PD supera su límite (`2·10⁶` nodos o 30 s) | exacta | exponencial en el peor caso |
 
-**Se entrega** la selección de la enumeración parcial; después `B` se reparte entre los elegidos con el voraz de la Parte 1. La traza muestra, paso a paso, las tres mejores razones, el nodo tomado o descartado ("no cabe"), el gasto y `f` acumulada. Chequeos: `c(A) ≤ L` en los tres métodos, nodos distintos, `f` recalculada, voraz modificado = máx(razón, individual), `Σ x = B`, `x_i` enteros, ganancias no crecientes y, si hubo óptimo, las dos garantías y `f* ≥` ambos métodos.
+Sin traza, `voraz_razon` usa una versión **perezosa** (máscaras de bits, candidatos que ya no caben fuera, razones en un montículo como cotas superiores) que toma exactamente las mismas decisiones que la versión directa (se comprueba en `pruebas/probar_variantes.py`) y es mucho más rápida en entradas grandes. La traza usa la versión directa.
+
+**Se entrega** la selección de la enumeración parcial; en el formato de la primera entrega, después `B` se reparte entre los elegidos con el voraz de la Parte 1 (en el de la segunda entrega solo hay selección). Resultado en `variante_1.json` (`W = 12`): `{N01, N02, N05, N08}`, costo 12, `f = 12` (cubre los 12 elementos; óptimo). La traza muestra, paso a paso, las tres mejores razones, el nodo tomado o descartado ("no cabe"), el gasto y `f` acumulada. Chequeos: `c(A) ≤ L` en los tres métodos, nodos distintos, `f` recalculada, voraz modificado = máx(razón, individual), `Σ x = B`, `x_i` enteros, ganancias no crecientes y, si hubo óptimo, las dos garantías y `f* ≥` ambos métodos.
 
 ### 10.3 Variante 2 — `T` rondas con fallas (`src/variante2_rondas.py`)
 
-**Modelo.** En cada ronda cada nodo falla con probabilidad `q` (Bernoulli independiente). Disponibles = no fallaron y les queda presupuesto `R_i > 0`. Se eligen `min(k, |disponibles|)` con la selección voraz de la base, se calcula el tope de cada elegido según la política y se reparte con `reparto_voraz_general` (topes y `Σ x ≤ B`); luego `R_i ← R_i − x_i`.
+**Modelo.** `B` es el presupuesto total de las `T` rondas. En la ronda `t`:
 
-| Política | Tope en la ronda `t` |
-|---|---|
-| uniforme | `⌈R_i / (T − t + 1)⌉` (repartir lo que queda entre las rondas que faltan) |
-| concentrada | `R_i` (gastar todo lo posible desde el principio) |
+1. cupo de la ronda `b_t` según la política (lo que una ronda no gasta pasa a la siguiente):
 
-Con topes, el reparto de cada ronda sigue siendo óptimo (Lema de topes del informe). Optimizar la política completa es al menos tan difícil como la base, así que las dos políticas se **comparan por simulación** con números aleatorios comunes: en cada simulación se genera una sola matriz de fallas (semillas `semilla_fallas`, `+1`, ...) y se usa para las dos. La salida trae la utilidad media y su desviación, la fracción gastada y cuántas veces gana cada una. Costo de una simulación: `O(T (N k s + N + B log k))`.
+   | Política | Cupo de la ronda `t` |
+   |---|---|
+   | uniforme | `cuotas acumuladas hasta t − gastado`, con `cuota_t = B // T` (+1 en las primeras `B mod T` rondas) |
+   | concentrada | `B − gastado` (todo lo que queda, desde el inicio) |
 
-`salida.json` y `traza.md` incluyen una simulación trazada ronda por ronda (fallados, disponibles, selección con sus ganancias, topes, reparto unidad por unidad, utilidad y presupuesto restante) para cada política. Chequeos: elegidos ⊆ disponibles, `|A_t| ≤ k`, `Σ x ≤ B`, `0 ≤ x_i ≤ tope_i`, se agota `B` o todos llegan a su tope, ninguna transferencia de 1 unidad mejora una ronda, `f` y utilidad recalculadas, y gasto total de cada nodo `≤ presupuesto_total_nodo`.
+2. disponibles = no fallan en la ronda y les queda presupuesto propio (`R_i > 0`);
+3. se eligen `min(k, disponibles)` con la selección voraz de la base (cobertura de `cubre`);
+4. se reparte con `reparto_voraz_general` con topes `R_i`, a lo sumo `b_t` unidades y sin entregar unidades de ganancia ≤ 0 (no aportan y el presupuesto puede servir en otra ronda);
+5. `R_i ← R_i − x_i`.
+
+Con topes, el reparto de cada ronda sigue siendo óptimo (Lema de topes). Costo de una simulación: `O(T (N k s + N) + Σ_t min(b_t, k P_max) log k)`. Con fallas **fijadas** el resultado es determinista y se trazan las dos políticas; con fallas **aleatorias** se traza una simulación y se comparan las políticas en `simulaciones` repeticiones con números aleatorios comunes (las mismas fallas para las dos).
+
+Resultado en `variante_2.json`: uniforme `30 + 143 + 171 = 344`, concentrada `30 + 220 + 0 = 250` (la concentrada se queda sin presupuesto en la ronda 3, cuando vuelve N10).
+
+`traza.md` muestra, por política y ronda: cupo, fallados, disponibles, selección con sus ganancias, tope, `x`, `u_i(x)` y lo que le queda a cada elegido, el orden de las unidades, lo gastado y lo que pasa a la siguiente ronda. Chequeos: elegidos ⊆ disponibles, tamaño `min(k, disponibles)`, cupo recalculado y `Σ x_t ≤ b_t`, `0 ≤ x_i ≤ R_i`, se gasta el cupo o ya no hay ganancias positivas, ninguna transferencia de 1 unidad mejora, `f` y utilidad recalculadas, gasto de cada nodo `≤ presupuesto_total_nodo` y gasto total `≤ B`.
 
 ### 10.4 Variante 3 — nodos relacionados (`src/variante3_grafo.py`)
 
-La selección es la de la base; el grafo (`peso_influencia`, simétrico) cambia el reparto. Dos casos:
+Participan todos los nodos de la entrada (en el formato de la primera entrega, los `k` de la selección voraz). `N(i)` son los vecinos de `i` y `p_ij = 1` si la entrada no trae pesos (la fórmula del enunciado). `x_i ≤ tope_i` (`presupuesto_total_nodo`).
 
-- **Aditivo** `U_i = u_i(x_i) + γ Σ_{j≠i} p_ij h(x_j)`. Se separa en `Σ v_j(x_j)` con `v_j(x) = u_j(x) + γ π_j h(x)`, `π_j = Σ_{i≠j} p_ij`, que es cóncava: el voraz de la Parte 1 sobre `v_j` es **óptimo** (`reparto_aditivo`, `O(k² + B log k)`).
-- **Competencia** `U_i = u_i(x_i) (1 − γ Σ_{j≠i} p_ij x_j / B)`. No es separable y el voraz **no** es óptimo (contraejemplo del informe, comprobado en `pruebas/probar_variantes.py`). Se comparan: el voraz que ignora la competencia; `voraz_consciente` (cada unidad al nodo que más aumenta `U`, se detiene si ninguna mejora, `O(B k)`); la **heurística** `heuristica_competencia` = voraz consciente + `busqueda_local` (transferir, agregar o quitar una unidad mientras mejore, `O(k⁴)` por iteración, a lo sumo `B·k` iteraciones), y el óptimo por `exacto_enumeracion` de los `C(B+k, k)` repartos (si son `≤ 2·10⁶`).
+- **Aditivo** `U_i = u_i(x_i) + γ Σ_{j ∈ N(i)} p_ij h(x_j)`. Se separa en `Σ v_j(x_j)` con `v_j(x) = u_j(x) + γ π_j h(x)`, `π_j = Σ_{i ∈ N(j)} p_ij` (el grado de `j` sin pesos), que es cóncava: el voraz de la Parte 1 con topes sobre `v_j` es **óptimo** (`reparto_aditivo`, `O(n + |E| + B log n)`). Se verifica con `optimo_separable` (programación dinámica de mochila acotada, que no supone concavidad). En `variante_3.json`: `U = 118`.
+- **Competencia** `U_i = u_i(x_i) (1 − γ Σ_{j ∈ N(i)} p_ij x_j / B)`. No es separable y el voraz **no** es óptimo. Se comparan:
+  - `voraz_ignora`: el voraz de la Parte 1 con las ganancias de `u`;
+  - `voraz_consciente` (por ganancia total): cada unidad al nodo que más aumenta `U`, contando lo que pierden sus vecinos; se detiene si ninguna mejora. `O(B (n + |E|))`;
+  - **heurística** `heuristica_competencia`: `busqueda_local` con movimientos de **bloque** (pasar, agregar o quitar `m ≥ 1` unidades) desde el voraz consciente, desde el voraz que ignora la competencia y desde el reparto que concentra todo en cada uno de los 10 nodos más valiosos; se entrega el mejor;
+  - `exacto_competencia`: ramificación y poda con cota separable (referencia; límite `2·10⁶` nodos o 30 s).
 
-Chequeos: selección válida; en el aditivo `Σ x = B`, `U` por definición = `Σ v_j` (separabilidad), concavidad de `v_j`, voraz = óptimo por enumeración y mejor que ignorar a los vecinos; en competencia factores `≥ 0`, `U` acumulada = recalculada, heurística ≥ voraz consciente, heurística en óptimo local y exacto ≥ todos los métodos.
+  En `variante_3.json` (`B = 2`, `γ = 1`): ignora la competencia 11.5, voraz consciente 16 (N10 = 2), heurística 18 = óptimo (N09 = 2). Desde N10 = 2 ningún movimiento de una sola unidad mejora; la búsqueda local pasa las dos unidades a N09 en un solo movimiento de bloque.
+
+Chequeos: en el aditivo `Σ x ≤ B` y topes, se reparte `min(B, Σ topes)`, `U` por definición = `Σ v_j` (separabilidad), ganancias entregadas en orden no creciente, voraz = óptimo por programación dinámica y mejor que ignorar a los vecinos; en competencia `Σ x ≤ B` y topes para los tres métodos, factores `≥ 0`, `U` acumulada por el voraz consciente = recalculada, heurística ≥ voraz consciente, heurística en óptimo local y exacto ≥ todos los métodos.
 
 ### 10.5 Limitaciones y decisiones de las variantes
 
-- **Datos sintéticos.** Los costos de participación y `L` del caso incluido son sintéticos (semilla 2026), igual que las categorías. `q`, `γ`, `h` y el número de simulaciones son decisiones del equipo (clave `parametros_variantes`).
-- **Exactos de referencia exponenciales.** `OPT(i, b, C)` es pseudo-polinomial en `L` y exponencial en `|U|`; la enumeración de la Variante 3 es exponencial en `k`. Ambas tienen límite de `2·10⁶` y, si lo superan, la salida lo indica y no se verifican las garantías.
+- **Datos.** Las entradas de la segunda entrega traen todos los datos. En el caso de la primera entrega, los costos de participación y `L` son sintéticos (semilla 2026), igual que las categorías, y `q`, `γ`, `h` y el número de simulaciones son decisiones del equipo (clave `parametros_variantes`).
+- **Exactos de referencia exponenciales.** `OPT(i, b, C)` es pseudo-polinomial en `L` y exponencial en `|U|`; las ramificaciones y podas de las Variantes 1 y 3 son exponenciales en el peor caso. Todos tienen límites (`2·10⁶` subproblemas o nodos, 30 s) y, si los superan, la salida lo indica y no se verifican las garantías contra el óptimo.
 - **Heurística sin garantía.** La heurística de competencia no tiene cota demostrada: su calidad solo se mide experimentalmente (informe, §7).
-- **Políticas, no política óptima.** La Variante 2 compara dos políticas razonables; no busca la mejor política posible, y los resultados son estadísticos (dependen de `q` y de las semillas).
-- **Grafo simétrico.** Si una arista aparece dos veces, se usa el último peso; `p_ij` fuera de `[0, 1]` o lazos detienen la ejecución.
+- **Políticas, no política óptima.** La Variante 2 compara las dos políticas del enunciado; no busca la mejor política posible. Con fallas aleatorias los resultados son estadísticos (dependen de `q` y de las semillas).
+- **Grafo.** No dirigido: si una arista aparece dos veces, se usa el último peso; pesos fuera de `[0, 1]` o lazos detienen la ejecución.
+- **Tiempo en entradas grandes.** La enumeración parcial es `O(N⁵ s)` en el peor caso; con `N = 100` tarda unos 10 s. Las repeticiones de la medición de tiempo se cortan cuando ya suman más de 3 s.

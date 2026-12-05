@@ -1,0 +1,227 @@
+{
+  "version": "1.4.0",
+  "caso": "variante_1",
+  "voraz_por_razon": [
+    {
+      "paso": 1,
+      "mejores": [
+        {
+          "nodo": 0,
+          "delta": 3,
+          "costo": 2,
+          "razon": 1.5
+        },
+        {
+          "nodo": 7,
+          "delta": 3,
+          "costo": 2,
+          "razon": 1.5
+        },
+        {
+          "nodo": 1,
+          "delta": 3,
+          "costo": 3,
+          "razon": 1.0
+        }
+      ],
+      "nodo": 0,
+      "delta": 3,
+      "costo": 2,
+      "razon": 1.5,
+      "accion": "agregado",
+      "gasto": 2,
+      "f_acumulada": 3
+    },
+    {
+      "paso": 2,
+      "mejores": [
+        {
+          "nodo": 7,
+          "delta": 3,
+          "costo": 2,
+          "razon": 1.5
+        },
+        {
+          "nodo": 4,
+          "delta": 4,
+          "costo": 5,
+          "razon": 0.8
+        },
+        {
+          "nodo": 2,
+          "delta": 3,
+          "costo": 4,
+          "razon": 0.75
+        }
+      ],
+      "nodo": 7,
+      "delta": 3,
+      "costo": 2,
+      "razon": 1.5,
+      "accion": "agregado",
+      "gasto": 4,
+      "f_acumulada": 6
+    },
+    {
+      "paso": 3,
+      "mejores": [
+        {
+          "nodo": 4,
+          "delta": 4,
+          "costo": 5,
+          "razon": 0.8
+        },
+        {
+          "nodo": 1,
+          "delta": 2,
+          "costo": 3,
+          "razon": 0.6666666666666666
+        },
+        {
+          "nodo": 2,
+          "delta": 2,
+          "costo": 4,
+          "razon": 0.5
+        }
+      ],
+      "nodo": 4,
+      "delta": 4,
+      "costo": 5,
+      "razon": 0.8,
+      "accion": "agregado",
+      "gasto": 9,
+      "f_acumulada": 10
+    },
+    {
+      "paso": 4,
+      "mejores": [
+        {
+          "nodo": 1,
+          "delta": 2,
+          "costo": 3,
+          "razon": 0.6666666666666666
+        },
+        {
+          "nodo": 2,
+          "delta": 1,
+          "costo": 4,
+          "razon": 0.25
+        },
+        {
+          "nodo": 9,
+          "delta": 1,
+          "costo": 5,
+          "razon": 0.2
+        }
+      ],
+      "nodo": 1,
+      "delta": 2,
+      "costo": 3,
+      "razon": 0.6666666666666666,
+      "accion": "agregado",
+      "gasto": 12,
+      "f_acumulada": 12
+    }
+  ],
+  "enumeracion_parcial_semilla_ganadora": [
+    {
+      "paso": 1,
+      "mejores": [
+        {
+          "nodo": 7,
+          "delta": 3,
+          "costo": 2,
+          "razon": 1.5
+        },
+        {
+          "nodo": 2,
+          "delta": 1,
+          "costo": 4,
+          "razon": 0.25
+        },
+        {
+          "nodo": 8,
+          "delta": 1,
+          "costo": 4,
+          "razon": 0.25
+        }
+      ],
+      "nodo": 7,
+      "delta": 3,
+      "costo": 2,
+      "razon": 1.5,
+      "accion": "agregado",
+      "gasto": 12,
+      "f_acumulada": 12
+    }
+  ],
+  "reparto": [],
+  "verificacion": [
+    {
+      "nombre": "voraz modificado: costo de participación c(A) <= W",
+      "esperado": "<= 12",
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado: nodos distintos y válidos",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado: f(A) recalculada desde cero",
+      "esperado": 12,
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: costo de participación c(A) <= W",
+      "esperado": "<= 12",
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: nodos distintos y válidos",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: f(A) recalculada desde cero",
+      "esperado": 12,
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado = máx(voraz por razón, mejor individual)",
+      "esperado": 12,
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "óptimo exacto: c(A*) <= W y f(A*) recalculada = f*",
+      "esperado": 12,
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "f* >= f(enumeración parcial) y f* >= f(voraz modificado)",
+      "esperado": ">= 12",
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "garantía voraz modificado: f >= (1/2)(1-1/e) f*",
+      "esperado": ">= 3.793",
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "garantía enumeración parcial: f >= (1-1/e) f*",
+      "esperado": ">= 7.585",
+      "obtenido": 12,
+      "cumple": true
+    }
+  ]
+}

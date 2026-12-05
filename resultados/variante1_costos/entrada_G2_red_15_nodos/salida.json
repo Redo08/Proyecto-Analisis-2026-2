@@ -1,11 +1,13 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "variante": "1: costos de participación (Khuller et al., 1999)",
   "caso": "entrada_G2_red_15_nodos",
+  "formato_entrada": "primera_entrega",
   "parametros": {
     "N": 15,
-    "L": 20,
-    "B": 30,
+    "presupuesto_participacion": 20,
+    "nombre_en_la_entrada": "L",
+    "tamano_universo": 20,
     "costos": {
       "N01": 1,
       "N02": 3,
@@ -24,19 +26,16 @@
       "N15": 4
     },
     "origen_costos": "sintéticos: semilla 2026, costos enteros en [1, 5], L = 20 = round(k * costo promedio) (src/generar_costos.py)",
-    "funcion_utilidad": {
-      "tipo": "log",
-      "formula": "w_i*ln(1+x)"
-    }
+    "f": "f(A) = |unión de los conjuntos de los nodos de A|"
   },
   "entorno": {
     "python": "3.13.18",
-    "sistema": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+    "sistema": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
   },
   "tiempo": {
-    "voraz_modificado_mediana_s": 6.263899990699429e-05,
-    "enumeracion_parcial_mas_reparto_mediana_s": 0.011693465999996988,
-    "exacto_pd_s": 0.002882976000137205,
+    "voraz_modificado_mediana_s": 3.482099987195397e-05,
+    "enumeracion_parcial_mediana_s": 0.0025063260000024457,
+    "exacto_pd_s": 0.0025323800000478514,
     "repeticiones": 5
   },
   "seleccion": {
@@ -88,7 +87,7 @@
       ],
       "grupos_1_2": 120,
       "grupos_3": 455,
-      "evaluaciones": 28650
+      "evaluaciones": 8193
     },
     "entregada": "enumeracion_parcial"
   },
@@ -104,19 +103,9 @@
       "N10"
     ],
     "costo": 20,
-    "subproblemas": 6972,
+    "subproblemas_o_nodos": 6972,
     "razon_voraz_modificado": 0.95,
     "razon_enumeracion": 1.0
-  },
-  "reparto": {
-    "x": {
-      "N01": 5,
-      "N09": 6,
-      "N10": 8,
-      "N03": 5,
-      "N08": 6
-    },
-    "utilidad_total": 98.6717094730168
   },
   "verificacion": [
     {
@@ -180,7 +169,7 @@
       "cumple": true
     },
     {
-      "nombre": "óptimo exacto (PD): c(A*) <= L y f(A*) recalculada = f*",
+      "nombre": "óptimo exacto: c(A*) <= L y f(A*) recalculada = f*",
       "esperado": 20,
       "obtenido": 20,
       "cumple": true
@@ -204,5 +193,17 @@
       "cumple": true
     }
   ],
-  "restricciones_ok": true
+  "restricciones_ok": true,
+  "reparto": {
+    "B": 30,
+    "funcion_utilidad": "w_i*ln(1+x)",
+    "x": {
+      "N01": 5,
+      "N09": 6,
+      "N10": 8,
+      "N03": 5,
+      "N08": 6
+    },
+    "utilidad_total": 98.6717094730168
+  }
 }

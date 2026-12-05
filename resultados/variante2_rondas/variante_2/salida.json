@@ -1,0 +1,333 @@
+{
+  "version": "1.4.0",
+  "variante": "2: T rondas con fallas",
+  "caso": "variante_2",
+  "formato_entrada": "segunda_entrega",
+  "parametros": {
+    "N": 10,
+    "k": 4,
+    "T": 3,
+    "B_total": 15,
+    "nota_B": "presupuesto_ruido_B: total para las T rondas",
+    "cuotas_uniforme": [
+      5,
+      5,
+      5
+    ],
+    "presupuesto_total_nodo": {
+      "N01": 1,
+      "N02": 1,
+      "N03": 1,
+      "N04": 1,
+      "N05": 3,
+      "N06": 3,
+      "N07": 3,
+      "N08": 3,
+      "N09": 3,
+      "N10": 3
+    },
+    "funcion_utilidad": "tabla 'utilidad' de cada nodo (posición x = u(x))",
+    "fallas": "fijadas en la entrada"
+  },
+  "precondiciones": [
+    {
+      "nombre": "utilidad u_i: creciente (ganancias >= 0)",
+      "esperado": "todos los nodos",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "utilidad u_i: cóncava (ganancias no crecientes)",
+      "esperado": "todos los nodos",
+      "obtenido": "sí",
+      "cumple": true
+    }
+  ],
+  "entorno": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+  },
+  "tiempo": {
+    "simulacion_uniforme_mediana_s": 3.9290000131586567e-05,
+    "simulacion_concentrada_mediana_s": 2.9562999998233863e-05,
+    "repeticiones": 5
+  },
+  "fallas_por_ronda": {
+    "ronda_1": [
+      "N09",
+      "N10"
+    ],
+    "ronda_2": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N10"
+    ],
+    "ronda_3": [
+      "N01",
+      "N02",
+      "N03",
+      "N04"
+    ]
+  },
+  "politicas": {
+    "uniforme": {
+      "utilidad_total": 344.0,
+      "cobertura_total": 62.0,
+      "gastado": 15,
+      "rondas": [
+        {
+          "ronda": 1,
+          "cupo": 5,
+          "elegidos": [
+            "N01",
+            "N02",
+            "N03",
+            "N04"
+          ],
+          "x": {
+            "N01": 1,
+            "N02": 1,
+            "N03": 1,
+            "N04": 1
+          },
+          "gastado": 4,
+          "sobrante_pasa": 1,
+          "utilidad": 30.0,
+          "f": 30
+        },
+        {
+          "ronda": 2,
+          "cupo": 6,
+          "elegidos": [
+            "N05",
+            "N06",
+            "N07",
+            "N08"
+          ],
+          "x": {
+            "N05": 2,
+            "N06": 2,
+            "N07": 1,
+            "N08": 1
+          },
+          "gastado": 6,
+          "sobrante_pasa": 0,
+          "utilidad": 143.0,
+          "f": 14
+        },
+        {
+          "ronda": 3,
+          "cupo": 5,
+          "elegidos": [
+            "N10",
+            "N05",
+            "N06",
+            "N07"
+          ],
+          "x": {
+            "N10": 3,
+            "N05": 1,
+            "N06": 1,
+            "N07": 0
+          },
+          "gastado": 5,
+          "sobrante_pasa": 0,
+          "utilidad": 171.0,
+          "f": 18
+        }
+      ]
+    },
+    "concentrada": {
+      "utilidad_total": 250.0,
+      "cobertura_total": 53.0,
+      "gastado": 15,
+      "rondas": [
+        {
+          "ronda": 1,
+          "cupo": 15,
+          "elegidos": [
+            "N01",
+            "N02",
+            "N03",
+            "N04"
+          ],
+          "x": {
+            "N01": 1,
+            "N02": 1,
+            "N03": 1,
+            "N04": 1
+          },
+          "gastado": 4,
+          "sobrante_pasa": 11,
+          "utilidad": 30.0,
+          "f": 30
+        },
+        {
+          "ronda": 2,
+          "cupo": 11,
+          "elegidos": [
+            "N05",
+            "N06",
+            "N07",
+            "N08"
+          ],
+          "x": {
+            "N05": 3,
+            "N06": 3,
+            "N07": 3,
+            "N08": 2
+          },
+          "gastado": 11,
+          "sobrante_pasa": 0,
+          "utilidad": 220.0,
+          "f": 14
+        },
+        {
+          "ronda": 3,
+          "cupo": 0,
+          "elegidos": [
+            "N10",
+            "N08",
+            "N09"
+          ],
+          "x": {
+            "N10": 0,
+            "N08": 0,
+            "N09": 0
+          },
+          "gastado": 0,
+          "sobrante_pasa": 0,
+          "utilidad": 0.0,
+          "f": 9
+        }
+      ]
+    }
+  },
+  "mejor_politica": "uniforme",
+  "comparacion_aleatoria": null,
+  "verificacion": [
+    {
+      "nombre": "[uniforme] elegidos ⊆ disponibles (no fallan y tienen presupuesto), sin repetir",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] tamaño de A_t = min(k, disponibles) en cada ronda",
+      "esperado": "<= 4",
+      "obtenido": 4,
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] cupo b_t de la política uniforme recalculado y Σ x_t <= b_t",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] 0 <= x_i <= presupuesto que le queda al nodo (R_i)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] x_i entero",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] se gasta el cupo o ya no hay unidades con ganancia positiva",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] ninguna transferencia de 1 unidad mejora una ronda (Lema de topes)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] f(A_t) y utilidad de cada ronda recalculadas",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] gasto total de cada nodo <= presupuesto_total_nodo",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[uniforme] gasto total de las T rondas <= B",
+      "esperado": "<= 15",
+      "obtenido": 15,
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] elegidos ⊆ disponibles (no fallan y tienen presupuesto), sin repetir",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] tamaño de A_t = min(k, disponibles) en cada ronda",
+      "esperado": "<= 4",
+      "obtenido": 4,
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] cupo b_t de la política concentrada recalculado y Σ x_t <= b_t",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] 0 <= x_i <= presupuesto que le queda al nodo (R_i)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] x_i entero",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] se gasta el cupo o ya no hay unidades con ganancia positiva",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] ninguna transferencia de 1 unidad mejora una ronda (Lema de topes)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] f(A_t) y utilidad de cada ronda recalculadas",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] gasto total de cada nodo <= presupuesto_total_nodo",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[concentrada] gasto total de las T rondas <= B",
+      "esperado": "<= 15",
+      "obtenido": 15,
+      "cumple": true
+    }
+  ],
+  "restricciones_ok": true
+}

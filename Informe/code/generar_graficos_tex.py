@@ -85,7 +85,7 @@ w(r"""% ARCHIVO GENERADO por Informe/code/generar_graficos_tex.py a partir de co
 \begin{itemize}
   \item \textbf{Parte 1.} Pesos $w_i\sim U[1,100]$ y utilidad $u_i(x)=w_i\ln(1+x)$, creciente y cóncava, evaluable en $O(1)$.
   \item \textbf{Parte 2 y Variante 1.} Utilidad de cobertura. Cada nodo $j$ tiene un conjunto $S_j$ de categorías elegidas al azar de un universo $U$, con $|S_j|$ aleatorio entre $s_{\min}$ y $s_{\max}$; en la Variante 1, costos enteros $c_j\sim U\{1,\dots,5\}$.
-  \item \textbf{Variantes 2 y 3.} El caso recibido y grafos completos con pesos $p_{ij}\sim U[0.2,0.8]$.
+  \item \textbf{Variantes 2 y 3.} Instancias con la estructura de las entradas de la segunda entrega (utilidades en tabla, crecientes y cóncavas; grafo camino con aristas extra, sin pesos), generadas con \texttt{src/generar\_entrada\_grande.py}, y la propia entrada \texttt{variante\_2.json} con fallas aleatorias.
 \end{itemize}
 
 \paragraph{Medición.} Cada punto es la \textbf{mediana} de 5 ejecuciones (3 o 1 en los algoritmos más lentos) medidas con \texttt{time.perf\_counter}, con el recolector de basura desactivado durante la medición, como hace \texttt{timeit}. Se usan al menos 6 tamaños por experimento.
@@ -212,7 +212,7 @@ v1 = V["v1_razon"]
 w(r"""%% ---------------------------------------------------------------------
 \subsection{Variante 1: costos de participación}\label{sec:exp_v1}
 
-\paragraph{Calidad.} Para cada $N$ se generaron 100 instancias con $|U|=25$, $|S_j|\in[2,7]$, $c_j\in\{1,\dots,5\}$ y $L=\mathrm{round}(N\bar c/3)$, y se compararon los dos algoritmos de \textcite{khuller1999} con el óptimo de la programación dinámica $\OPT(i,b,C)$.
+\paragraph{Calidad.} Para cada $N$ se generaron 100 instancias con $|U|=25$, $|S_j|\in[2,7]$, $c_j\in\{1,\dots,5\}$ y $L=\mathrm{round}(N\bar c/3)$, y se compararon los dos algoritmos de \textcite{khuller1999} con el óptimo exacto (programación dinámica $\OPT(i,b,C)$).
 """)
 w(tabla("Variante 1: razón frente al óptimo (100 instancias por fila).", None, "rrrrrrr",
         ["$N$", "instancias", r"\shortstack{mín.\\modificado}", r"\shortstack{media\\modificado}", r"\shortstack{óptimo\\modificado}",
@@ -220,46 +220,45 @@ w(tabla("Variante 1: razón frente al óptimo (100 instancias por fila).", None,
         [[f["N"], f["n"], f"{f['min_mod']:.3f}", f"{f['media_mod']:.3f}", f["opt_mod"], f"{f['min_enum']:.3f}", f["opt_enum"]] for f in v1]))
 w(figura(["v1_razon.png"], r"Variante 1: peor razón observada frente a las garantías $\frac12(1-\frac1e)$ y $1-1/e$.", "fig:v1razon"))
 tm, te = V["v1_tiempo_mod"], V["v1_tiempo_enum"]
-w(r"\paragraph{Tiempo.} El voraz modificado se midió con $|U|=20N$ (la cobertura no se satura y el ciclo recorre todos los candidatos, que es el peor caso del teorema) y $L=10$; la enumeración parcial con $|U|=25$. Para la enumeración se toma $g=\binom N3N^2$, la cota del Teorema~\ref{teo:enum}." + "\n")
-w(tabla(r"Variante 1, voraz modificado. Teoría: $g=N^2$.", None, "rrr",
-        ["$N$", r"$T_{\text{medido}}$ (ms)", "$r=T/g$"], [[mil(f["N"]), ms(f["t"]), sci(f["r"])] for f in tm]))
+w(r"\paragraph{Tiempo.} El voraz modificado se midió en su versión directa (Algoritmo~\ref{alg:vorazmod}) con $|U|=20N$ (la cobertura no se satura y el ciclo recorre todos los candidatos, que es el peor caso del Teorema~\ref{teo:efmod}) y $L=10$; la última columna es la versión perezosa que usa el programa, con el mismo resultado. La enumeración parcial se midió con $|U|=25$ y se toma $g=\binom N3N^2$, la cota del Teorema~\ref{teo:enum}." + "\n")
+w(tabla(r"Variante 1, voraz modificado. Teoría: $g=N^2$.", None, "rrrr",
+        ["$N$", r"$T_{\text{medido}}$ (ms)", "$r=T/g$", r"\shortstack{versión\\perezosa (ms)}"],
+        [[mil(f["N"]), ms(f["t"]), sci(f["r"]), ms(f["t_perezoso"])] for f in tm]))
 w(tabla(r"Variante 1, enumeración parcial. Teoría: $g=\binom N3 N^2$.", None, "rrrr",
         ["$N$", "$g$", r"$T_{\text{medido}}$ (ms)", "$r=T/g$"], [[f["N"], mil(f["g"]), ms(f["t"]), sci(f["r"])] for f in te]))
 w(figura(["v1_tiempo_mod.png", "v1_tiempo_enum.png"], r"Variante 1: tiempo medido frente a $c\cdot g$ (log--log).", "fig:v1tiempo"))
 nmod = sum(f["n"] for f in v1)
 w(rf"\paragraph{{Análisis.}} En las {nmod} instancias el voraz modificado nunca bajó de ${min(f['min_mod'] for f in v1):.3f}$ y la enumeración parcial de ${min(f['min_enum'] for f in v1):.3f}$, muy por encima de las garantías $0.316$ y $0.632$. "
   rf"La enumeración fue óptima en {sum(f['opt_enum'] for f in v1)} de {nmod} instancias y el voraz modificado en {sum(f['opt_mod'] for f in v1)}: la enumeración paga su costo con mejor calidad. "
-  rf"En tiempo, el voraz modificado tiene pendiente log--log {pend(tm, 'N'):.2f} y cociente $r$ estable, como predice $O(N^2)$. "
-  rf"La enumeración parcial tiene pendiente {pend(te, 'N'):.2f} y $r$ decreciente: $O(N^5)$ es una cota superior, porque con $L$ fijo en proporción a $N$ cada voraz desde una semilla termina antes de recorrer los $N$ candidatos, y muchas semillas de 3 nodos no caben en $L$." + "\n")
+  rf"En tiempo, el voraz modificado directo tiene pendiente log--log {pend(tm, 'N'):.2f} y cociente $r$ estable, como predice $O(N^2)$; la versión perezosa es entre {min(f['t'] / f['t_perezoso'] for f in tm):.0f} y {max(f['t'] / f['t_perezoso'] for f in tm):.0f} veces más rápida en estas instancias, aunque su peor caso es el mismo. "
+  rf"La enumeración parcial tiene pendiente {pend(te, 'N'):.2f} y $r$ decreciente: $O(N^5)$ es una cota superior, porque cada voraz desde una semilla termina cuando ya no cabe nadie en $L$ (no recorre los $N$ candidatos) y muchas semillas de 3 nodos no caben en $L$." + "\n")
 
 # ------------------------------------------------------------------ Variante 2
 v2 = V["v2_politicas"]
 w(r"""%% ---------------------------------------------------------------------
 \subsection{Variante 2: \texorpdfstring{$T$}{T} rondas con fallas}\label{sec:exp_v2}
 
-\paragraph{Comparación de políticas.} Para cada probabilidad de falla $q$ se hicieron 200 simulaciones con números aleatorios comunes (semillas $2026,\dots,2225$), en el caso recibido y en una instancia sintética con más rondas ($N=30$, $k=5$, $B=30$, $T=10$, $P_i=30$).
+\paragraph{Comparación de políticas con fallas aleatorias.} Con fallas fijadas (la entrada de la segunda entrega) el resultado es uno solo y está en la Tabla~\ref{tab:v2caso}. Para ver cómo cambia la comparación con la probabilidad de falla, se reemplazaron las fallas por fallas aleatorias con probabilidad $q$ y se hicieron 200 simulaciones con números aleatorios comunes (semillas $2026,\dots,2225$): en los mismos datos de \texttt{variante\_2.json} y en una instancia sintética con la misma estructura y más rondas ($N=40$, $k=8$, $T=8$, generada con \texttt{generar\_entrada\_grande.py}).
 """)
+etq = lambda f: "variante\\_2.json" if "variante_2" in f["config"] else "sintética"
 w(tabla("Variante 2: utilidad total media (desviación estándar) y comparación pareada en 200 simulaciones.", None, "lrrrrr",
         ["instancia", "$q$", "uniforme", "concentrada", r"\shortstack{gana\\uniforme}", r"\shortstack{gana\\concentrada}"],
-        [[("caso recibido" if "docente" in f["config"] else "sintética") if i % 5 == 0 else "", f"{f['q']:.1f}",
+        [[etq(f) if i % 5 == 0 else "", f"{f['q']:.1f}",
           f"{f['uni']:.1f} ({f['uni_d']:.1f})", f"{f['con']:.1f} ({f['con_d']:.1f})", f["uni_mejor"], f["con_mejor"]]
          for i, f in enumerate(v2)]))
 w(figura(["v2_politicas.png"], r"Variante 2: utilidad total media ($\pm$ una desviación estándar) según la probabilidad de falla.",
          "fig:v2", ancho=0.95))
 t2 = V["v2_tiempo"]
-w(tabla(r"Variante 2: una simulación con $N=30$, $k=5$, $B=30$ y $P_i=6T$. Teoría: lineal en $T$, $g=T$.", None, "rrr",
+w(tabla(r"Variante 2: una simulación con $N=40$, $k=8$, $B=8T$ y 8 fallas por ronda. Teoría: lineal en $T$, $g=T$.", None, "rrr",
         ["$T$", r"$T_{\text{medido}}$ (ms)", "$r=T_{\\text{medido}}/T$"], [[f["T"], ms(f["t"]), sci(f["r"])] for f in t2]))
 w(figura(["v2_tiempo.png"], r"Variante 2: tiempo de una simulación frente a $c\cdot T$ (log--log).", "fig:v2tiempo"))
-doc = [f for f in v2 if "docente" in f["config"]]
-sin = [f for f in v2 if "docente" not in f["config"]]
-cruce = next((f["q"] for f in doc if f["con_mejor"] > f["uni_mejor"]), None)
-w(r"\paragraph{Análisis.} La mejor política \textbf{depende de la instancia}. "
-  rf"En el caso recibido ($T=3$, $P_i=18$) la uniforme gana con pocas fallas (con $q=0$ gana las 200 simulaciones, ${doc[0]['uni']:.1f}$ frente a ${doc[0]['con']:.1f}$), "
-  + (rf"pero a partir de $q={cruce:.1f}$ la concentrada gana la mayoría de las comparaciones pareadas. " if cruce is not None else "y mantiene la ventaja en todo el rango. ")
-  + r"La razón es la concavidad: repartir el gasto de un nodo entre rondas da más utilidad que concentrarlo, pero si el nodo puede fallar más adelante, lo que guardó para esas rondas se pierde, y gastarlo pronto es un seguro contra la falla. "
-  rf"En la instancia sintética la concentrada gana siempre (por ejemplo ${sin[0]['con']:.1f}$ frente a ${sin[0]['uni']:.1f}$ con $q=0$). Allí el presupuesto de cada ronda ($B=30$) es mucho mayor que lo que la política uniforme deja gastar a $k=5$ nodos ($\lceil30/10\rceil=3$ cada uno), así que la uniforme desperdicia presupuesto de ronda: gasta en promedio el {100 * sin[0]['gast_uni']:.0f}\,\% del total frente al {100 * sin[0]['gast_con']:.0f}\,\% de la concentrada. "
-  r"La concentrada, en cambio, agota pronto a los mejores nodos, y en las rondas siguientes la selección pasa a otros nodos que todavía tienen presupuesto. "
-  r"Por la misma razón, en la sintética la utilidad media \emph{crece} con $q$: las fallas obligan a rotar los participantes y se usa el presupuesto de más nodos. "
+seg = [f for f in v2 if "variante_2" in f["config"]]
+sin = [f for f in v2 if "variante_2" not in f["config"]]
+w(r"\paragraph{Análisis.} "
+  rf"En los datos de \texttt{{variante\_2.json}} la uniforme gana en promedio para todo $q$ (con $q=0$, ${seg[0]['uni']:.0f}$ frente a ${seg[0]['con']:.0f}$), pero su ventaja baja a medida que crecen las fallas: con $q={seg[-1]['q']:.1f}$ la concentrada ya gana {seg[-1]['con_mejor']} de las 200 comparaciones pareadas (frente a {seg[0]['con_mejor']} con $q=0$). "
+  r"Las dos fuerzas son las que se ven en la Tabla~\ref{tab:v2caso}: guardar presupuesto permite usarlo en un nodo valioso que aparece más tarde, y como $u_i$ es cóncava, repartir el gasto entre rondas rinde más que concentrarlo; pero lo que se guarda para un nodo que luego falla puede quedar sin usar, y gastarlo pronto es un seguro contra eso. "
+  rf"En la instancia sintética la uniforme gana siempre (por ejemplo ${sin[0]['uni']:.0f}$ frente a ${sin[0]['con']:.0f}$ con $q=0$): con $T=8$ rondas, la concentrada agota en las primeras rondas a los nodos que cubren más y deja poco para el resto. "
+  r"Por eso \textbf{ninguna política domina en general}: depende de las fallas y de la relación entre $B$, $P_i$, $k$ y $T$. "
   rf"En tiempo, la simulación es lineal en $T$ (pendiente {pend(t2, 'T'):.2f}, $r$ estable), como predice $O(T(Nks+N+B\log k))$." + "\n")
 
 # ------------------------------------------------------------------ Variante 3
@@ -267,25 +266,26 @@ v3 = V["v3_competencia"]
 w(r"""%% ---------------------------------------------------------------------
 \subsection{Variante 3: nodos relacionados}\label{sec:exp_v3}
 
-\paragraph{Calidad en el caso de competencia.} Para cada configuración se generaron 100 instancias con $u_i(x)=w_i\ln(1+x)$, $w_i\sim U[1,15]$ y un grafo completo con $p_{ij}\sim U[0.2,0.8]$, y se compararon las tres estrategias con el óptimo por enumeración. En las mismas instancias se verificó el Teorema~\ref{teo:aditivo}: en el caso aditivo el voraz sobre $v_j$ dio el óptimo de la enumeración en todas.
+\paragraph{Calidad en el caso de competencia.} Para cada configuración se generaron 100 instancias con la estructura de \texttt{variante\_3.json}: utilidades en tabla, crecientes y cóncavas, con tope 3; grafo camino más $n/2$ aristas al azar, sin pesos ($p=1$). Se compararon las tres estrategias con el óptimo exacto (ramificación y poda). En las mismas instancias se verificó el Teorema~\ref{teo:aditivo}: en el caso aditivo ($\gamma=1$) el voraz sobre $v_j$ coincidió con el óptimo de la programación dinámica en todas.
 """)
 w(tabla("Variante 3 (competencia): razón frente al óptimo (100 instancias por fila).", None, "rrrrrrrr",
-        ["$k$", "$B$", r"$\gamma$", r"\shortstack{mín.\\ignora}", r"\shortstack{media\\ignora}", r"\shortstack{mín.\\consciente}",
+        ["$n$", "$B$", r"$\gamma$", r"\shortstack{mín.\\ignora}", r"\shortstack{media\\ignora}", r"\shortstack{mín.\\consciente}",
          r"\shortstack{óptimo\\consciente}", r"\shortstack{óptimo\\heurística}"],
-        [[f["k"], f["B"], f["gamma"], f"{f['min_ign']:.3f}", f"{f['media_ign']:.3f}", f"{f['min_cv']:.3f}", f["opt_cv"], f["opt_he"]]
+        [[f["k"], f["B"], f"{f['gamma']:g}", f"{f['min_ign']:.3f}", f"{f['media_ign']:.3f}", f"{f['min_cv']:.3f}", f["opt_cv"], f["opt_he"]]
          for f in v3]))
 w(figura(["v3_razon.png"], r"Variante 3 (competencia): peor razón observada de cada estrategia.", "fig:v3razon"))
 t3 = V["v3_tiempo"]
-w(tabla(r"Variante 3, voraz consciente con $k=10$. Teoría: $g=Bk$.", None, "rrrr",
-        ["$B$", "$k$", r"$T_{\text{medido}}$ (ms)", "$r=T/g$"], [[mil(f["B"]), f["k"], ms(f["t"]), sci(f["r"])] for f in t3]))
-w(figura(["v3_tiempo.png"], r"Variante 3: tiempo del voraz consciente frente a $c\cdot Bk$ (log--log).", "fig:v3tiempo"))
+w(tabla(rf"Variante 3, voraz consciente con $n={t3[0]['k']}$ y $|E|={t3[0]['aristas']}$. Teoría: $g=B(n+|E|)$.", None, "rrr",
+        ["$B$", r"$T_{\text{medido}}$ (ms)", "$r=T/g$"], [[mil(f["B"]), ms(f["t"]), sci(f["r"])] for f in t3]))
+w(figura(["v3_tiempo.png"], r"Variante 3: tiempo del voraz consciente frente a $c\cdot B(n+|E|)$ (log--log).", "fig:v3tiempo"))
 nv3 = sum(f["n"] for f in v3)
-alto = [f for f in v3 if f["gamma"] >= 0.5]
+alto = [f for f in v3 if f["gamma"] >= 1]
+bajo = [f for f in v3 if f["gamma"] < 1]
 w(rf"\paragraph{{Análisis.}} El caso aditivo fue óptimo en {sum(f['aditivo_opt'] for f in v3)} de {nv3} instancias, como garantiza el teorema. "
-  rf"En el caso de competencia, ignorar la interacción cuesta poco cuando es débil ($\gamma=0.3$: peor razón ${min(f['min_ign'] for f in v3 if f['gamma'] < 0.5):.3f}$), pero mucho cuando es fuerte ($\gamma=0.8$: peor razón ${min(f['min_ign'] for f in alto):.3f}$). "
-  rf"El voraz consciente mejora mucho (peor razón ${min(f['min_cv'] for f in v3):.3f}$), aunque con $\gamma=0.8$ solo es óptimo en {min(f['opt_cv'] for f in alto)} a {max(f['opt_cv'] for f in alto)} de cada 100 instancias, lo que confirma el Teorema~\ref{{teo:contraejemplo}}: no es un algoritmo exacto. "
-  rf"La búsqueda local corrige casi todos esos casos: la heurística fue óptima en {sum(f['opt_he'] for f in v3)} de {nv3} instancias y su peor razón fue ${min(f['min_he'] for f in v3):.4f}$. Como no tiene garantía demostrada, estos números describen su comportamiento en estas instancias, no una cota. "
-  rf"En tiempo, el voraz consciente es lineal en $B$ (pendiente {pend(t3, 'B'):.2f}, $r$ estable), como predice $O(Bk)$." + "\n}\n")
+  rf"En el caso de competencia, ignorar la interacción cuesta cuando es moderada ($\gamma=0.5$: peor razón ${min(f['min_ign'] for f in bajo):.3f}$) y mucho más cuando es fuerte ($\gamma=1$: peor razón ${min(f['min_ign'] for f in alto):.3f}$). "
+  rf"El voraz consciente (por ganancia total) mejora mucho (peor razón ${min(f['min_cv'] for f in v3):.3f}$), pero solo fue óptimo en {sum(f['opt_cv'] for f in v3)} de {nv3} instancias, lo que confirma el Teorema~\ref{{teo:contraejemplo}}: no es un algoritmo exacto. "
+  rf"La heurística (búsqueda local con movimientos de bloque desde varios arranques) fue óptima en {sum(f['opt_he'] for f in v3)} de {nv3} instancias, con peor razón ${min(f['min_he'] for f in v3):.4f}$. Con un solo arranque (el voraz consciente), la misma búsqueda local quedaba en óptimos locales en entre el 4 y el 20\,\% de las instancias con $n\le8$; los arranques adicionales son los que la corrigen. Como no tiene garantía demostrada, estos números describen su comportamiento en estas instancias, no una cota. "
+  rf"En tiempo, el voraz consciente es lineal en $B$ (pendiente {pend(t3, 'B'):.2f}, $r$ estable), como predice $O(B(n+|E|))$." + "\n}\n")
 
 with open(os.path.join(os.path.dirname(AQUI), "tex", "graficos.tex"), "w", encoding="utf-8") as fh:
     fh.write("\n".join(out))

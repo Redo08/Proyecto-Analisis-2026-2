@@ -1,104 +1,109 @@
-# Variante 3 — nodos relacionados · caso entrada_G2_red_15_nodos (versión 1.3.0)
+# Variante 3 — nodos relacionados · caso entrada_G2_red_15_nodos (versión 1.4.0)
 
-k = 5, B = 30. Pesos p_ij = peso_influencia del grafo recibido. Parámetros de modelado del equipo: γ aditivo = 0.5, h(x) = ln(1+x), γ competencia = 0.3.
+## Caso aditivo: U_i = u_i(x_i) + γ Σ_{j vecino} p_ij h(x_j)
 
-**Tiempos** (mediana de 5 repeticiones, time.perf_counter, sin traza): aditivo 0.027 ms; voraz consciente 0.087 ms; heurística 0.219 ms; óptimo exacto de competencia por enumeración (1 ejecución) 1651.0 ms.
+B = 30, γ = 0.5, h = ln(1+x). Participan los k = 5 nodos de la selección voraz (Parte 2). Pesos: peso_influencia de la entrada.
 
-## 1. Selección (Parte 2, sin cambios)
+Selección (Parte 2, sin cambios): N03 (+7, f=7) → N10 (+6, f=13) → N08 (+4, f=17) → N09 (+2, f=19) → N01 (+1, f=20).
 
-N03 (+7, f=7) → N10 (+6, f=13) → N08 (+4, f=17) → N09 (+2, f=19) → N01 (+1, f=20).
+| Nodo | Vecinos (peso) |
+|---|---|
+| N03 | N10 (0.45), N08 (0.4), N09 (0.75), N01 (0.6) |
+| N10 | N03 (0.45), N08 (0.45), N09 (0.45), N01 (0.45) |
+| N08 | N03 (0.4), N10 (0.45), N09 (0.75), N01 (0.4) |
+| N09 | N03 (0.75), N10 (0.45), N08 (0.75), N01 (0.75) |
+| N01 | N03 (0.6), N10 (0.45), N08 (0.4), N09 (0.75) |
 
-Pesos entre los elegidos:
+Agrupando por nodo, U = Σ_j v_j(x_j) con v_j(x) = u_j(x) + γ π_j h(x), π_j = Σ_{i vecino} p_ij:
 
-| p_ij | N03 | N10 | N08 | N09 | N01 |
+| Nodo | π_j | Tope | x_j (voraz sobre v_j) | U_i | x_j si se ignoran los vecinos |
 |---|---|---|---|---|---|
-| N03 | — | 0.45 | 0.40 | 0.75 | 0.60 |
-| N10 | 0.45 | — | 0.45 | 0.45 | 0.45 |
-| N08 | 0.40 | 0.45 | — | 0.75 | 0.40 |
-| N09 | 0.75 | 0.45 | 0.75 | — | 0.75 |
-| N01 | 0.60 | 0.45 | 0.40 | 0.75 | — |
+| N03 | 2.2 | 30 | 6 | 19.8321 | 5 |
+| N10 | 1.8 | 30 | 7 | 27.5017 | 8 |
+| N08 | 2 | 30 | 6 | 22.5718 | 6 |
+| N09 | 2.7 | 30 | 6 | 21.8637 | 6 |
+| N01 | 2.2 | 30 | 5 | 17.4005 | 5 |
 
-## 2. Caso aditivo: U_i = u_i(x_i) + γ Σ p_ij h(x_j)
+Unidades en orden (ganancia de v_j): N10 (+9.21886), N08 (+8.04051), N09 (+7.79791), N03 (+7.0701), N01 (+6.65421), N10 (+5.39269), N08 (+4.7034), N09 (+4.56148), N03 (+4.13574), N01 (+3.89247), N10 (+3.82617), N08 (+3.33711), N09 (+3.23642), N10 (+2.96781), N03 (+2.93436), N01 (+2.76175), N08 (+2.58847), N09 (+2.51036), N10 (+2.42488), N03 (+2.27606), N01 (+2.14218), N08 (+2.11493), N09 (+2.05112), N10 (+2.0502), N03 (+1.85968), N08 (+1.78815), N10 (+1.77597), N01 (+1.75029), N09 (+1.7342), N03 (+1.57234).
 
-Agrupando por j, U = Σ_j v_j(x_j) con v_j(x) = u_j(x) + γ π_j h(x), π_j = Σ_{i≠j} p_ij:
+**U = 109.17** (óptimo; la programación dinámica da 109.17). Si se reparte ignorando a los vecinos: U = 109.164.
 
-| Nodo | w_j | π_j | x_j (voraz sobre v_j) | x_j si se ignoran los vecinos |
-|---|---|---|---|---|
-| N03 | 9.1 | 2.20 | 6 | 5 |
-| N10 | 12.4 | 1.80 | 7 | 8 |
-| N08 | 10.6 | 2.00 | 6 | 6 |
-| N09 | 9.9 | 2.70 | 6 | 6 |
-| N01 | 8.5 | 2.20 | 5 | 5 |
+## Caso de competencia: U_i = u_i(x_i) (1 − γ Σ_{j vecino} p_ij x_j / B)
 
-Orden de las unidades (ganancia de v_j): N10 (9.219), N08 (8.041), N09 (7.798), N03 (7.070), N01 (6.654), N10 (5.393), N08 (4.703), N09 (4.561), N03 (4.136), N01 (3.892), N10 (3.826), N08 (3.337), N09 (3.236), N10 (2.968), N03 (2.934), N01 (2.762), N08 (2.588), N09 (2.510), N10 (2.425), N03 (2.276), N01 (2.142), N08 (2.115), N09 (2.051), N10 (2.050), N03 (1.860), N08 (1.788), N10 (1.776), N01 (1.750), N09 (1.734), N03 (1.572).
+B = 30, γ = 0.3. Participan los k = 5 nodos de la selección voraz (Parte 2). Pesos: peso_influencia de la entrada.
 
-U con el voraz sobre v_j = **109.1698**; U si se reparte ignorando a los vecinos = 109.1640. Óptimo por enumeración de los 46376 repartos con Σx = B: 109.1698 (coincide).
+| Nodo | Vecinos (peso) |
+|---|---|
+| N03 | N10 (0.45), N08 (0.4), N09 (0.75), N01 (0.6) |
+| N10 | N03 (0.45), N08 (0.45), N09 (0.45), N01 (0.45) |
+| N08 | N03 (0.4), N10 (0.45), N09 (0.75), N01 (0.4) |
+| N09 | N03 (0.75), N10 (0.45), N08 (0.75), N01 (0.75) |
+| N01 | N03 (0.6), N10 (0.45), N08 (0.4), N09 (0.75) |
 
-## 3. Caso de competencia: U_i = u_i(x_i)(1 − γ Σ p_ij x_j / B)
+### Voraz consciente (por ganancia total: cada unidad al nodo que más aumenta U)
 
-### 3.1 Voraz consciente (cada unidad al nodo que más aumenta U)
+- Unidad 1: mejores ΔU N10 +8.595, N08 +7.347, N09 +6.862, N03 +6.308 → **N10** (U = 8.595).
+- Unidad 2: mejores ΔU N08 +7.276, N09 +6.793, N03 +6.241, N01 +5.827 → **N08** (U = 15.871).
+- Unidad 3: mejores ΔU N09 +6.686, N03 +6.186, N01 +5.774, N10 +4.972 → **N09** (U = 22.557).
+- Unidad 4: mejores ΔU N03 +6.087, N01 +5.678, N10 +4.919, N08 +4.156 → **N03** (U = 28.644).
+- Unidad 5: mejores ΔU N01 +5.605, N10 +4.868, N08 +4.114, N09 +3.795 → **N01** (U = 34.249).
+- Unidad 6: mejores ΔU N10 +4.818, N08 +4.073, N09 +3.720, N03 +3.454 → **N10** (U = 39.067).
+- Unidad 7: mejores ΔU N08 +4.031, N09 +3.680, N03 +3.414, N10 +3.384 → **N08** (U = 43.098).
+- Unidad 8: mejores ΔU N09 +3.617, N03 +3.382, N10 +3.349, N01 +3.144 → **N09** (U = 46.716).
+- Unidad 9: mejores ΔU N03 +3.325, N10 +3.315, N01 +3.088, N08 +2.760 → **N03** (U = 50.040).
+- Unidad 10: mejores ΔU N10 +3.282, N01 +3.045, N08 +2.733, N09 +2.448 → **N10** (U = 53.322).
+- Unidad 11: mejores ΔU N01 +3.014, N08 +2.703, N10 +2.507, N09 +2.419 → **N01** (U = 56.336).
+- Unidad 12: mejores ΔU N08 +2.677, N10 +2.479, N09 +2.372, N03 +2.229 → **N08** (U = 59.014).
+- Unidad 13: mejores ΔU N10 +2.453, N09 +2.327, N03 +2.207, N01 +2.039 → **N10** (U = 61.466).
+- Unidad 14: mejores ΔU N09 +2.302, N03 +2.182, N01 +2.016, N08 +2.001 → **N09** (U = 63.769).
+- Unidad 15: mejores ΔU N03 +2.142, N01 +1.976, N08 +1.962, N10 +1.944 → **N03** (U = 65.910).
+- Unidad 16: mejores ΔU N01 +1.946, N08 +1.942, N10 +1.922, N09 +1.672 → **N01** (U = 67.856).
+- Unidad 17: mejores ΔU N08 +1.922, N10 +1.901, N09 +1.637, N03 +1.565 → **N08** (U = 69.778).
+- Unidad 18: mejores ΔU N10 +1.880, N09 +1.603, N03 +1.548, N08 +1.518 → **N10** (U = 71.658).
+- Unidad 19: mejores ΔU N09 +1.583, N10 +1.551, N03 +1.528, N08 +1.499 → **N09** (U = 73.241).
+- Unidad 20: mejores ΔU N10 +1.533, N03 +1.497, N08 +1.468, N01 +1.369 → **N10** (U = 74.774).
+- Unidad 21: mejores ΔU N03 +1.479, N08 +1.450, N01 +1.352, N10 +1.293 → **N03** (U = 76.253).
+- Unidad 22: mejores ΔU N08 +1.435, N01 +1.329, N10 +1.277, N09 +1.173 → **N08** (U = 77.687).
+- Unidad 23: mejores ΔU N01 +1.313, N10 +1.260, N08 +1.161, N09 +1.145 → **N01** (U = 79.001).
+- Unidad 24: mejores ΔU N10 +1.244, N08 +1.147, N09 +1.117, N03 +1.105 → **N10** (U = 80.245).
+- Unidad 25: mejores ΔU N08 +1.132, N09 +1.101, N03 +1.091, N10 +1.064 → **N08** (U = 81.377).
+- Unidad 26: mejores ΔU N03 +1.077, N09 +1.075, N10 +1.050, N01 +0.974 → **N03** (U = 82.455).
+- Unidad 27: mejores ΔU N09 +1.049, N10 +1.036, N01 +0.955, N08 +0.922 → **N09** (U = 83.504).
+- Unidad 28: mejores ΔU N10 +1.021, N01 +0.930, N08 +0.898, N03 +0.825 → **N10** (U = 84.526).
+- Unidad 29: mejores ΔU N01 +0.916, N08 +0.885, N10 +0.881, N03 +0.812 → **N01** (U = 85.442).
+- Unidad 30: mejores ΔU N08 +0.873, N10 +0.868, N03 +0.794, N09 +0.774 → **N08** (U = 86.315).
 
-| Unidad | Δ N03 | Δ N10 | Δ N08 | Δ N09 | Δ N01 | Elegido | x del nodo | U acumulada |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 6.308 | 8.595 | 7.347 | 6.862 | 5.892 | N10 | 1 | 8.5950 |
-| 2 | 6.241 | 5.028 | 7.276 | 6.793 | 5.827 | N08 | 1 | 15.8706 |
-| 3 | 6.186 | 4.972 | 4.240 | 6.686 | 5.774 | N09 | 1 | 22.5567 |
-| 4 | 6.087 | 4.919 | 4.156 | 3.872 | 5.678 | N03 | 1 | 28.6439 |
-| 5 | 3.511 | 4.868 | 4.114 | 3.795 | 5.605 | N01 | 1 | 34.2486 |
-| 6 | 3.454 | 4.818 | 4.073 | 3.720 | 3.213 | N10 | 2 | 39.0670 |
-| 7 | 3.414 | 3.384 | 4.031 | 3.680 | 3.175 | N08 | 2 | 43.0981 |
-| 8 | 3.382 | 3.349 | 2.813 | 3.617 | 3.144 | N09 | 2 | 46.7155 |
-| 9 | 3.325 | 3.315 | 2.760 | 2.497 | 3.088 | N03 | 2 | 50.0402 |
-| 10 | 2.294 | 3.282 | 2.733 | 2.448 | 3.045 | N10 | 3 | 53.3223 |
-| 11 | 2.266 | 2.507 | 2.703 | 2.419 | 3.014 | N01 | 2 | 56.3361 |
-| 12 | 2.229 | 2.479 | 2.677 | 2.372 | 2.061 | N08 | 3 | 59.0135 |
-| 13 | 2.207 | 2.453 | 2.024 | 2.327 | 2.039 | N10 | 4 | 61.4664 |
-| 14 | 2.182 | 1.967 | 2.001 | 2.302 | 2.016 | N09 | 3 | 63.7686 |
-| 15 | 2.142 | 1.944 | 1.962 | 1.708 | 1.976 | N03 | 3 | 65.9101 |
-| 16 | 1.592 | 1.922 | 1.942 | 1.672 | 1.946 | N01 | 3 | 67.8558 |
-| 17 | 1.565 | 1.901 | 1.922 | 1.637 | 1.436 | N08 | 4 | 69.7782 |
-| 18 | 1.548 | 1.880 | 1.518 | 1.603 | 1.419 | N10 | 5 | 71.6584 |
-| 19 | 1.528 | 1.551 | 1.499 | 1.583 | 1.400 | N09 | 4 | 73.2413 |
-| 20 | 1.497 | 1.533 | 1.468 | 1.218 | 1.369 | N10 | 6 | 74.7740 |
-| 21 | 1.479 | 1.293 | 1.450 | 1.201 | 1.352 | N03 | 4 | 76.2528 |
-| 22 | 1.141 | 1.277 | 1.435 | 1.173 | 1.329 | N08 | 5 | 77.6874 |
-| 23 | 1.127 | 1.260 | 1.161 | 1.145 | 1.313 | N01 | 4 | 79.0006 |
-| 24 | 1.105 | 1.244 | 1.147 | 1.117 | 1.001 | N10 | 7 | 80.2451 |
-| 25 | 1.091 | 1.064 | 1.132 | 1.101 | 0.987 | N08 | 6 | 81.3775 |
-| 26 | 1.077 | 1.050 | 0.934 | 1.075 | 0.974 | N03 | 5 | 82.4548 |
-| 27 | 0.849 | 1.036 | 0.922 | 1.049 | 0.955 | N09 | 5 | 83.5042 |
-| 28 | 0.825 | 1.021 | 0.898 | 0.811 | 0.930 | N10 | 8 | 84.5257 |
-| 29 | 0.812 | 0.881 | 0.885 | 0.797 | 0.916 | N01 | 5 | 85.4419 |
-| 30 | 0.794 | 0.868 | 0.873 | 0.774 | 0.707 | N08 | 7 | 86.3149 |
-
-### 3.2 Búsqueda local (movimientos de una unidad mientras mejoren U)
+### Búsqueda local (movimientos de bloque mientras mejoren U)
 
 Ningún movimiento mejora el reparto del voraz consciente: ya es un óptimo local.
 
-### 3.3 Comparación
+### Comparación
 
-| Método | Reparto | U |
+| Método | Reparto (solo x > 0) | U |
 |---|---|---|
 | Voraz de la Parte 1 (ignora la competencia) | {'N03': 5, 'N10': 8, 'N08': 6, 'N09': 6, 'N01': 5} | 86.2161 |
-| Voraz consciente | {'N03': 5, 'N10': 8, 'N08': 7, 'N09': 5, 'N01': 5} | 86.3149 |
+| Voraz consciente (por ganancia total) | {'N03': 5, 'N10': 8, 'N08': 7, 'N09': 5, 'N01': 5} | 86.3149 |
 | Heurística (consciente + búsqueda local) | {'N03': 5, 'N10': 8, 'N08': 7, 'N09': 5, 'N01': 5} | 86.3149 |
-| Óptimo por enumeración (324632 repartos) | {'N03': 5, 'N10': 8, 'N08': 7, 'N09': 5, 'N01': 5} | 86.3149 |
+| Óptimo exacto (ramificación y poda, 23473 nodos) | {'N03': 5, 'N10': 8, 'N08': 7, 'N09': 5, 'N01': 5} | 86.3149 |
 
-## 4. Verificación de restricciones
+¿El voraz consciente es óptimo? **sí**. ¿La heurística es óptima? **sí**.
+
+## Verificación de restricciones
 
 | Chequeo | Esperado | Obtenido | Estado |
 |---|---|---|---|
 | selección: tamaño k, nodos distintos y f(A) recalculada | 20 | 20 | CUMPLE |
-| [aditivo] Σ x = B y x_i entero >= 0 | 30 | 30 | CUMPLE |
-| [aditivo] U por definición = Σ v_j(x_j) (separabilidad) | diferencia 0 | 0.00e+00 | CUMPLE |
-| [aditivo] ganancias de v_j no crecientes (concavidad) | sí | sí | CUMPLE |
-| [aditivo] voraz = óptimo por enumeración | 109.169794 | 109.169794 | CUMPLE |
+| [aditivo] Σ x <= B, x_i entero, 0 <= x_i <= tope_i | <= 30 | 30 | CUMPLE |
+| [aditivo] se reparte min(B, Σ topes) | 30 | 30 | CUMPLE |
+| [aditivo] U por definición (nodo por nodo) = Σ v_j(x_j) (separabilidad) | diferencia 0 | 0.00e+00 | CUMPLE |
+| [aditivo] ganancias de v_j entregadas en orden no creciente | sí | sí | CUMPLE |
+| [aditivo] voraz = óptimo por programación dinámica (mochila acotada, sin suponer concavidad) | 109.169794 | 109.169794 | CUMPLE |
 | [aditivo] U(voraz con vecinos) >= U(reparto que ignora a los vecinos) | >= 109.1640 | 109.1698 | CUMPLE |
-| [competencia] ignora la competencia: Σ x <= B y x_i entero >= 0 | <= 30 | 30 | CUMPLE |
-| [competencia] voraz consciente: Σ x <= B y x_i entero >= 0 | <= 30 | 30 | CUMPLE |
-| [competencia] heurística: Σ x <= B y x_i entero >= 0 | <= 30 | 30 | CUMPLE |
-| [competencia] factores 1 - γ Σ p_ij x_j / B >= 0 | >= 0 | 0.8365 | CUMPLE |
-| [competencia] U acumulada del voraz consciente = U recalculada | 86.314882 | 86.314882 | CUMPLE |
+| [competencia] ignora la competencia: Σ x <= B, x_i entero, 0 <= x_i <= tope_i | <= 30 | 30 | CUMPLE |
+| [competencia] voraz consciente: Σ x <= B, x_i entero, 0 <= x_i <= tope_i | <= 30 | 30 | CUMPLE |
+| [competencia] heurística: Σ x <= B, x_i entero, 0 <= x_i <= tope_i | <= 30 | 30 | CUMPLE |
+| [competencia] factores 1 − γ Σ p_ij x_j / B >= 0 | >= 0 | 0.8365 | CUMPLE |
+| [competencia] U acumulada por el voraz consciente = U recalculada | 86.314882 | 86.314882 | CUMPLE |
 | [competencia] heurística >= voraz consciente | >= 86.3149 | 86.3149 | CUMPLE |
-| [competencia] heurística en óptimo local (ningún movimiento de 1 unidad mejora) | sí | sí | CUMPLE |
+| [competencia] heurística en óptimo local (ningún movimiento de bloque mejora) | sí | sí | CUMPLE |
 | [competencia] óptimo exacto >= todos los métodos | >= 86.3149 | 86.3149 | CUMPLE |

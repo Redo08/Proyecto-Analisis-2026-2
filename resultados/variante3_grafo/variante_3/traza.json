@@ -1,0 +1,214 @@
+{
+  "version": "1.4.0",
+  "caso": "variante_3",
+  "aditivo": {
+    "voraz": [
+      {
+        "paso": 1,
+        "nodo": 4,
+        "ganancia": 20.0,
+        "x_nodo": 1,
+        "proxima_ganancia": 13.0
+      },
+      {
+        "paso": 2,
+        "nodo": 2,
+        "ganancia": 16.0,
+        "x_nodo": 1,
+        "proxima_ganancia": 10.0
+      },
+      {
+        "paso": 3,
+        "nodo": 6,
+        "ganancia": 15.0,
+        "x_nodo": 1,
+        "proxima_ganancia": 9.0
+      },
+      {
+        "paso": 4,
+        "nodo": 1,
+        "ganancia": 14.0,
+        "x_nodo": 1,
+        "proxima_ganancia": 9.0
+      },
+      {
+        "paso": 5,
+        "nodo": 7,
+        "ganancia": 14.0,
+        "x_nodo": 1,
+        "proxima_ganancia": 8.0
+      },
+      {
+        "paso": 6,
+        "nodo": 3,
+        "ganancia": 13.0,
+        "x_nodo": 1,
+        "proxima_ganancia": 9.0
+      },
+      {
+        "paso": 7,
+        "nodo": 4,
+        "ganancia": 13.0,
+        "x_nodo": 2,
+        "proxima_ganancia": 6.0
+      },
+      {
+        "paso": 8,
+        "nodo": 8,
+        "ganancia": 13.0,
+        "x_nodo": 1,
+        "proxima_ganancia": 9.0
+      }
+    ]
+  },
+  "competencia": {
+    "voraz": [
+      {
+        "paso": 1,
+        "deltas": [
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          11.0,
+          12.0
+        ],
+        "nodo": 9,
+        "ganancia": 12.0,
+        "x_nodo": 1,
+        "U": 12.0
+      },
+      {
+        "paso": 2,
+        "deltas": [
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          3.0,
+          -0.5,
+          4.0
+        ],
+        "nodo": 9,
+        "ganancia": 4.0,
+        "x_nodo": 2,
+        "U": 16.0
+      }
+    ],
+    "local": [
+      {
+        "iteracion": 1,
+        "movimiento": "transferir",
+        "unidades": 2,
+        "desde": 9,
+        "hacia": 8,
+        "x": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "U": 18.0
+      }
+    ]
+  },
+  "verificacion": [
+    {
+      "nombre": "[aditivo] Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 8",
+      "obtenido": 8,
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] se reparte min(B, Σ topes)",
+      "esperado": 8,
+      "obtenido": 8,
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] U por definición (nodo por nodo) = Σ v_j(x_j) (separabilidad)",
+      "esperado": "diferencia 0",
+      "obtenido": "0.00e+00",
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] ganancias de v_j entregadas en orden no creciente",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] voraz = óptimo por programación dinámica (mochila acotada, sin suponer concavidad)",
+      "esperado": "118.000000",
+      "obtenido": "118.000000",
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] U(voraz con vecinos) >= U(reparto que ignora a los vecinos)",
+      "esperado": ">= 116.0000",
+      "obtenido": "118.0000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] ignora la competencia: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] voraz consciente: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] factores 1 − γ Σ p_ij x_j / B >= 0",
+      "esperado": ">= 0",
+      "obtenido": "0.0000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] U acumulada por el voraz consciente = U recalculada",
+      "esperado": "16.000000",
+      "obtenido": "16.000000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística >= voraz consciente",
+      "esperado": ">= 16.0000",
+      "obtenido": "18.0000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística en óptimo local (ningún movimiento de bloque mejora)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] óptimo exacto >= todos los métodos",
+      "esperado": ">= 18.0000",
+      "obtenido": "18.0000",
+      "cumple": true
+    }
+  ]
+}

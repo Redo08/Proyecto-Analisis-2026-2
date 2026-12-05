@@ -28,6 +28,7 @@ from solucion import resolver, seleccion_exacta_pd   # noqa: E402
 from utilidades import construir, describir, FUNCIONES  # noqa: E402
 from verificacion import verificar                  # noqa: E402
 from comun import consola_utf8                       # noqa: E402
+from instancias import aplica                         # noqa: E402
 
 
 def version():
@@ -201,7 +202,8 @@ def main():
 
     archivos = []
     for e in a.entradas:
-        archivos += sorted(glob.glob(os.path.join(e, "*.json"))) if os.path.isdir(e) else [e]
+        archivos += sorted(glob.glob(os.path.join(e, "**", "*.json"), recursive=True)) if os.path.isdir(e) else [e]
+    archivos = [r for r in archivos if aplica(r, 0)]        # solo entradas con el formato de la solución base
     if not archivos:
         sys.exit("No se encontraron casos .json")
     try:

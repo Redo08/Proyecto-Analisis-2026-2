@@ -189,7 +189,7 @@ def reparto_voraz_traza(w, B, traza=None, spec=None):
     return x
 
 
-def reparto_voraz_general(g, n, B, topes=None, traza=None):
+def reparto_voraz_general(g, n, B, topes=None, traza=None, solo_positivas=False):
     """Voraz por ganancia marginal con ganancias dadas y topes por nodo (Variantes 2 y 3).
 
     Generaliza el Algoritmo 1: entrega hasta B unidades, de una en una, al nodo con mayor ganancia
@@ -206,6 +206,8 @@ def reparto_voraz_general(g, n, B, topes=None, traza=None):
         topes: topes[i] = máximo de unidades del nodo i (None = sin tope).
         traza: lista opcional; un dict por unidad con paso, nodo, ganancia, x_nodo y proxima_ganancia
                (None si el nodo llegó a su tope).
+        solo_positivas: si es True, no entrega unidades con ganancia <= 0 (se detiene antes). Lo usa la
+               Variante 2, donde el presupuesto que una ronda no gasta pasa a la siguiente.
 
     Returns:
         x: lista con las unidades de cada nodo; sum(x) <= B.
@@ -218,6 +220,8 @@ def reparto_voraz_general(g, n, B, topes=None, traza=None):
     heapq.heapify(H)
     for paso in range(1, B + 1):
         if not H:
+            break
+        if solo_positivas and -H[0][0] <= 0:
             break
         neg, i = heapq.heappop(H)
         x[i] += 1

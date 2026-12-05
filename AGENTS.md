@@ -70,21 +70,28 @@ Cada caso de la profesora debe tener, en `traza.md` y `salida.json`:
 - **No mezclar resultados guardados con resultados nuevos.** Si cambia el código o los casos: subir `VERSION`, regenerar `resultados/` con `python src/menu.py --opcion 5` en la máquina del equipo, regenerar las tablas del informe (`experimentos.py`, `experimentos_variantes.py` y `generar_graficos_tex.py`; **no** editar a mano `Informe/tex/graficos.tex`) y recompilar `Informe/main.pdf`. Para pruebas locales, usar otra carpeta (`-o otra_carpeta`) y no tocar `resultados/`.
 - No versionar archivos auxiliares de LaTeX (ver `.gitignore`).
 
-## 4. Variantes (versión 1.3.0)
+## 4. Variantes (versión 1.4.0)
 
 | Opción | Módulo | Qué se entrega | Garantía / tipo | Referencia de comparación |
 |---|---|---|---|---|
-| 2 · costos | `src/variante1_costos.py` | selección de la **enumeración parcial**, luego reparto base | `1 − 1/e` (Khuller, Moss y Naor 1999; Sviridenko 2004) | PD `OPT(i, b, C)` |
+| 2 · costos | `src/variante1_costos.py` | selección de la **enumeración parcial** (y reparto base solo en el formato de la primera entrega) | `1 − 1/e` (Khuller, Moss y Naor 1999; Sviridenko 2004) | PD `OPT(i, b, C)`; si supera su límite, ramificación y poda |
 | | | voraz modificado (se reporta) | `½(1 − 1/e)` | |
-| 3 · rondas | `src/variante2_rondas.py` | comparación de políticas uniforme y concentrada por simulación | reparto de cada ronda óptimo (Lema de topes) | números aleatorios comunes |
-| 4 · grafo aditivo | `src/variante3_grafo.py` | voraz sobre `v_j = u_j + γ π_j h` | exacto (separabilidad) | enumeración |
-| 4 · grafo competencia | `src/variante3_grafo.py` | heurística = voraz consciente + búsqueda local | **sin garantía** (contraejemplo demostrado) | enumeración |
+| 3 · rondas | `src/variante2_rondas.py` | las dos políticas del enunciado para gastar el `B` **total** (uniforme, concentrada al inicio), con arrastre de lo no gastado | reparto de cada ronda óptimo (Lema de topes) | fallas fijadas: resultado único; aleatorias: números aleatorios comunes |
+| 4 · grafo aditivo | `src/variante3_grafo.py` | voraz con topes sobre `v_j = u_j + γ π_j h` | exacto (separabilidad) | programación dinámica (mochila acotada) |
+| 4 · grafo competencia | `src/variante3_grafo.py` | heurística = búsqueda local con movimientos de bloque desde varios arranques (voraz consciente, voraz que ignora, todo en uno de los 10 nodos más valiosos) | **sin garantía** (contraejemplos demostrados) | ramificación y poda |
+
+**Entradas.** Hay dos formatos y `src/instancias.py` reconoce cuál tiene cada archivo:
+- **Segunda entrega** (`casos/segunda_entrega/variante_{1,2,3}.json`, formato de la profesora; la entrada grande de la sustentación tendrá esta estructura). Usa `cubre` (no `categorias`), utilidades en **tabla** (`utilidad[x] = u(x)`), `W` en V1, `B` **total** de las `T` rondas y fallas fijadas en V2, y en V3 dos entradas (`aditivo`, `competencia`) con grafo **sin pesos** (`p_ij = 1`, la fórmula del enunciado), `gamma`, tabla `h` y `presupuesto_total_nodo` como tope por nodo. Participan todos los nodos. Resultados verificados a mano: V1 f = 12; V2 uniforme 344, concentrada 250; V3 aditivo 118, competencia voraz 16 / óptimo 18. Están en `pruebas/probar_variantes.py`: si cambian, algo se rompió.
+- **Primera entrega** (`casos/entrada_G2_red_15_nodos.json`): se sigue aceptando (costos y categorías sintéticos, `B` total = `B` por ronda × `T`, grafo con `peso_influencia`).
+- No cambiar el modelo de la Variante 2 sin leer `casos/segunda_entrega/LEEME.md`: "lo que una ronda no gasta pasa a la siguiente" y "el reparto de cada ronda usa solo los nodos elegidos".
+- Para ensayar entradas grandes: `python src/generar_entrada_grande.py -n 50 -o <carpeta>`.
 
 Reglas:
 - **Cotas con costos.** Para el voraz modificado escribir solo `½(1 − 1/e)`, que el informe demuestra. Khuller et al. enunciaron `1 − 1/√e`, pero esa prueba tenía un vacío (Tang et al., 2021); no usar esa cifra como garantía. La enumeración parcial sí tiene `1 − 1/e`.
 - **Variante 2.** No decir que una política "es mejor" en general: depende de `q` y de la relación entre `P_i`, `B` y `k` (ver informe §7). La utilidad puede crecer con `q` en instancias donde la política uniforme deja presupuesto de ronda sin usar; está explicado en el informe.
-- **Variante 3.** Nunca afirmar que el voraz es óptimo en el caso de competencia, ni dar una garantía para la heurística.
-- Los exactos de las variantes (PD con `L`, enumeración de repartos) son referencias exponenciales o pseudo-polinomiales, con límite de `2·10⁶`.
+- **Variante 3.** Nunca afirmar que el voraz es óptimo en el caso de competencia (ni el que calcula la ganancia total), ni dar una garantía para la heurística. Con la entrada sin pesos, decir que las fórmulas son exactamente las del enunciado; los pesos `p_ij` son solo una generalización para entradas que los traigan.
+- Los exactos de las variantes (PD con `L`, ramificaciones y podas) son referencias exponenciales o pseudo-polinomiales, con límite de `2·10⁶` y 30 s.
+- La versión perezosa de `voraz_razon` (sin traza) debe tomar las mismas decisiones que la directa; las pruebas lo comprueban.
 - Pruebas: `python pruebas/probar_variantes.py` (incluye el contraejemplo del informe).
 
 **Siguiente fase acordada:** interfaz visual (React) que muestre gráficos, el reparto, las métricas, los logs y la simulación paso a paso. Debe leer las salidas de `resultados/<opción>/<caso>/` (`salida.json`, `traza.json`) en lugar de reimplementar los algoritmos.

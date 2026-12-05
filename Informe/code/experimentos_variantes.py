@@ -4,7 +4,8 @@ Validación experimental de las variantes del Subproyecto 2.
 Ejecutar desde la raíz del repositorio:   python Informe/code/experimentos_variantes.py
 Genera:  Informe/img/v*.png  y  Informe/code/resultados_variantes.json
 
-Usa las implementaciones de src/ (las mismas que ejecuta el menú). Instancias sintéticas con semillas fijas.
+Usa las implementaciones de src/ (las mismas que ejecuta el menú). Instancias sintéticas con semillas fijas;
+las de las Variantes 2 y 3 tienen la estructura de las entradas de la segunda entrega (src/generar_entrada_grande.py).
 """
 import gc
 import json
@@ -24,13 +25,14 @@ RAIZ = os.path.dirname(os.path.dirname(AQUI))
 sys.path.insert(0, os.path.join(RAIZ, "src"))
 sys.path.insert(0, AQUI)
 
-from entrada import Caso, CasoExtendido, PARAMETROS_VARIANTES                       # noqa: E402
-from variante1_costos import (voraz_modificado, enumeracion_parcial, seleccion_exacta_pd_costos,  # noqa: E402
-                              GARANTIA_MODIFICADO, GARANTIA_ENUMERACION)
-from variante2_rondas import simular, generar_fallas, comparar, POLITICAS            # noqa: E402
-from variante3_grafo import (utilidad_competencia, voraz_consciente, heuristica_competencia,  # noqa: E402
-                             exacto_enumeracion, reparto_aditivo, utilidad_aditiva_definicion, H)
-from solucion import reparto_voraz_general                                          # noqa: E402
+from variante1_costos import (voraz_modificado, voraz_razon, mejor_individual, enumeracion_parcial,  # noqa: E402
+                              referencia_exacta, GARANTIA_MODIFICADO, GARANTIA_ENUMERACION)
+from variante2_rondas import simular, comparar, POLITICAS                           # noqa: E402
+from variante3_grafo import (Grafo, utilidad_competencia, voraz_consciente, voraz_ignora,  # noqa: E402
+                             heuristica_competencia, exacto_competencia, reparto_aditivo,
+                             utilidad_aditiva_definicion, optimo_separable)
+from instancias import cargar_v2                                                    # noqa: E402
+import generar_entrada_grande as gen                                                # noqa: E402
 from experimentos import instancia_cobertura, estilo, grafica_medido_vs_teoria, AZUL, DORADO, IMG  # noqa: E402
 
 SEMILLA = 2026
@@ -64,7 +66,7 @@ def exp_v1_razon():
         rm, re, opt_m, opt_e = [], [], 0, 0
         for rep in range(100):
             S, c, L = instancia_costos(N, SEMILLA * 100 + N * 1000 + rep)
-            f_opt = seleccion_exacta_pd_costos(S, c, L)[0]
+            f_opt = referencia_exacta(S, c, L)[0]
             fm, fe = voraz_modificado(S, c, L)["f"], enumeracion_parcial(S, c, L)["f"]
             rm.append(fm / f_opt)
             re.append(fe / f_opt)
@@ -80,9 +82,11 @@ def exp_v1_tiempo_mod():
     for N in (100, 200, 300, 400, 500, 600):
         S, c, L = instancia_costos(N, SEMILLA + N, tam_U=20 * N)   # |U| grande: la cobertura no se satura
         L = 10                                                     # caben pocos nodos; el resto se descarta uno a uno
-        t = medir(lambda: voraz_modificado(S, c, L))
+        directo = lambda: (voraz_razon(S, c, L, perezoso=False), mejor_individual(S, c, L))
+        t = medir(directo)
+        t_lazy = medir(lambda: voraz_modificado(S, c, L))
         g = N * N
-        filas.append(dict(N=N, t=t, g=g, r=t / g))
+        filas.append(dict(N=N, t=t, g=g, r=t / g, t_perezoso=t_lazy))
     return filas
 
 
@@ -97,25 +101,29 @@ def exp_v1_tiempo_enum():
 
 
 # ------------------------------------------------------------------ Variante 2
-def caso_rondas(N, T, P, semilla, k=5, B=30):
-    rng = random.Random(semilla)
-    S = instancia_cobertura(N, 40, 3, 8, semilla)
-    base = Caso(f"sintetico_{N}_{T}", N, k, B, [f"N{i + 1:02d}" for i in range(N)],
-                [round(rng.uniform(5, 15), 1) for _ in range(N)], S, {"tipo": "log"})
-    return CasoExtendido(base, None, None, T, [P] * N, None, dict(PARAMETROS_VARIANTES))
+def inst_rondas(n, T, semilla, aleatorias=True):
+    """Instancia con la estructura de variante_2.json (generar_entrada_grande); fallas aleatorias si se pide."""
+    d = gen.variante_2(n, random.Random(semilla), T)
+    if aleatorias:
+        del d["fallas"]
+    ruta = os.path.join(AQUI, f"_tmp_v2_{n}_{T}.json")
+    with open(ruta, "w", encoding="utf-8") as fh:
+        json.dump(d, fh)
+    try:
+        return cargar_v2(ruta)
+    finally:
+        os.remove(ruta)
 
 
 def exp_v2_politicas():
     filas = []
-    configs = [("caso docente (T = 3, P_i = 18)", 15, 3, 18), ("sintético (N = 30, T = 10, P_i = 30)", 30, 10, 30)]
-    for nombre, N, T, P in configs:
-        if N == 15:
-            from entrada import cargar_extendido
-            ext = cargar_extendido(os.path.join(RAIZ, "casos", "entrada_G2_red_15_nodos.json"))
-        else:
-            ext = caso_rondas(N, T, P, SEMILLA)
+    seg = cargar_v2(os.path.join(RAIZ, "casos", "segunda_entrega", "variante_2.json"))
+    seg.fallas = None
+    configs = [("variante_2.json (N = 10, T = 3), fallas aleatorias", seg),
+               ("sintética (N = 40, T = 8)", inst_rondas(40, 8, SEMILLA))]
+    for nombre, inst in configs:
         for q in (0.0, 0.1, 0.2, 0.3, 0.5):
-            c = comparar(ext, q, SEMILLA, 200)
+            c = comparar(inst, q, SEMILLA, 200)
             filas.append(dict(config=nombre, q=q, uni=c["uniforme"]["utilidad_media"], uni_d=c["uniforme"]["utilidad_desv"],
                               con=c["concentrada"]["utilidad_media"], con_d=c["concentrada"]["utilidad_desv"],
                               gast_uni=c["uniforme"]["fraccion_gastada_media"],
@@ -128,46 +136,53 @@ def exp_v2_politicas():
 def exp_v2_tiempo():
     filas = []
     for T in (5, 10, 20, 40, 80, 160):
-        ext = caso_rondas(30, T, 6 * T, SEMILLA)
-        f = generar_fallas(30, T, 0.1, SEMILLA)
-        t = medir(lambda: simular(ext, "uniforme", f))
-        g = T
-        filas.append(dict(T=T, t=t, g=g, r=t / g))
+        inst = inst_rondas(40, T, SEMILLA)
+        inst.P = [10 * T] * len(inst.P)                       # que el presupuesto por nodo no se agote antes
+        inst.u = lambda i, x, _w=[1 + (i % 7) for i in range(40)]: _w[i] * math.log1p(x)
+        inst.B = 8 * T
+        f = [set(random.Random(SEMILLA + t).sample(range(40), 8)) for t in range(T)]
+        t = medir(lambda: simular(inst, "uniforme", f))
+        filas.append(dict(T=T, t=t, g=T, r=t / T))
     return filas
 
 
 # ------------------------------------------------------------------ Variante 3
-def instancia_grafo(k, semilla):
+def instancia_grafo(n, semilla, tope=3):
+    """Tablas cóncavas, grafo camino + n//2 aristas al azar con p = 1 (como variante_3.json)."""
     rng = random.Random(semilla)
-    w = [rng.uniform(1, 15) for _ in range(k)]
-    peso = [[0.0] * k for _ in range(k)]
-    for i in range(k):
-        for j in range(i):
-            peso[i][j] = peso[j][i] = round(rng.uniform(0.2, 0.8), 2)
-    return w, peso
+    tab = [gen.tabla_concava(rng, tope, 12) for _ in range(n)]
+    th = gen.tabla_concava(rng, tope, 4)
+    peso = [[0.0] * n for _ in range(n)]
+    for e in gen.grafo(n, rng, max(1, n // 2)):
+        a, b = int(e["u"][1:]) - 1, int(e["v"][1:]) - 1
+        peso[a][b] = peso[b][a] = 1.0
+    return tab, th, peso
 
 
 def exp_v3_competencia():
     filas = []
-    for k, B, gam in ((3, 12, 0.3), (4, 12, 0.3), (5, 10, 0.3), (3, 12, 0.8), (4, 12, 0.8), (5, 10, 0.8)):
+    for n, B, gam in ((6, 4, 0.5), (8, 4, 0.5), (20, 6, 0.5), (6, 4, 1.0), (8, 4, 1.0), (20, 6, 1.0)):
         r_ign, r_cv, r_he, opt_cv, opt_he, ad_ok = [], [], [], 0, 0, 0
         for rep in range(100):
-            w, peso = instancia_grafo(k, SEMILLA + 1000 * k + rep + int(gam * 10) * 77)
-            u = lambda i, x: w[i] * math.log1p(x)
-            A = list(range(k))
-            Uc = lambda y: utilidad_competencia(u, peso, A, y, gam, B)
-            ign = reparto_voraz_general(lambda i, x: u(i, x + 1) - u(i, x), k, B)
-            x0, xh = heuristica_competencia(u, peso, A, B, gam)
-            ex = exacto_enumeracion(Uc, k, B)[0]
+            tab, th, peso = instancia_grafo(n, SEMILLA + 1000 * n + 10 * B + rep + int(gam * 10) * 77)
+            u = lambda i, x: tab[i][x]
+            G = Grafo(peso, list(range(n)))
+            topes = [min(3, B)] * n
+            Uc = lambda y: utilidad_competencia(u, G, y, gam, B)
+            ign = voraz_ignora(u, G, B, topes)
+            x0, xh = heuristica_competencia(u, G, B, gam, topes)
+            ex = exacto_competencia(u, G, B, gam, topes, xh)[0]
             r_ign.append(Uc(ign) / ex)
             r_cv.append(Uc(x0) / ex)
             r_he.append(Uc(xh) / ex)
             opt_cv += abs(Uc(x0) - ex) <= 1e-9
             opt_he += abs(Uc(xh) - ex) <= 1e-9
-            xa, _ = reparto_aditivo(u, H["log"], peso, A, B, 0.5)
-            Ua = lambda y: utilidad_aditiva_definicion(u, H["log"], peso, A, y, 0.5)
-            ad_ok += abs(Ua(xa) - exacto_enumeracion(Ua, k, B, suma_exacta=True)[0]) <= 1e-7
-        filas.append(dict(k=k, B=B, gamma=gam, min_ign=min(r_ign), media_ign=statistics.mean(r_ign),
+            h = lambda x: th[x]
+            xa, pi = reparto_aditivo(u, h, G, B, 1.0, topes)
+            v = lambda m, y: u(m, y) + pi[m] * h(y)
+            Ua = lambda y: utilidad_aditiva_definicion(u, h, G, y, 1.0)
+            ad_ok += abs(Ua(xa) - optimo_separable(v, n, B, topes)[0]) <= 1e-7
+        filas.append(dict(k=n, B=B, gamma=gam, min_ign=min(r_ign), media_ign=statistics.mean(r_ign),
                           min_cv=min(r_cv), media_cv=statistics.mean(r_cv), opt_cv=opt_cv,
                           min_he=min(r_he), media_he=statistics.mean(r_he), opt_he=opt_he, aditivo_opt=ad_ok, n=100))
     return filas
@@ -175,13 +190,15 @@ def exp_v3_competencia():
 
 def exp_v3_tiempo():
     filas = []
-    k = 10
-    w, peso = instancia_grafo(k, SEMILLA)
+    n = 30
+    _, _, peso = instancia_grafo(n, SEMILLA)
+    G = Grafo(peso, list(range(n)))
+    w = [1 + (i % 9) for i in range(n)]
     u = lambda i, x: w[i] * math.log1p(x)
-    for B in (250, 500, 1000, 2000, 4000, 8000):
-        t = medir(lambda: voraz_consciente(u, peso, list(range(k)), B, 0.3))
-        g = B * k
-        filas.append(dict(B=B, k=k, t=t, g=g, r=t / g))
+    for B in (100, 200, 400, 800, 1600, 3200):
+        t = medir(lambda: voraz_consciente(u, G, B, 0.3, [B] * n))
+        g = B * (n + G.aristas)
+        filas.append(dict(B=B, k=n, aristas=G.aristas, t=t, g=g, r=t / g))
     return filas
 
 
@@ -216,7 +233,7 @@ def grafica_razones(filas, claves, etiquetas, titulo, archivo, xlab, cota=None, 
     ax.set_xticks(list(xs))
     ax.set_xticklabels([xlab(f) for f in filas], fontsize=8)
     estilo(ax, titulo, "", "razón mínima frente al óptimo")
-    ax.legend(frameon=False, fontsize=8, loc="center right")
+    ax.legend(frameon=True, framealpha=0.9, fontsize=8, loc="best")
     fig.tight_layout()
     fig.savefig(os.path.join(IMG, archivo), dpi=200)
     plt.close(fig)
@@ -243,6 +260,6 @@ if __name__ == "__main__":
     grafica_razones(R["v3_competencia"], ["min_ign", "min_cv", "min_he"],
                     ["ignora la competencia", "voraz consciente", "heurística"],
                     "Variante 3 (competencia): peor razón en 100 instancias", "v3_razon.png",
-                    lambda f: f"k={f['k']}, γ={f['gamma']}")
-    grafica_medido_vs_teoria(R["v3_tiempo"], "B", "Variante 3: voraz consciente ($k=10$)", "$B$", "v3_tiempo.png")
+                    lambda f: f"n={f['k']}, B={f['B']}, γ={f['gamma']:g}")
+    grafica_medido_vs_teoria(R["v3_tiempo"], "B", "Variante 3: voraz consciente ($n=30$)", "$B$", "v3_tiempo.png")
     print(json.dumps(R, indent=1))

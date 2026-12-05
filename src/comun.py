@@ -23,13 +23,19 @@ def entorno():
     return dict(python=platform.python_version(), sistema=platform.platform())
 
 
-def medir(fn, repeticiones):
-    """Ejecuta fn() `repeticiones` veces y devuelve (mediana, todas) en segundos (time.perf_counter)."""
+def medir(fn, repeticiones, presupuesto_s=3.0):
+    """Ejecuta fn() hasta `repeticiones` veces y devuelve (mediana, todas) en segundos (time.perf_counter).
+
+    Si las ejecuciones ya hechas suman más de `presupuesto_s` segundos, no repite más (así una entrada
+    grande no multiplica un algoritmo lento por las repeticiones); la mediana es de las que se hicieron.
+    """
     ts = []
     for _ in range(repeticiones):
         t0 = time.perf_counter()
         fn()
         ts.append(time.perf_counter() - t0)
+        if sum(ts) > presupuesto_s:
+            break
     return statistics.median(ts), ts
 
 
@@ -64,6 +70,12 @@ def tabla_verificacion(cs):
 def ids(caso, idx):
     """Cambia índices de nodo por sus ids del archivo."""
     return [caso.ids[j] for j in idx]
+
+
+def natural(x):
+    """Clave de orden natural: 'e2' antes que 'e10'."""
+    import re
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", str(x))]
 
 
 def f3(v):

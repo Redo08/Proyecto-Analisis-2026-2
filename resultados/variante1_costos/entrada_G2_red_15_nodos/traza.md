@@ -1,14 +1,30 @@
-# Variante 1 — costos de participación · caso entrada_G2_red_15_nodos (versión 1.3.0)
+# Variante 1 — costos de participación · caso entrada_G2_red_15_nodos (versión 1.4.0)
 
-N = 15, presupuesto de participación L = 20, presupuesto de ruido B = 30. Costos: sintéticos: semilla 2026, costos enteros en [1, 5], L = 20 = round(k * costo promedio) (src/generar_costos.py).
+N = 15, presupuesto de participación L = 20, universo de 20 elementos. Costos: sintéticos: semilla 2026, costos enteros en [1, 5], L = 20 = round(k * costo promedio) (src/generar_costos.py). f(A) = número de elementos distintos que cubren los nodos de A.
 
-Costos por nodo: N01=1, N02=3, N03=5, N04=5, N05=1, N06=2, N07=5, N08=5, N09=5, N10=4, N11=5, N12=5, N13=4, N14=5, N15=4.
+| Nodo | Costo c_j | Cubre | |S_j| |
+|---|---|---|---|
+| N01 | 1 | C11, C17, C19 | 3 |
+| N02 | 3 | C08, C14, C18 | 3 |
+| N03 | 5 | C01, C02, C08, C10, C15, C16, C18 | 7 |
+| N04 | 5 | C04, C10, C15 | 3 |
+| N05 | 1 | C07, C11, C16 | 3 |
+| N06 | 2 | C03, C09, C12, C13, C18, C19 | 6 |
+| N07 | 5 | C03, C10, C17, C18, C19 | 5 |
+| N08 | 5 | C01, C05, C06, C10, C12, C19 | 6 |
+| N09 | 5 | C03, C04, C07, C13, C14, C16 | 6 |
+| N10 | 4 | C07, C09, C13, C14, C16, C17, C20 | 7 |
+| N11 | 5 | C01, C03, C08, C13, C16, C17, C19 | 7 |
+| N12 | 5 | C04, C14, C17 | 3 |
+| N13 | 4 | C04, C05, C08, C11, C15, C16 | 6 |
+| N14 | 5 | C09, C10, C13, C18, C19, C20 | 6 |
+| N15 | 4 | C05, C07, C10, C13, C14, C16, C18 | 7 |
 
-**Tiempos** (mediana de 5 repeticiones, time.perf_counter, sin traza): voraz modificado 0.063 ms; enumeración parcial + reparto 11.693 ms; óptimo exacto (PD, 1 ejecución) 2.883 ms.
+**Tiempos** (mediana de 5 repeticiones, time.perf_counter, sin traza): voraz modificado 0.035 ms; enumeración parcial + reparto 2.506 ms; óptimo exacto (PD, 1 ejecución) 2.532 ms.
 
 ## 1. Voraz modificado (Khuller et al., 1999, Algoritmo 1) — garantía (1/2)(1−1/e)
 
-Voraz por razón Δ/c: en cada paso se toma el candidato de mayor razón; si no cabe en L se descarta y se sigue con los demás.
+Voraz por razón Δ/c: en cada paso se toma el candidato de mayor razón; si no cabe en L se descarta y se sigue con los demás. Termina cuando ningún candidato aporta elementos nuevos.
 
 | Paso | 3 mejores razones Δ/c | Nodo | Δ | c | Δ/c | Acción | c(G) | f(G) |
 |---|---|---|---|---|---|---|---|---|
@@ -24,7 +40,7 @@ Voraz por razón: ['N01', 'N06', 'N05', 'N03', 'N10', 'N13'], f = 19, c = 17. Me
 
 ## 2. Enumeración parcial (Khuller et al., 1999, Algoritmo 2) — garantía 1−1/e (selección entregada)
 
-Se evaluaron 120 grupos factibles de 1 o 2 nodos y se completó con el voraz por razón cada uno de los 455 grupos factibles de 3 nodos (28650 evaluaciones de f/Δ).
+Se evaluaron 120 grupos factibles de 1 o 2 nodos y se completó con el voraz por razón cada uno de los 455 grupos factibles de 3 nodos (8193 evaluaciones de f/Δ).
 
 Gana el grupo inicial ['N01', 'N09', 'N10']; su voraz por razón:
 
@@ -35,7 +51,7 @@ Gana el grupo inicial ['N01', 'N09', 'N10']; su voraz por razón:
 
 **A = ['N01', 'N09', 'N10', 'N03', 'N08'], f(A) = 20, c(A) = 20 ≤ L = 20.**
 
-**Óptimo exacto (programación dinámica OPT(i, b, C)):** A* = ['N01', 'N03', 'N08', 'N09', 'N10'], f* = 20, c(A*) = 20; 6972 subproblemas. Razones: voraz modificado 0.9500 (cota 0.3161), enumeración parcial 1.0000 (cota 0.6321).
+**Óptimo exacto (programación dinámica OPT(i, b, C)):** A* = ['N01', 'N03', 'N08', 'N09', 'N10'], f* = 20, c(A*) = 20; 6972 subproblemas o nodos. Razones: voraz modificado 0.9500 (cota 0.3161), enumeración parcial 1.0000 (cota 0.6321).
 
 ## 3. Reparto de B entre los elegidos (Parte 1, sin cambios)
 
@@ -88,7 +104,7 @@ Reparto final: N01=5, N09=6, N10=8, N03=5, N08=6; utilidad total = 98.6717.
 | Σ x = B (reparto entre los elegidos) | 30 | 30 | CUMPLE |
 | x_i entero >= 0 | sí | sí | CUMPLE |
 | ganancias del reparto no crecientes | sí | sí | CUMPLE |
-| óptimo exacto (PD): c(A*) <= L y f(A*) recalculada = f* | 20 | 20 | CUMPLE |
+| óptimo exacto: c(A*) <= L y f(A*) recalculada = f* | 20 | 20 | CUMPLE |
 | f* >= f(enumeración parcial) y f* >= f(voraz modificado) | >= 20 | 20 | CUMPLE |
 | garantía voraz modificado: f >= (1/2)(1-1/e) f* | >= 6.321 | 19 | CUMPLE |
 | garantía enumeración parcial: f >= (1-1/e) f* | >= 12.642 | 20 | CUMPLE |

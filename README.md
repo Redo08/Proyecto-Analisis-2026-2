@@ -24,7 +24,15 @@ python src/menu.py                      # menú interactivo
   0. Salir
 ```
 
-Cada opción ejecuta todos los casos de `casos/` y escribe en `resultados/<opción>/`. Luego abrir `resultados/<opción>/resumen.md` y `resultados/<opción>/<caso>/traza.md`.
+Cada opción toma de `casos/` (y sus subcarpetas) los archivos que traen los datos de esa opción y escribe en `resultados/<opción>/`. Luego abrir `resultados/<opción>/resumen.md` y `resultados/<opción>/<caso>/traza.md`.
+
+**Entradas de la segunda entrega.** Están en `casos/segunda_entrega/` (`variante_1.json`, `variante_2.json`, `variante_3.json`, formato de la profesora). Para la entrada más grande de la sustentación, con la misma estructura, basta con pasar la carpeta o el archivo:
+
+```bash
+python src/menu.py --opcion 5 ruta/a/la/carpeta_nueva        # o: python src/menu.py --opcion 3 ruta/variante_2.json
+```
+
+Para ensayar antes con entradas grandes de esa misma estructura: `python src/generar_entrada_grande.py -n 50 -o casos/sinteticas/n50`.
 
 | Quiero... | Comando |
 |---|---|
@@ -34,6 +42,7 @@ Cada opción ejecuta todos los casos de `casos/` y escribe en `resultados/<opci�
 | Cada parte por separado | `python src/ejecutar_casos.py`, `python src/variante1_costos.py`, `python src/variante2_rondas.py --q 0.3 --simulaciones 500`, `python src/variante3_grafo.py` |
 | Cambiar la función de utilidad (log, sqrt, saturacion, potencia) | `python src/ejecutar_casos.py --utilidad saturacion` (o la clave `funcion_utilidad` del JSON; ver manual §2.2) |
 | Cambiar `q`, `γ`, `h` o el número de simulaciones | clave `parametros_variantes` del JSON (manual §4) |
+| Generar entradas grandes con la estructura de la segunda entrega | `python src/generar_entrada_grande.py -n 80 -o mis_entradas` |
 | Agregar categorías o costos a un caso que no los trae | `python src/generar_categorias.py caso.json -o caso2.json` y `python src/generar_costos.py caso2.json -o caso3.json` |
 | Probar los exactos y las variantes | `python pruebas/probar_exacto.py` y `python pruebas/probar_variantes.py` |
 | Regenerar gráficas y tablas del informe (opcional) | `pip install -r requirements.txt`, luego `python Informe/code/experimentos.py`, `python Informe/code/experimentos_variantes.py` y `python Informe/code/generar_graficos_tex.py` |
@@ -56,26 +65,35 @@ En Windows, si `python` no se reconoce, usar `py`. Para agregar un caso basta co
 | Pruebas | [pruebas/](pruebas/) |
 | Experimentos del informe | [Informe/code/](Informe/code/) |
 
-## Resultados del caso incluido (`entrada_G2_red_15_nodos`)
+## Resultados
 
-Los coeficientes de utilidad, `numero_rondas = 3`, `presupuesto_total_nodo = 18` y el grafo de influencia vienen de la entrada recibida. Las **categorías y los costos de participación son sintéticos** (la entrada no los traía; semilla 2026, ver manual §4). Los parámetros `q`, `γ` y `h` son decisiones del equipo.
+**Entradas de la segunda entrega** (`casos/segunda_entrega/`, todos los datos vienen en la entrada):
 
 | Opción | Resultado |
 |---|---|
-| 1 · Base | Voraz: N03, N10, N08, N09, N01 con f(A) = 20; óptimo por programación dinámica f* = 20 (3 391 subproblemas). Reparto de B = 30: N03=5, N10=8, N08=6, N09=6, N01=5 (utilidad 98.67). |
-| 2 · Costos (L = 20) | Voraz modificado f = 19 (garantía ½(1−1/e)), enumeración parcial f = 20 (garantía 1−1/e), óptimo f* = 20. |
-| 3 · Rondas (T = 3, q = 0.1, 200 simulaciones) | Utilidad media: uniforme 294.14, concentrada 291.25; la uniforme gana 154 de 200 comparaciones pareadas. |
-| 4 · Grafo | Aditivo (γ = 0.5): U = 109.17, óptimo. Competencia (γ = 0.3): ignorar la competencia 86.22; voraz consciente y heurística 86.31 = óptimo por enumeración. |
+| 2 · Costos (`variante_1.json`, W = 12) | Enumeración parcial y voraz modificado: {N01, N02, N05, N08}, costo 12, f = 12 = óptimo (cubre los 12 elementos). |
+| 3 · Rondas (`variante_2.json`, T = 3, B = 15 total, fallas fijadas) | Uniforme 30 + 143 + 171 = **344**; concentrada 30 + 220 + 0 = 250 (se queda sin presupuesto cuando vuelve N10, el nodo más valioso). |
+| 4 · Grafo (`variante_3.json`) | Aditivo (B = 8, γ = 1): U = **118**, óptimo. Competencia (B = 2, γ = 1): voraz por ganancia total 16 (N10 = 2); heurística **18** = óptimo (N09 = 2). |
 
-Todas las restricciones se cumplen en las cuatro opciones. Los exactos (programación dinámica y enumeración) son **referencias exponenciales en el peor caso**, porque la selección es NP-difícil; tienen un límite de 2·10⁶ subproblemas o repartos y, si lo superan, el resultado heurístico se entrega igual sin comparar contra el óptimo.
+**Caso de la primera entrega** (`casos/entrada_G2_red_15_nodos.json`; coeficientes, rondas, presupuesto por nodo y grafo recibidos; **categorías y costos sintéticos**, semilla 2026; `q`, `γ` y `h` son decisiones del equipo):
+
+| Opción | Resultado |
+|---|---|
+| 1 · Base | Voraz: N03, N10, N08, N09, N01 con f(A) = 20; óptimo por programación dinámica f* = 20. Reparto de B = 30: N03=5, N10=8, N08=6, N09=6, N01=5 (utilidad 98.67). |
+| 2 · Costos (L = 20) | Voraz modificado f = 19, enumeración parcial f = 20, óptimo f* = 20. |
+| 3 · Rondas (T = 3, B = 30 × 3, q = 0.1) | Uniforme 288.14, concentrada 148.69 en la simulación trazada; en 200 simulaciones gana la uniforme las 200 veces. |
+| 4 · Grafo | Aditivo: U = 109.17, óptimo. Competencia: ignorar la competencia 86.22; voraz consciente y heurística 86.31 = óptimo. |
+
+Todas las restricciones se cumplen. Los exactos de referencia (programación dinámica, ramificación y poda) son **exponenciales en el peor caso**; tienen límites (2·10⁶ subproblemas o nodos, 30 s) y, si los superan, la salida lo indica y el resultado heurístico se entrega igual.
 
 ## Estructura
 
 ```
 VERSION  README.md  AGENTS.md  CLAUDE.md  requirements.txt
-casos/        entradas .json
+casos/        entradas .json (segunda_entrega/: las tres entradas de las variantes)
 src/          menu.py, ejecutar_casos.py (base), variante1_costos.py, variante2_rondas.py, variante3_grafo.py,
-              entrada.py, solucion.py, utilidades.py, verificacion.py, comun.py, generar_categorias.py, generar_costos.py
+              instancias.py (formatos de las variantes), entrada.py, solucion.py, utilidades.py, verificacion.py,
+              comun.py, generar_categorias.py, generar_costos.py, generar_entrada_grande.py
 pruebas/      probar_exacto.py, probar_variantes.py
 resultados/   base/, variante1_costos/, variante2_rondas/, variante3_grafo/ (generados por menu.py)
 docs/         manual_tecnico.md, observaciones_entrega1.md
