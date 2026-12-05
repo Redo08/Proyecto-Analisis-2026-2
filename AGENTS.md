@@ -50,6 +50,9 @@ La evaluación señaló que se decía "`Rep-Pres` está en P" y a la vez "el vor
 - **La garantía `1 − 1/e` solo vale con restricción de cardinalidad (`|A| ≤ k`).** No trasladarla a restricciones de costos o presupuesto. Para la variante con costos, citar la versión de *budgeted maximum coverage* (Khuller, Moss y Naor, 1999).
 - Cualquier exacto (búsqueda exhaustiva, programación dinámica, backtracking) es **exponencial en el peor caso**, porque la selección es NP-difícil. La programación dinámica es polinomial en `N` solo si `|U|` es fijo; no escribir que "resuelve" la limitación ni que es polinomial a secas.
 
+### 3.3b Qué va en el informe
+- El informe contiene el problema, su análisis (formalización, NP-dureza, algoritmos, demostraciones, funciones de eficiencia), la validación experimental y las variantes. **No** habla del programa: nada de menú, módulos, nombres de archivos o carpetas, scripts, límites de ejecución, pruebas automáticas ni la sustentación. Eso va en el README y el manual técnico. Las instancias del curso se llaman "instancia de prueba".
+
 ### 3.4 README, dependencias y manual
 - El README identifica el trabajo y da pasos de entorno, ejecución y ubicación de artefactos, de modo que se sigan **sin editar la lógica**.
 - Dependencias: los casos usan solo la biblioteca estándar (declararlo). `requirements.txt` solo para las gráficas del informe (`matplotlib`).
