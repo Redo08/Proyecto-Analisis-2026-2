@@ -91,7 +91,7 @@
 %% ----------------- Datos de la portada -----------------
 \entrega{Proyecto Semestral 2026-B}
 \title{Reparto de presupuesto y\protect\\ selección de participantes}
-\subtitulo{Subproyecto 2 --- Análisis de complejidad y NP-dureza (solución base)}
+\subtitulo{Subproyecto 2 --- Análisis de complejidad, NP-dureza y variantes}
 \integrantes{%
   Juan Manuel Martínez Sánchez 46703 \\
   Juan David Reyes Ortiz 54587}
@@ -114,16 +114,12 @@
 \input{tex/algoritmos}
 \newpage
 \input{tex/reduccion}
+
+\input{tex/variantes}
 \newpage
 \input{tex/graficos}
 \newpage
 \input{tex/conclusiones}
-
-\newpage
-\appendix
-\section{Código de los algoritmos}\label{anexo:codigo}
-El código completo, incluido el generador de instancias y las mediciones (\texttt{code/experimentos.py}), acompaña este informe. Para regenerar las tablas y gráficas de los experimentos basta ejecutar \texttt{python code/experimentos.py} desde la carpeta del informe.
-\lstinputlisting[language=Python]{code/algoritmos.py}
 
 \newpage
 \printbibliography[title={Referencias}]

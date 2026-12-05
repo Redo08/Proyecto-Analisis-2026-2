@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from algoritmos import (reparto_voraz, utilidad_log, utilidad_total,
-                        seleccion_exacta, seleccion_voraz)
+                        seleccion_exacta, seleccion_exhaustiva, seleccion_voraz)
 
 SEMILLA = 2026
 REPETICIONES = 5
@@ -150,18 +150,34 @@ def exp_exacto_U():
 
 
 def exp_razon():
-    """Garantía (1 - 1/e): 100 instancias pequeñas por configuración."""
+    """Garantía (1 - 1/e): 100 instancias pequeñas por configuración. El óptimo se calcula por fuerza
+    bruta (los C(N, k) subconjuntos), como pide el enunciado, y se contrasta con la PD."""
     filas = []
     for N, k in [(10, 3), (12, 4), (14, 5), (16, 6), (18, 6)]:
-        razones = []
+        razones, coinciden = [], 0
         for rep in range(100):
             S = instancia_cobertura(N, 25, 2, 7, SEMILLA * 1000 + N * 100 + rep)
-            opt, _, _ = seleccion_exacta(S, k)
+            opt, A_fb = seleccion_exhaustiva(S, k)
+            v_pd, A_pd, _ = seleccion_exacta(S, k)
+            coinciden += (v_pd, A_pd) == (opt, A_fb)
             vor, _, _ = seleccion_voraz(S, k)
             razones.append(vor / opt)
         filas.append(dict(N=N, k=k, minimo=min(razones), media=statistics.mean(razones),
-                          optimos=sum(r == 1 for r in razones), n=len(razones)))
+                          optimos=sum(r == 1 for r in razones), n=len(razones),
+                          comb=math.comb(N, k), pd_igual=coinciden))
     return filas
+
+
+def exp_razon_prueba():
+    """Cota (1 - 1/e) en la instancia de prueba de la solución base, con el óptimo por fuerza bruta."""
+    with open(os.path.join(AQUI, "..", "..", "casos", "entrada_G2_red_15_nodos.json"), encoding="utf-8") as fh:
+        d = json.load(fh)
+    S = [set(n["cubre"]) for n in d["nodos"]]
+    k = d["parametros"]["cupo_participantes_por_ronda_k"]
+    opt, A = seleccion_exhaustiva(S, k)
+    v_pd, A_pd, _ = seleccion_exacta(S, k)
+    vor, _, _ = seleccion_voraz(S, k)
+    return dict(N=len(S), k=k, comb=math.comb(len(S), k), optimo=opt, voraz=vor, pd_igual=(v_pd, A_pd) == (opt, A))
 
 
 def verifica_reparto_optimo():
@@ -239,6 +255,8 @@ if __name__ == "__main__":
     print("Parte 2 exacto (PD) ...");  R["exacto"] = exp_exacto()
     print("Parte 2 exacto, |U| fijo");  R["exacto_U"] = exp_exacto_U()
     print("Parte 2 razón ...");        R["razon"] = exp_razon()
+    R["razon_prueba"] = exp_razon_prueba()
+    R["python"] = sys.version.split()[0]
 
     with open(os.path.join(AQUI, "resultados.json"), "w") as fh:
         json.dump(R, fh, indent=2)

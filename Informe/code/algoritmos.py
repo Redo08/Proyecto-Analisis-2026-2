@@ -86,7 +86,7 @@ def seleccion_exacta(S, k):
 
 
 def seleccion_exhaustiva(S, k):
-    """Búsqueda exhaustiva (línea base del informe), solo para pruebas: evalúa f en los C(N, k)
+    """Búsqueda exhaustiva (fuerza bruta), para verificar la cota y las pruebas: evalúa f en los C(N, k)
     subconjuntos en orden y devuelve el primero de valor máximo, (v*, A*)."""
     from itertools import combinations
     return max(((f_cobertura(S, A), list(A)) for A in combinations(range(len(S)), k)),

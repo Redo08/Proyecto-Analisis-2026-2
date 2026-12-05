@@ -1,0 +1,168 @@
+{
+  "version": "1.6.0",
+  "variante": "1: costos de participación (Khuller et al., 1999)",
+  "caso": "variante_1",
+  "formato_entrada": "segunda_entrega",
+  "parametros": {
+    "N": 10,
+    "presupuesto_participacion": 12,
+    "nombre_en_la_entrada": "W",
+    "tamano_universo": 12,
+    "costos": {
+      "N01": 2,
+      "N02": 3,
+      "N03": 4,
+      "N04": 1,
+      "N05": 5,
+      "N06": 3,
+      "N07": 6,
+      "N08": 2,
+      "N09": 4,
+      "N10": 5
+    },
+    "origen_costos": "dados en la entrada",
+    "f": "f(A) = |unión de los conjuntos de los nodos de A|"
+  },
+  "entorno": {
+    "python": "3.14.6",
+    "sistema": "Windows-11-10.0.26300-SP0"
+  },
+  "tiempo": {
+    "voraz_modificado_mediana_s": 4.809998790733516e-05,
+    "enumeracion_parcial_mediana_s": 0.0007949999999254942,
+    "exacto_pd_s": 0.0004222999850753695,
+    "repeticiones": 5
+  },
+  "seleccion": {
+    "voraz_modificado": {
+      "A": [
+        "N01",
+        "N08",
+        "N05",
+        "N02"
+      ],
+      "f": 12,
+      "costo": 12,
+      "garantia": "(1/2)(1-1/e) ≈ 0.316",
+      "gana": "voraz por razón",
+      "voraz_por_razon": {
+        "A": [
+          "N01",
+          "N08",
+          "N05",
+          "N02"
+        ],
+        "f": 12,
+        "costo": 12
+      },
+      "mejor_individual": {
+        "nodo": "N05",
+        "f": 4
+      }
+    },
+    "enumeracion_parcial": {
+      "A": [
+        "N01",
+        "N02",
+        "N05",
+        "N08"
+      ],
+      "f": 12,
+      "costo": 12,
+      "garantia": "1-1/e ≈ 0.632",
+      "semilla": [
+        "N01",
+        "N02",
+        "N05"
+      ],
+      "grupos_1_2": 55,
+      "grupos_3": 96,
+      "evaluaciones": 377
+    },
+    "entregada": "enumeracion_parcial"
+  },
+  "referencia_exacta": {
+    "metodo": "programación dinámica OPT(i, b, C)",
+    "calculada": true,
+    "f_optimo": 12,
+    "A": [
+      "N01",
+      "N02",
+      "N05",
+      "N08"
+    ],
+    "costo": 12,
+    "subproblemas_o_nodos": 469,
+    "razon_voraz_modificado": 1.0,
+    "razon_enumeracion": 1.0
+  },
+  "verificacion": [
+    {
+      "nombre": "voraz modificado: costo de participación c(A) <= W",
+      "esperado": "<= 12",
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado: nodos distintos y válidos",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado: f(A) recalculada desde cero",
+      "esperado": 12,
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: costo de participación c(A) <= W",
+      "esperado": "<= 12",
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: nodos distintos y válidos",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "enumeración parcial: f(A) recalculada desde cero",
+      "esperado": 12,
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "voraz modificado = máx(voraz por razón, mejor individual)",
+      "esperado": 12,
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "óptimo exacto: c(A*) <= W y f(A*) recalculada = f*",
+      "esperado": 12,
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "f* >= f(enumeración parcial) y f* >= f(voraz modificado)",
+      "esperado": ">= 12",
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "garantía voraz modificado: f >= (1/2)(1-1/e) f*",
+      "esperado": ">= 3.793",
+      "obtenido": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "garantía enumeración parcial: f >= (1-1/e) f*",
+      "esperado": ">= 7.585",
+      "obtenido": 12,
+      "cumple": true
+    }
+  ],
+  "restricciones_ok": true
+}

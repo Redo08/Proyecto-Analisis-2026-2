@@ -4,6 +4,7 @@ Solución base del Subproyecto 2 aplicada a un caso, con traza opcional.
   Parte 2  seleccion_voraz_traza : voraz por ganancia marginal (Algoritmo 3 del informe)
   Parte 1  reparto_voraz_traza   : voraz con montículo (Algoritmo 1 del informe)
   Parte 2  seleccion_exacta_pd   : óptimo exacto por programación dinámica (Algoritmo 2), referencia
+  Variantes reparto_voraz_general : voraz con ganancias dadas y topes por nodo (Variantes 2 y 3)
   Apoyo    f_cobertura, resolver
 
 La traza solo OBSERVA: con o sin ella, las decisiones son las mismas.
@@ -50,7 +51,8 @@ def seleccion_voraz_traza(S, k, traza=None):
         S:     S[j] = conjunto de categorías del nodo j.
         k:     número de nodos a elegir (1 <= k < N).
         traza: lista opcional; si se da, se le agrega un dict por iteración con las claves
-               iteracion, deltas ({nodo: Delta_j} de TODOS los candidatos), elegido, ganancia (su Delta),
+               iteracion, deltas ({nodo: Delta_j} de TODOS los candidatos; con N > MAX_N_TRAZA_COMPLETA,
+               solo los CANDIDATOS_EN_TRAZA mejores), elegido, ganancia (su Delta),
                nuevas (categorías que aporta el elegido, ordenadas) y f_acumulada (f(A) tras agregarlo).
                No afecta a las decisiones.
 
@@ -76,9 +78,18 @@ def seleccion_voraz_traza(S, k, traza=None):
         en_A[mejor] = True
         cubierto |= S[mejor]
         if traza is not None:
+            if N > MAX_N_TRAZA_COMPLETA:      # entrada grande: guardar todos agotaría la memoria
+                deltas = dict(heapq.nsmallest(CANDIDATOS_EN_TRAZA, deltas.items(), key=lambda t: (-t[1], t[0])))
             traza.append(dict(iteracion=it, deltas=deltas, elegido=mejor, ganancia=mejor_delta,
                               nuevas=nuevas, f_acumulada=len(cubierto)))
     return A, len(cubierto)
+
+
+# Límites operativos para entradas muy grandes (no cambian ninguna decisión de los algoritmos).
+MAX_N_TRAZA_COMPLETA = 2_000      # con más nodos, la traza guarda solo los mejores candidatos de cada iteración
+CANDIDATOS_EN_TRAZA = 20
+MAX_N_PD = 5_000                  # con más nodos no se intenta la PD (recursión de profundidad N)
+MEMORIA_PD = 1_000_000_000        # bytes aproximados que se permite ocupar a las máscaras y a la memorización
 
 
 class LimiteExcedido(Exception):
@@ -108,14 +119,21 @@ def seleccion_exacta_pd(S, k, limite=2_000_000):
 
     Returns:
         (f*, A*, subproblemas): mejor valor, el grupo que lo alcanza (lista creciente de índices) y
-        cuántos subproblemas distintos se resolvieron; None si se superó `limite`.
+        cuántos subproblemas distintos se resolvieron; None si se superó `limite` o si la entrada es
+        demasiado grande para intentarlo (N > MAX_N_PD o las máscaras no caben en MEMORIA_PD).
 
     Complejidad: O(P * ceil(|U|/w)) tiempo y O(P) memoria, con P = subproblemas distintos,
     (N-k+1) k <= P <= min(N k 2^|U|, I(N, k)), con I(N, k) <= k C(N, k) los nodos internos del árbol
     de la búsqueda exhaustiva (Lema de número de subproblemas del informe).
     """
     N = len(S)
+    if N > MAX_N_PD:
+        return None
     bit = {c: b for b, c in enumerate(sorted(set().union(*S), key=str))}
+    por_mascara = len(bit) // 8 + 200                 # bytes aproximados de una máscara y su entrada
+    if N * por_mascara > MEMORIA_PD:
+        return None
+    limite = min(limite, MEMORIA_PD // por_mascara)   # con universos enormes caben menos subproblemas
     M = [sum(1 << bit[c] for c in S[j]) for j in range(N)]   # máscara de bits de S_j
     memo = {}
 
@@ -183,6 +201,50 @@ def reparto_voraz_traza(w, B, traza=None, spec=None):
         x[i] += 1
         sig = g(i, x[i])
         heapq.heappush(H, (-sig, i))
+        if traza is not None:
+            traza.append(dict(paso=paso, nodo=i, ganancia=-neg, x_nodo=x[i], proxima_ganancia=sig))
+    return x
+
+
+def reparto_voraz_general(g, n, B, topes=None, traza=None, solo_positivas=False):
+    """Voraz por ganancia marginal con ganancias dadas y topes por nodo (Variantes 2 y 3).
+
+    Generaliza el Algoritmo 1: entrega hasta B unidades, de una en una, al nodo con mayor ganancia
+    g(i, x_i). El nodo i no puede recibir más de topes[i] unidades; cuando llega a su tope sale del
+    montículo. Si todos llegan a su tope antes de agotar B, se detiene (sum x <= B). Es óptimo para
+    maximizar sum_i v_i(x_i) con cada v_i cóncava y creciente y 0 <= x_i <= topes[i] (Lema de topes del
+    informe): las unidades disponibles de cada nodo siguen formando una sucesión no creciente de
+    ganancias, que es lo único que usa el argumento de intercambio.
+
+    Args:
+        g:     g(i, x) = ganancia de dar al nodo i su unidad x+1 (no creciente en x).
+        n:     número de nodos.
+        B:     unidades disponibles (entero >= 0).
+        topes: topes[i] = máximo de unidades del nodo i (None = sin tope).
+        traza: lista opcional; un dict por unidad con paso, nodo, ganancia, x_nodo y proxima_ganancia
+               (None si el nodo llegó a su tope).
+        solo_positivas: si es True, no entrega unidades con ganancia <= 0 (se detiene antes). Lo usa la
+               Variante 2, donde el presupuesto que una ronda no gasta pasa a la siguiente.
+
+    Returns:
+        x: lista con las unidades de cada nodo; sum(x) <= B.
+
+    Complejidad: O(n + B log n) evaluaciones de g y operaciones de montículo.
+    """
+    topes = topes if topes is not None else [B] * n
+    x = [0] * n
+    H = [(-g(i, 0), i) for i in range(n) if topes[i] > 0]
+    heapq.heapify(H)
+    for paso in range(1, B + 1):
+        if not H:
+            break
+        if solo_positivas and -H[0][0] <= 0:
+            break
+        neg, i = heapq.heappop(H)
+        x[i] += 1
+        sig = g(i, x[i]) if x[i] < topes[i] else None
+        if sig is not None:
+            heapq.heappush(H, (-sig, i))
         if traza is not None:
             traza.append(dict(paso=paso, nodo=i, ganancia=-neg, x_nodo=x[i], proxima_ganancia=sig))
     return x

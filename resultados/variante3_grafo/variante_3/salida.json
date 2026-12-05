@@ -1,0 +1,319 @@
+{
+  "version": "1.6.0",
+  "variante": "3: nodos relacionados (grafo de influencia)",
+  "caso": "variante_3",
+  "formato_entrada": "segunda_entrega",
+  "entorno": {
+    "python": "3.14.6",
+    "sistema": "Windows-11-10.0.26300-SP0"
+  },
+  "repeticiones": 5,
+  "aditivo": {
+    "participantes": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "N06",
+      "N07",
+      "N08",
+      "N09",
+      "N10"
+    ],
+    "nota": "Participan todos los nodos de la entrada",
+    "funcion_utilidad": "tabla 'utilidad' de cada nodo (posición x = u(x))",
+    "pesos": "p_ij = 1 si son vecinos (sin pesos)",
+    "aristas_entre_participantes": 14,
+    "B": 8,
+    "gamma": 1.0,
+    "h": "tabla 'h' de la entrada",
+    "pi": {
+      "N01": 2.0,
+      "N02": 3.0,
+      "N03": 3.0,
+      "N04": 3.0,
+      "N05": 4.0,
+      "N06": 3.0,
+      "N07": 3.0,
+      "N08": 3.0,
+      "N09": 3.0,
+      "N10": 1.0
+    },
+    "topes": {
+      "N01": 3,
+      "N02": 3,
+      "N03": 3,
+      "N04": 3,
+      "N05": 3,
+      "N06": 3,
+      "N07": 3,
+      "N08": 3,
+      "N09": 3,
+      "N10": 3
+    },
+    "x": {
+      "N01": 0,
+      "N02": 1,
+      "N03": 1,
+      "N04": 1,
+      "N05": 2,
+      "N06": 0,
+      "N07": 1,
+      "N08": 1,
+      "N09": 1,
+      "N10": 0
+    },
+    "U": 118.0,
+    "utilidad_por_nodo": {
+      "N01": 6.0,
+      "N02": 13.0,
+      "N03": 13.0,
+      "N04": 12.0,
+      "N05": 22.0,
+      "N06": 11.0,
+      "N07": 12.0,
+      "N08": 16.0,
+      "N09": 10.0,
+      "N10": 3.0
+    },
+    "si_se_ignoran_vecinos": {
+      "x": {
+        "N01": 1,
+        "N02": 1,
+        "N03": 1,
+        "N04": 0,
+        "N05": 2,
+        "N06": 0,
+        "N07": 1,
+        "N08": 1,
+        "N09": 0,
+        "N10": 1
+      },
+      "U": 116.0
+    },
+    "optimo_pd": {
+      "U": 118.0,
+      "x": {
+        "N01": 0,
+        "N02": 1,
+        "N03": 1,
+        "N04": 1,
+        "N05": 2,
+        "N06": 0,
+        "N07": 1,
+        "N08": 1,
+        "N09": 1,
+        "N10": 0
+      }
+    },
+    "tiempo_mediana_s": 4.610000178217888e-05,
+    "precondiciones": [
+      {
+        "nombre": "utilidad u_i: creciente (ganancias >= 0)",
+        "esperado": "todos los nodos",
+        "obtenido": "sí",
+        "cumple": true
+      },
+      {
+        "nombre": "utilidad u_i: cóncava (ganancias no crecientes)",
+        "esperado": "todos los nodos",
+        "obtenido": "sí",
+        "cumple": true
+      },
+      {
+        "nombre": "h: creciente (ganancias >= 0)",
+        "esperado": "todos los nodos",
+        "obtenido": "sí",
+        "cumple": true
+      },
+      {
+        "nombre": "h: cóncava (ganancias no crecientes)",
+        "esperado": "todos los nodos",
+        "obtenido": "sí",
+        "cumple": true
+      }
+    ]
+  },
+  "competencia": {
+    "participantes": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "N06",
+      "N07",
+      "N08",
+      "N09",
+      "N10"
+    ],
+    "nota": "Participan todos los nodos de la entrada",
+    "funcion_utilidad": "tabla 'utilidad' de cada nodo (posición x = u(x))",
+    "pesos": "p_ij = 1 si son vecinos (sin pesos)",
+    "aristas_entre_participantes": 14,
+    "B": 2,
+    "gamma": 1.0,
+    "topes": {
+      "N01": 2,
+      "N02": 2,
+      "N03": 2,
+      "N04": 2,
+      "N05": 2,
+      "N06": 2,
+      "N07": 2,
+      "N08": 2,
+      "N09": 2,
+      "N10": 2
+    },
+    "ignora_competencia": {
+      "x": {
+        "N09": 1,
+        "N10": 1
+      },
+      "U": 11.5,
+      "utilidad_por_nodo": {
+        "N09": 5.5,
+        "N10": 6.0
+      }
+    },
+    "voraz_consciente": {
+      "x": {
+        "N10": 2
+      },
+      "U": 16.0,
+      "utilidad_por_nodo": {
+        "N10": 16.0
+      }
+    },
+    "heuristica": {
+      "x": {
+        "N09": 2
+      },
+      "U": 18.0,
+      "utilidad_por_nodo": {
+        "N09": 18.0
+      },
+      "movimientos": 1
+    },
+    "exacto": {
+      "x": {
+        "N09": 2
+      },
+      "U": 18.0,
+      "utilidad_por_nodo": {
+        "N09": 18.0
+      },
+      "nodos_explorados": 4,
+      "metodo": "ramificación y poda"
+    },
+    "voraz_consciente_es_optimo": false,
+    "heuristica_es_optima": true,
+    "tiempo": {
+      "consciente_mediana_s": 3.269998705945909e-05,
+      "heuristica_mediana_s": 0.0064854000229388475,
+      "exacto_s": 0.0002629999944474548
+    },
+    "precondiciones": [
+      {
+        "nombre": "utilidad u_i: creciente (ganancias >= 0)",
+        "esperado": "todos los nodos",
+        "obtenido": "sí",
+        "cumple": true
+      },
+      {
+        "nombre": "utilidad u_i: cóncava (ganancias no crecientes)",
+        "esperado": "todos los nodos",
+        "obtenido": "sí",
+        "cumple": true
+      }
+    ]
+  },
+  "verificacion": [
+    {
+      "nombre": "[aditivo] Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 8",
+      "obtenido": 8,
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] se reparte min(B, Σ topes)",
+      "esperado": 8,
+      "obtenido": 8,
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] U por definición (nodo por nodo) = Σ v_j(x_j) (separabilidad)",
+      "esperado": "diferencia 0",
+      "obtenido": "0.00e+00",
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] ganancias de v_j entregadas en orden no creciente",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] voraz = óptimo por programación dinámica (mochila acotada, sin suponer concavidad)",
+      "esperado": "118.000000",
+      "obtenido": "118.000000",
+      "cumple": true
+    },
+    {
+      "nombre": "[aditivo] U(voraz con vecinos) >= U(reparto que ignora a los vecinos)",
+      "esperado": ">= 116.0000",
+      "obtenido": "118.0000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] ignora la competencia: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] voraz consciente: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] factores 1 − γ Σ p_ij x_j / B >= 0",
+      "esperado": ">= 0",
+      "obtenido": "0.0000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] U acumulada por el voraz consciente = U recalculada",
+      "esperado": "16.000000",
+      "obtenido": "16.000000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística >= voraz consciente",
+      "esperado": ">= 16.0000",
+      "obtenido": "18.0000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística en óptimo local (ningún movimiento de bloque mejora)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] óptimo exacto >= todos los métodos",
+      "esperado": ">= 18.0000",
+      "obtenido": "18.0000",
+      "cumple": true
+    }
+  ],
+  "restricciones_ok": true
+}

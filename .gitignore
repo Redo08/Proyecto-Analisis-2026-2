@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 
+# Entradas grandes (se regeneran con semilla) y sus resultados
+entradas_grandes/
+resultados_grandes/
+
 # Archivos de compilación LaTeX
 Informe/*.aux
 Informe/*.log
