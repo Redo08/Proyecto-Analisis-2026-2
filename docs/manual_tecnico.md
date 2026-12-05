@@ -1,4 +1,4 @@
-# Manual técnico — Subproyecto 2, solución base y variantes (versión 1.4.0)
+# Manual técnico — Subproyecto 2, solución base y variantes (versión 1.5.0)
 
 Contenido: 1. Problema · 2. Algoritmos · 3. Explicación del código · 4. Formato de entrada · 5. Formato de salida y traza · 6. Pasos de ejecución · 7. Verificación de restricciones · 8. Limitaciones · 9. Correspondencia con el informe · 10. Variantes y menú
 
@@ -358,7 +358,7 @@ El informe solo trae el pseudocódigo y su análisis; esta sección conecta cada
   "nodos": [
     {"id": "N01",
      "coeficiente_utilidad": 8.5,               // > 0 (es w_i; interviene solo en el reparto)
-     "categorias": ["C11", "C17", "C19"]},      // no vacía; interviene solo en la selección
+     "cubre": ["C11", "C17", "C19"]},           // no vacío; interviene solo en la selección
     ...
   ]
 }
@@ -378,9 +378,9 @@ El informe solo trae el pseudocódigo y su análisis; esta sección conecta cada
   | `parametros_variantes` (opcional): `probabilidad_falla_q` (0.1), `semilla_fallas` (2026), `simulaciones` (200), `gamma_aditivo` (0.5), `h_aditivo` (`"log"` o `"sqrt"`), `gamma_competencia` (0.3) | raíz | 2 y 3 |
 
   Cualquier otra clave se ignora sin error.
-- **Costos sintéticos.** El caso recibido no traía costos: `python src/generar_costos.py caso.json -o caso_con_costos.json` (opciones `--min`, `--max`, `--semilla`, `--L`) los genera enteros en `[1, 5]` con semilla 2026 y `L = round(k · costo promedio)`, y deja el origen en `_origen_costos`.
-- **Si el caso no trae `categorias`,** la ejecución se detiene con un mensaje que lo indica. Para generarlas: `python src/generar_categorias.py caso.json -o caso_con_categorias.json` (opciones `--universo`, `--min`, `--max`, `--semilla`). Es reproducible: misma semilla, mismas categorías, y deja anotado el origen en la clave `_origen_categorias`.
-- **Caso incluido** (`casos/entrada_G2_red_15_nodos.json`): sus nodos, coeficientes, `numero_rondas`, `presupuesto_total_nodo` y grafo vienen de la entrada recibida; sus categorías y costos son **sintéticos** (semilla 2026, universo de 20 categorías, entre 3 y 7 por nodo), porque la entrada recibida no las traía.
+- **Costos sintéticos.** Si un caso en este formato no trae costos: `python src/generar_costos.py caso.json -o caso_con_costos.json` (opciones `--min`, `--max`, `--semilla`, `--L`) los genera enteros en `[1, 5]` con semilla 2026 y `L = round(k · costo promedio)`, y deja el origen en `_origen_costos`.
+- **Categorías de cada nodo: clave `cubre`**, el mismo nombre que en las entradas de la segunda entrega (el nombre anterior, `categorias`, se sigue aceptando). Si el caso no la trae, la ejecución se detiene con un mensaje que lo indica. Para generarlas: `python src/generar_categorias.py caso.json -o caso_con_categorias.json` (opciones `--universo`, `--min`, `--max`, `--semilla`). Es reproducible: misma semilla, mismas categorías, y deja anotado el origen en la clave `_origen_categorias`.
+- **Caso incluido** (`casos/entrada_G2_red_15_nodos.json`): trae solo lo que usa la solución base (`numero_nodos`, `k`, `B` y, por nodo, `id`, `coeficiente_utilidad` y `cubre`). Los nodos y coeficientes vienen de la entrada recibida; el contenido de `cubre` es **sintético** (semilla 2026, universo de 20 categorías, entre 3 y 7 por nodo), porque la entrada recibida no lo traía.
 
 El nombre del caso es el nombre del archivo sin `.json`.
 
@@ -415,6 +415,7 @@ Código de salida: `0` si las restricciones se cumplen en todos los casos; `1` s
 Con otra utilidad: `python src/ejecutar_casos.py --utilidad saturacion -o resultados_saturacion`.
 Para regenerar gráficas y tablas del informe (opcional): `pip install -r requirements.txt`, `python Informe/code/experimentos.py`, `python Informe/code/experimentos_variantes.py` y `python Informe/code/generar_graficos_tex.py` (este último reescribe `Informe/tex/graficos.tex` con los números nuevos); después recompilar el PDF.
 Para probar las variantes: `python pruebas/probar_variantes.py` (3 440 comprobaciones, incluidos los resultados calculados a mano de las tres entradas de la segunda entrega; código 0 si todo se cumple).
+El informe verifica la cota `1 − 1/e` en instancias pequeñas con el óptimo por **fuerza bruta** (`Informe/code/experimentos.py: exp_razon`, que usa `algoritmos.py: seleccion_exhaustiva`) y comprueba que la programación dinámica coincide con él.
 Para probar la programación dinámica contra la búsqueda exhaustiva: `python pruebas/probar_exacto.py` (300 instancias aleatorias con semillas fijas más los casos extremos de la cota de subproblemas; código de salida 0 si todo coincide).
 
 ## 7. Verificación de restricciones
@@ -482,7 +483,7 @@ El programa acepta dos formatos y reconoce solo cuál tiene cada archivo (`src/i
 
 Validaciones: ids únicos, `numero_nodos` = número de nodos, enteros no negativos, tablas con al menos `presupuesto_total_nodo + 1` valores, `h` con al menos `tope + 1` valores, aristas entre nodos conocidos y sin lazos, `0 ≤ γ ≤ 1` y `B > 0` en competencia. Además se comprueba que las tablas sean **crecientes y cóncavas** (precondición de los voraces); el resultado aparece en `salida.json` → `precondiciones` y, si no se cumple, el programa corre igual y lo advierte.
 
-**Primera entrega** (`casos/entrada_G2_red_15_nodos.json`): un solo archivo con los campos de §4. Para las variantes se usan `costo_participacion` y `presupuesto_participacion_L` (V1), `numero_rondas` y `presupuesto_total_nodo` (V2; el presupuesto total es `presupuesto_ruido_por_ronda_B × T`) y `grafo` con `peso_influencia` (V3; participan los `k` de la selección voraz). `u_i = w_i ln(1+x)`, y `q`, `γ` y `h` salen de `parametros_variantes`.
+**Primera entrega** (el formato de §4; el caso incluido solo trae los campos de la solución base, y `pruebas/datos/entrada_primera_entrega_completa.json` conserva uno con todos los campos): un solo archivo. Para las variantes se usan `costo_participacion` y `presupuesto_participacion_L` (V1), `numero_rondas` y `presupuesto_total_nodo` (V2; el presupuesto total es `presupuesto_ruido_por_ronda_B × T`) y `grafo` con `peso_influencia` (V3; participan los `k` de la selección voraz). `u_i = w_i ln(1+x)`, y `q`, `γ` y `h` salen de `parametros_variantes`.
 
 **Entradas más grandes para ensayar:** `python src/generar_entrada_grande.py -n 50 -o casos/sinteticas/n50` escribe los tres archivos con el formato de la segunda entrega y 50 nodos (datos aleatorios con semilla, tablas cóncavas). Luego `python src/menu.py --opcion 5 casos/sinteticas/n50`. Tiempos de referencia en el contenedor de desarrollo: con `N = 60`, unos 13 s la Variante 1 y menos de 1 s las otras; con `N = 100`, unos 40 s la Variante 1 (casi todo en el óptimo exacto de referencia, que tiene un límite de 30 s).
 
@@ -551,7 +552,7 @@ Chequeos: en el aditivo `Σ x ≤ B` y topes, se reparte `min(B, Σ topes)`, `U`
 
 ### 10.5 Limitaciones y decisiones de las variantes
 
-- **Datos.** Las entradas de la segunda entrega traen todos los datos. En el caso de la primera entrega, los costos de participación y `L` son sintéticos (semilla 2026), igual que las categorías, y `q`, `γ`, `h` y el número de simulaciones son decisiones del equipo (clave `parametros_variantes`).
+- **Datos.** Las entradas de la segunda entrega traen todos los datos. En un caso con el formato de la primera entrega, los costos de participación y `L` pueden ser sintéticos (semilla 2026), igual que las categorías, y `q`, `γ`, `h` y el número de simulaciones son decisiones del equipo (clave `parametros_variantes`).
 - **Exactos de referencia exponenciales.** `OPT(i, b, C)` es pseudo-polinomial en `L` y exponencial en `|U|`; las ramificaciones y podas de las Variantes 1 y 3 son exponenciales en el peor caso. Todos tienen límites (`2·10⁶` subproblemas o nodos, 30 s) y, si los superan, la salida lo indica y no se verifican las garantías contra el óptimo.
 - **Heurística sin garantía.** La heurística de competencia no tiene cota demostrada: su calidad solo se mide experimentalmente (informe, §7).
 - **Políticas, no política óptima.** La Variante 2 compara las dos políticas del enunciado; no busca la mejor política posible. Con fallas aleatorias los resultados son estadísticos (dependen de `q` y de las semillas).

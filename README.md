@@ -1,4 +1,4 @@
-# Proyecto Análisis de Algoritmos 2026-2 — Subproyecto 2 (Grupo 2)
+# Proyecto Análisis de Algoritmos 2026-B — Subproyecto 2 (Grupo 2)
 
 **Reparto de presupuesto y selección de participantes** en una red de aprendizaje colaborativo: solución base y sus tres variantes.
 Universidad de Caldas · Análisis y Diseño de Algoritmos · Proyecto Semestral 2026-B.
@@ -75,14 +75,11 @@ En Windows, si `python` no se reconoce, usar `py`. Para agregar un caso basta co
 | 3 · Rondas (`variante_2.json`, T = 3, B = 15 total, fallas fijadas) | Uniforme 30 + 143 + 171 = **344**; concentrada 30 + 220 + 0 = 250 (se queda sin presupuesto cuando vuelve N10, el nodo más valioso). |
 | 4 · Grafo (`variante_3.json`) | Aditivo (B = 8, γ = 1): U = **118**, óptimo. Competencia (B = 2, γ = 1): voraz por ganancia total 16 (N10 = 2); heurística **18** = óptimo (N09 = 2). |
 
-**Caso de la primera entrega** (`casos/entrada_G2_red_15_nodos.json`; coeficientes, rondas, presupuesto por nodo y grafo recibidos; **categorías y costos sintéticos**, semilla 2026; `q`, `γ` y `h` son decisiones del equipo):
+**Caso de la solución base** (`casos/entrada_G2_red_15_nodos.json`; coeficientes recibidos; **`cubre` sintético**, semilla 2026):
 
 | Opción | Resultado |
 |---|---|
 | 1 · Base | Voraz: N03, N10, N08, N09, N01 con f(A) = 20; óptimo por programación dinámica f* = 20. Reparto de B = 30: N03=5, N10=8, N08=6, N09=6, N01=5 (utilidad 98.67). |
-| 2 · Costos (L = 20) | Voraz modificado f = 19, enumeración parcial f = 20, óptimo f* = 20. |
-| 3 · Rondas (T = 3, B = 30 × 3, q = 0.1) | Uniforme 288.14, concentrada 148.69 en la simulación trazada; en 200 simulaciones gana la uniforme las 200 veces. |
-| 4 · Grafo | Aditivo: U = 109.17, óptimo. Competencia: ignorar la competencia 86.22; voraz consciente y heurística 86.31 = óptimo. |
 
 Todas las restricciones se cumplen. Los exactos de referencia (programación dinámica, ramificación y poda) son **exponenciales en el peor caso**; tienen límites (2·10⁶ subproblemas o nodos, 30 s) y, si los superan, la salida lo indica y el resultado heurístico se entrega igual.
 

@@ -198,23 +198,25 @@ El Teorema~\ref{teo:efpd} predice que el tiempo es proporcional al número de su
 %% ---------------------------------------------------------------------
 \subsection{Parte 2: verificación de la cota \texorpdfstring{$(1-1/e)$}{(1-1/e)}}
 
-Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó calculando el óptimo exacto con la programación dinámica (Algoritmo~\ref{alg:exacto}). Para cada configuración $(N,k)$ se generaron 100 instancias con $|U|=25$ y $|S_j|\in[2,7]$, y se calculó la razón $f(A_g)/f(A^*)$.
+Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó en instancias pequeñas calculando el óptimo por \textbf{fuerza bruta}, es decir, evaluando $f$ en los $\binom{N}{k}$ subconjuntos. En cada instancia se comprobó además que la programación dinámica (Algoritmo~\ref{alg:exacto}) entrega el mismo valor y el mismo grupo. Para cada configuración $(N,k)$ se generaron 100 instancias con $|U|=25$ y $|S_j|\in[2,7]$, y se calculó la razón $f(A_g)/f(A^*)$.
 
 \begin{table}[H]
 \centering
-\caption{Razón entre la utilidad del voraz y la óptima (100 instancias por fila).}
-\begin{tabular}{rrrrrr}
+\caption{Razón entre la utilidad del voraz y la óptima (100 instancias por fila; óptimo por fuerza bruta).}
+\begin{tabular}{rrrrrrr}
 \toprule
-\rowcolor{uccielo} $N$ & $k$ & instancias & razón mínima & razón media & veces óptimo \\
+\rowcolor{uccielo} $N$ & $k$ & $\binom{N}{k}$ & razón mínima & razón media & veces óptimo & PD coincide \\
 \midrule
-10 & 3 & 100 & 0.875 & 0.984 & 80 \\
-12 & 4 & 100 & 0.895 & 0.985 & 76 \\
-14 & 5 & 100 & 0.905 & 0.986 & 71 \\
-16 & 6 & 100 & 0.909 & 0.985 & 71 \\
-18 & 6 & 100 & 0.913 & 0.979 & 62 \\
+10 & 3 & 120 & 0.875 & 0.984 & 80 & 100/100 \\
+12 & 4 & 495 & 0.895 & 0.985 & 76 & 100/100 \\
+14 & 5 & 2\,002 & 0.905 & 0.986 & 71 & 100/100 \\
+16 & 6 & 8\,008 & 0.909 & 0.985 & 71 & 100/100 \\
+18 & 6 & 18\,564 & 0.913 & 0.979 & 62 & 100/100 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Instancia de prueba.} Con $N=15$ y $k=5$, la fuerza bruta evalúa los 3\,003 subconjuntos y obtiene $f(A^*)=20$; el voraz obtiene $f(A_g)=20$, una razón de $1.000\ge 1-1/e$, y la programación dinámica entrega el mismo grupo óptimo.
 
 \begin{figure}[H]
 \centering

@@ -79,7 +79,7 @@ w(r"""% ARCHIVO GENERADO por Informe/code/generar_graficos_tex.py a partir de co
 \subsection{Metodología}
 
 \paragraph{Implementación.} Los algoritmos se implementaron en Python siguiendo el pseudocódigo de las Secciones~\ref{sec:p1}--\ref{sec:variantes}.""" +
-  f" Los experimentos se ejecutaron con Python {platform.python_version()}." + r"""
+  f" Los experimentos se ejecutaron con Python {R.get('python', platform.python_version())}." + r"""
 
 \paragraph{Instancias sintéticas (reproducibles).} Todas las instancias se generan con semillas fijas (semilla base $2026$):
 \begin{itemize}
@@ -194,12 +194,16 @@ w(rf"\paragraph{{Análisis.}} En las dos familias el cociente tiempo/subproblema
 w(r"""%% ---------------------------------------------------------------------
 \subsection{Parte 2: verificación de la cota \texorpdfstring{$(1-1/e)$}{(1-1/e)}}
 
-Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó calculando el óptimo exacto con la programación dinámica (Algoritmo~\ref{alg:exacto}). Para cada configuración $(N,k)$ se generaron 100 instancias con $|U|=25$ y $|S_j|\in[2,7]$, y se calculó la razón $f(A_g)/f(A^*)$.
+Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó en instancias pequeñas calculando el óptimo por \textbf{fuerza bruta}, es decir, evaluando $f$ en los $\binom{N}{k}$ subconjuntos. En cada instancia se comprobó además que la programación dinámica (Algoritmo~\ref{alg:exacto}) entrega el mismo valor y el mismo grupo. Para cada configuración $(N,k)$ se generaron 100 instancias con $|U|=25$ y $|S_j|\in[2,7]$, y se calculó la razón $f(A_g)/f(A^*)$.
 """)
 rz = R["razon"]
-w(tabla("Razón entre la utilidad del voraz y la óptima (100 instancias por fila).", None, "rrrrrr",
-        ["$N$", "$k$", "instancias", "razón mínima", "razón media", "veces óptimo"],
-        [[f["N"], f["k"], f["n"], f"{f['minimo']:.3f}", f"{f['media']:.3f}", f["optimos"]] for f in rz]))
+w(tabla("Razón entre la utilidad del voraz y la óptima (100 instancias por fila; óptimo por fuerza bruta).", None, "rrrrrrr",
+        ["$N$", "$k$", r"$\binom{N}{k}$", "razón mínima", "razón media", "veces óptimo", "PD coincide"],
+        [[f["N"], f["k"], mil(f["comb"]), f"{f['minimo']:.3f}", f"{f['media']:.3f}", f["optimos"],
+          f"{f['pd_igual']}/{f['n']}"] for f in rz]))
+rp = R["razon_prueba"]
+w(rf"\paragraph{{Instancia de prueba.}} Con $N={rp['N']}$ y $k={rp['k']}$, la fuerza bruta evalúa los {mil(rp['comb'])} subconjuntos y obtiene $f(A^*)={rp['optimo']}$; el voraz obtiene $f(A_g)={rp['voraz']}$, una razón de ${rp['voraz'] / rp['optimo']:.3f}\ge 1-1/e$"
+  + (", y la programación dinámica entrega el mismo grupo óptimo." if rp["pd_igual"] else ".") + "\n")
 w(figura(["razon.png"], r"Razón media y mínima frente a la cota $1-1/e$.", "fig:razon"))
 tot = sum(f["n"] for f in rz)
 fallos = [100 - 100 * f["optimos"] / f["n"] for f in rz]

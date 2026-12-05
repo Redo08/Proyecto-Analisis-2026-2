@@ -25,7 +25,7 @@ class Caso:
         B:         presupuesto de ruido, en unidades enteras (>= 0).
         ids:       ids de los nodos ("N01", ...) en el orden del archivo; ids[i] es el nodo i.
         coef:      coef[i] = coeficiente_utilidad (w_i > 0) del nodo i.
-        S:         S[i] = conjunto (set) de categorías de datos del nodo i; f(A) = |unión de S[j]|.
+        S:         S[i] = conjunto (set) de categorías de datos del nodo i (clave "cubre"); f(A) = |unión de S[j]|.
         utilidad:  especificación de u_i(x), p. ej. {"tipo": "log"} (ver utilidades.py).
     """
     nombre: str
@@ -56,8 +56,8 @@ def cargar(ruta, utilidad=None):
         Caso con las categorías de cada nodo convertidas a conjuntos.
 
     Raises:
-        ValueError: faltan claves obligatorias (si faltan las categorías, el mensaje indica cómo
-            generarlas), numero_nodos no coincide con len(nodos), ids repetidos, k fuera de
+        ValueError: faltan claves obligatorias (si falta "cubre", el mensaje indica cómo
+            generarlo), numero_nodos no coincide con len(nodos), ids repetidos, k fuera de
             1 <= k < N, B no entero o negativo, coeficiente <= 0, categorías vacías o función de
             utilidad inválida.
         OSError / json.JSONDecodeError: el archivo no existe o no es JSON válido.
@@ -84,12 +84,13 @@ def cargar(ruta, utilidad=None):
     coef = [n["coeficiente_utilidad"] for n in nodos]
     _exigir(all(c > 0 for c in coef), f"{nombre}: todo coeficiente_utilidad debe ser > 0")
 
-    sin_cat = [n["id"] for n in nodos if "categorias" not in n]
-    _exigir(not sin_cat, f"{nombre}: faltan 'categorias' en los nodos {sin_cat[:5]}. "
+    cubre = [n.get("cubre", n.get("categorias")) for n in nodos]       # 'categorias': nombre anterior
+    sin_cat = [ids[i] for i, c in enumerate(cubre) if c is None]
+    _exigir(not sin_cat, f"{nombre}: falta 'cubre' en los nodos {sin_cat[:5]}. "
                          "Se pueden generar con: python src/generar_categorias.py <caso.json> -o <salida.json>")
-    S = [set(n["categorias"]) for n in nodos]
+    S = [set(c) for c in cubre]
     vacios = [ids[i] for i, s in enumerate(S) if not s]
-    _exigir(not vacios, f"{nombre}: nodos con 'categorias' vacías: {vacios[:5]}")
+    _exigir(not vacios, f"{nombre}: nodos con 'cubre' vacío: {vacios[:5]}")
 
     try:
         spec = validar(utilidad or d.get("funcion_utilidad"))

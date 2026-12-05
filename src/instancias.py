@@ -12,8 +12,9 @@ Formatos aceptados (se reconocen solos; ver docs/manual_tecnico.md §4 y §10):
       - Variante 3: dos entradas, "aditivo" y "competencia", cada una con parametros (B =
         "presupuesto_ruido_B", "gamma"), "grafo" (aristas u-v, sin pesos) y nodos con "utilidad" y
         "presupuesto_total_nodo"; el aditivo trae además la tabla "h". Participan todos los nodos.
-  * Primera entrega (`casos/entrada_G2_red_15_nodos.json`): un solo archivo con categorías,
-    coeficientes w_i (u_i = w_i ln(1+x)), k, B por ronda y los campos de las tres variantes.
+  * Primera entrega (`casos/entrada_G2_red_15_nodos.json`): un solo archivo con "cubre",
+    coeficientes w_i (u_i = w_i ln(1+x)), k y B por ronda. Puede traer además los campos de las variantes
+    (ejemplo: `pruebas/datos/entrada_primera_entrega_completa.json`).
 
 Las utilidades dadas por tabla se usan tal cual: u(i, x) = tabla_i[x]. Las precondiciones del voraz
 (tablas crecientes y cóncavas) se comprueban y se informan en la salida; si no se cumplen, el programa

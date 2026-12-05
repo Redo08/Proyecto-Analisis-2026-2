@@ -353,7 +353,7 @@ f(A_g) \;\ge\; \left(1-\frac1e\right) f(A^*) \;\approx\; 0.632\, f(A^*),
 donde $A^*$ es un grupo óptimo de tamaño a lo sumo $k$.
 \end{teorema}
 
-\textbf{Aplicación.} Las hipótesis del teorema son exactamente las condiciones 1--3 de $f$ en la formulación de \SEL. Para verificarlo en los datos, en las instancias donde la programación dinámica (Algoritmo~\ref{alg:exacto}) es viable se calcula la razón $f(A_g)/f(A^*)$ y se comprueba que es $\ge 1-1/e$.
+\textbf{Aplicación.} Las hipótesis del teorema son exactamente las condiciones 1--3 de $f$ en la formulación de \SEL. Para verificarlo en los datos, en instancias pequeñas se calcula el óptimo por fuerza bruta (los $\binom{N}{k}$ subconjuntos), se comprueba que la programación dinámica (Algoritmo~\ref{alg:exacto}) coincide con él y que la razón $f(A_g)/f(A^*)$ es $\ge 1-1/e$ (Sección~\ref{sec:experimentos}).
 
 \textbf{La cota no se puede mejorar.} \textcite{feige1998} demostró que \MC{} no admite una aproximación mejor que $1-1/e$ en tiempo polinomial a menos que $\mathrm{P}=\mathrm{NP}$. Como \MC{} es un caso particular de \SEL{} (Sección~\ref{sec:reduccion}), el voraz alcanza la mejor garantía posible.
 

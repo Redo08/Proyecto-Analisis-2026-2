@@ -19,19 +19,20 @@ def asignar_categorias(nodos, universo=20, minimo=3, maximo=7, semilla=2026):
     """Asigna a cada nodo un conjunto aleatorio de categorías del universo C01..C<universo>.
 
     Args:
-        nodos:    lista de dicts de nodo (se modifica: se agrega/reemplaza la clave "categorias").
+        nodos:    lista de dicts de nodo (se modifica: se agrega/reemplaza la clave "cubre").
         universo: cantidad de categorías distintas posibles.
         minimo:   mínimo de categorías por nodo.
         maximo:   máximo de categorías por nodo (<= universo).
         semilla:  semilla del generador; la misma semilla produce siempre el mismo resultado.
 
     Returns:
-        La misma lista `nodos`, con "categorias" como lista ordenada de ids ("C01", ...).
+        La misma lista `nodos`, con "cubre" como lista ordenada de ids ("C01", ...).
     """
     rng = random.Random(semilla)
     cats = [f"C{i:02d}" for i in range(1, universo + 1)]
     for n in nodos:
-        n["categorias"] = sorted(rng.sample(cats, rng.randint(minimo, maximo)))
+        n.pop("categorias", None)
+        n["cubre"] = sorted(rng.sample(cats, rng.randint(minimo, maximo)))
     return nodos
 
 

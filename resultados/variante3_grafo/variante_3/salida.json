@@ -1,11 +1,11 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "variante": "3: nodos relacionados (grafo de influencia)",
   "caso": "variante_3",
   "formato_entrada": "segunda_entrega",
   "entorno": {
-    "python": "3.13.18",
-    "sistema": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+    "python": "3.14.6",
+    "sistema": "Windows-11-10.0.26300-SP0"
   },
   "repeticiones": 5,
   "aditivo": {
@@ -107,7 +107,7 @@
         "N10": 0
       }
     },
-    "tiempo_mediana_s": 1.7000000070765964e-05,
+    "tiempo_mediana_s": 6.369999027810991e-05,
     "precondiciones": [
       {
         "nombre": "utilidad u_i: creciente (ganancias >= 0)",
@@ -210,9 +210,9 @@
     "voraz_consciente_es_optimo": false,
     "heuristica_es_optima": true,
     "tiempo": {
-      "consciente_mediana_s": 1.281000004382804e-05,
-      "heuristica_mediana_s": 0.002242022000018551,
-      "exacto_s": 8.738199994695606e-05
+      "consciente_mediana_s": 2.7499976567924023e-05,
+      "heuristica_mediana_s": 0.004790400009369478,
+      "exacto_s": 0.00020190002396702766
     },
     "precondiciones": [
       {

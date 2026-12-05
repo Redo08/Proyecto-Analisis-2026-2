@@ -1,4 +1,4 @@
-# Variante 1 — costos de participación · caso variante_1 (versión 1.4.0)
+# Variante 1 — costos de participación · caso variante_1 (versión 1.5.0)
 
 N = 10, presupuesto de participación W = 12, universo de 12 elementos. Costos: dados en la entrada. f(A) = número de elementos distintos que cubren los nodos de A.
 
@@ -15,7 +15,7 @@ N = 10, presupuesto de participación W = 12, universo de 12 elementos. Costos: 
 | N09 | 4 | e10, e12 | 2 |
 | N10 | 5 | e1, e5, e9, e12 | 4 |
 
-**Tiempos** (mediana de 5 repeticiones, time.perf_counter, sin traza): voraz modificado 0.012 ms; enumeración parcial 0.249 ms; óptimo exacto (PD, 1 ejecución) 0.156 ms.
+**Tiempos** (mediana de 5 repeticiones, time.perf_counter, sin traza): voraz modificado 0.026 ms; enumeración parcial 0.408 ms; óptimo exacto (PD, 1 ejecución) 0.254 ms.
 
 ## 1. Voraz modificado (Khuller et al., 1999, Algoritmo 1) — garantía (1/2)(1−1/e)
 

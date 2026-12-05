@@ -11,7 +11,7 @@ Subproyecto 2 (G2 · Red) del Proyecto Semestral 2026-B de Análisis y Diseño d
 | 2 · Selección (`Sel-Sub`) | Elegir `k` de `N` nodos que maximicen `f(A)` monótona y submodular | Voraz por ganancia marginal (aprox. `1 − 1/e`), que entrega el resultado; óptimo exacto por **programación dinámica** `OPT(i, j, C)` como referencia | **NP-difícil** (reducción desde Cobertura Máxima) |
 | 1 · Reparto (`Rep-Pres`) | Repartir `B` unidades enteras entre los elegidos maximizando `Σ u_i(x_i)`, `u_i` creciente y cóncava | Voraz con montículo, **exacto** (prueba por intercambio) | Voraz pseudo-polinomial; problema en P (ver §3.2) |
 
-Orden de ejecución por caso: primero la selección (usa solo `categorias`), después el reparto entre los elegidos (usa solo `coeficiente_utilidad`).
+Orden de ejecución por caso: primero la selección (usa solo `cubre`), después el reparto entre los elegidos (usa solo `coeficiente_utilidad`).
 
 - Ejecutar: `python src/menu.py` (menú: 1 base, 2-4 variantes, 5 todo) o `python src/menu.py --opcion N`; solo biblioteca estándar, Python ≥ 3.10. La base sola: `python src/ejecutar_casos.py`.
 - Documentos: `README.md`, `docs/manual_tecnico.md`, `Informe/` (fuentes en `Informe/tex/`, PDF en `Informe/main.pdf`).
@@ -20,7 +20,7 @@ Orden de ejecución por caso: primero la selección (usa solo `categorias`), des
 ## 2. Decisiones de modelado (no cambiarlas sin acordarlo con el equipo)
 
 1. **Utilidad conjunta `f`.** `f(A) = |∪_{j∈A} S_j|` (cobertura de categorías). Es la **función adoptada por el equipo** para los casos recibidos: el enunciado no da una fórmula oficial. Escribirlo siempre así: "función adoptada / decisión de modelado", **nunca** como "la fórmula del enunciado" o "la función oficial".
-2. **Categorías sintéticas.** Los casos de la profesora no traen `categorias`; se generan con `src/generar_categorias.py` (semilla 2026) y el origen queda anotado en `_origen_categorias`. Declararlo en cada documento que muestre resultados.
+2. **Categorías sintéticas.** La entrada base recibida no traía categorías; se generan con `src/generar_categorias.py` (semilla 2026) en la clave `cubre` (mismo nombre que en la segunda entrega) y el origen queda anotado en `_origen_categorias`. Declararlo en cada documento que muestre resultados. El JSON base (`casos/entrada_G2_red_15_nodos.json`) lleva **solo** los campos de la solución base.
 3. **Utilidad individual.** `u_i(x) = w_i ln(1 + x)` por defecto, con `w_i = coeficiente_utilidad`; otras opciones en `src/utilidades.py`. También es decisión del equipo.
 4. **Campos ignorados en la solución base:** `grafo`/`peso_influencia`, `numero_rondas`, `presupuesto_total_nodo`, `costo_participacion`, `presupuesto_participacion_L`. Son **activos solo en las variantes** (V1 costos y `L`; V2 rondas y presupuesto total; V3 grafo).
 5. **Desempates:** siempre el nodo de menor índice (orden del archivo).
@@ -45,7 +45,7 @@ La evaluación señaló que se decía "`Rep-Pres` está en P" y a la vez "el vor
 ### 3.3 Algoritmos (código)
 - **Reparto:** usa siempre la siguiente ganancia marginal disponible, actualiza la prioridad en el montículo y respeta `B` y **todo tope que se declare** (si una variante agrega topes por nodo, el voraz y la verificación deben respetarlos). La justificación de optimalidad usa la concavidad. Las pruebas realizadas se documentan aparte de la justificación teórica.
 - **Selección:** debe corresponder exactamente a la `f` y a las restricciones declaradas. Distinguir siempre el **exacto de referencia** (programación dinámica, `seleccion_exacta_pd`, con límite de `2·10⁶` subproblemas) del **aproximado** (voraz).
-- **Programación dinámica (desde la versión 1.2.0).** Subproblema `OPT(i, j, C)`: próximo nodo `i`, `j` nodos por elegir, `C` categorías ya cubiertas (máscara de bits). Funciona porque `f` es la cobertura: el futuro solo depende de `C`. **Si cambia `f`, hay que revisar la definición del subproblema** (con otra `f` el estado puede necesitar otra información). Costo `Θ(N·s + P·⌈|U|/w⌉)` con `(N−k+1)k ≤ P ≤ mín(N·k·2^|U|, k·C(N,k))`. La búsqueda exhaustiva solo queda como línea base teórica en el informe y como oráculo en `pruebas/probar_exacto.py`; no se usa en `src/`.
+- **Programación dinámica (desde la versión 1.2.0).** Subproblema `OPT(i, j, C)`: próximo nodo `i`, `j` nodos por elegir, `C` categorías ya cubiertas (máscara de bits). Funciona porque `f` es la cobertura: el futuro solo depende de `C`. **Si cambia `f`, hay que revisar la definición del subproblema** (con otra `f` el estado puede necesitar otra información). Costo `Θ(N·s + P·⌈|U|/w⌉)` con `(N−k+1)k ≤ P ≤ mín(N·k·2^|U|, k·C(N,k))`. La búsqueda exhaustiva queda como línea base teórica, como oráculo en `pruebas/probar_exacto.py` y para verificar la cota `1 − 1/e` en instancias pequeñas en los experimentos del informe (el enunciado pide fuerza bruta); no se usa en `src/`.
 - `src/solucion.py` (`seleccion_exacta_pd`) e `Informe/code/algoritmos.py` (`seleccion_exacta`) deben dar el mismo valor y el mismo grupo (desempate: incluir el nodo, `>=`); la verificación de cada caso lo comprueba.
 - **La garantía `1 − 1/e` solo vale con restricción de cardinalidad (`|A| ≤ k`).** No trasladarla a restricciones de costos o presupuesto. Para la variante con costos, citar la versión de *budgeted maximum coverage* (Khuller, Moss y Naor, 1999).
 - Cualquier exacto (búsqueda exhaustiva, programación dinámica, backtracking) es **exponencial en el peor caso**, porque la selección es NP-difícil. La programación dinámica es polinomial en `N` solo si `|U|` es fijo; no escribir que "resuelve" la limitación ni que es polinomial a secas.
@@ -73,7 +73,7 @@ Cada caso de la profesora debe tener, en `traza.md` y `salida.json`:
 - **No mezclar resultados guardados con resultados nuevos.** Si cambia el código o los casos: subir `VERSION`, regenerar `resultados/` con `python src/menu.py --opcion 5` en la máquina del equipo, regenerar las tablas del informe (`experimentos.py`, `experimentos_variantes.py` y `generar_graficos_tex.py`; **no** editar a mano `Informe/tex/graficos.tex`) y recompilar `Informe/main.pdf`. Para pruebas locales, usar otra carpeta (`-o otra_carpeta`) y no tocar `resultados/`.
 - No versionar archivos auxiliares de LaTeX (ver `.gitignore`).
 
-## 4. Variantes (versión 1.4.0)
+## 4. Variantes (versión 1.5.0)
 
 | Opción | Módulo | Qué se entrega | Garantía / tipo | Referencia de comparación |
 |---|---|---|---|---|
@@ -85,7 +85,7 @@ Cada caso de la profesora debe tener, en `traza.md` y `salida.json`:
 
 **Entradas.** Hay dos formatos y `src/instancias.py` reconoce cuál tiene cada archivo:
 - **Segunda entrega** (`casos/segunda_entrega/variante_{1,2,3}.json`, formato de la profesora; la entrada grande de la sustentación tendrá esta estructura). Usa `cubre` (no `categorias`), utilidades en **tabla** (`utilidad[x] = u(x)`), `W` en V1, `B` **total** de las `T` rondas y fallas fijadas en V2, y en V3 dos entradas (`aditivo`, `competencia`) con grafo **sin pesos** (`p_ij = 1`, la fórmula del enunciado), `gamma`, tabla `h` y `presupuesto_total_nodo` como tope por nodo. Participan todos los nodos. Resultados verificados a mano: V1 f = 12; V2 uniforme 344, concentrada 250; V3 aditivo 118, competencia voraz 16 / óptimo 18. Están en `pruebas/probar_variantes.py`: si cambian, algo se rompió.
-- **Primera entrega** (`casos/entrada_G2_red_15_nodos.json`): se sigue aceptando (costos y categorías sintéticos, `B` total = `B` por ronda × `T`, grafo con `peso_influencia`).
+- **Primera entrega** (formato antiguo con todos los campos; ejemplo en `pruebas/datos/entrada_primera_entrega_completa.json`): se sigue aceptando (costos y categorías sintéticos, `B` total = `B` por ronda × `T`, grafo con `peso_influencia`). El caso base de `casos/` ya no trae esos campos, así que las variantes se ejecutan solo con `casos/segunda_entrega/`.
 - No cambiar el modelo de la Variante 2 sin leer `casos/segunda_entrega/LEEME.md`: "lo que una ronda no gasta pasa a la siguiente" y "el reparto de cada ronda usa solo los nodos elegidos".
 - Para ensayar entradas grandes: `python src/generar_entrada_grande.py -n 50 -o <carpeta>`.
 

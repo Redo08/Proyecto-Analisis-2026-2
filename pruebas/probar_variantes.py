@@ -123,7 +123,7 @@ def variante2():
                       f"V2 presupuesto total y por nodo, semilla {s}, {p}")
             n += 1
     from instancias import cargar_v2 as c2
-    ext = c2(os.path.join(RAIZ, "casos", "entrada_G2_red_15_nodos.json"))
+    ext = c2(os.path.join(RAIZ, "pruebas", "datos", "entrada_primera_entrega_completa.json"))
     for s in range(30):
         f = generar_fallas(len(ext.ids), ext.T, 0.3, s)
         for p in POLITICAS:
