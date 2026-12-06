@@ -1,4 +1,4 @@
-# Variante 3 — nodos relacionados · caso variante_3 (versión 1.6.0)
+# Variante 3 — nodos relacionados · caso variante_3 (versión 1.7.0)
 
 ## Caso aditivo: U_i = u_i(x_i) + γ Σ_{j vecino} p_ij h(x_j)
 
@@ -49,6 +49,8 @@ Unidades en orden (ganancia de v_j): N05 (+20), N03 (+16), N07 (+15), N02 (+14),
 
 **U = 118** (óptimo; la programación dinámica da 118). Si se reparte ignorando a los vecinos: U = 116.
 
+**Tiempo** del voraz sobre v_j (mediana de las repeticiones, time.perf_counter, sin traza): 0.018 ms.
+
 ## Caso de competencia: U_i = u_i(x_i) (1 − γ Σ_{j vecino} p_ij x_j / B)
 
 B = 2, γ = 1.0. Participan todos los nodos de la entrada. Pesos: p_ij = 1 si son vecinos (sin pesos).
@@ -92,12 +94,14 @@ B = 2, γ = 1.0. Participan todos los nodos de la entrada. Pesos: p_ij = 1 si so
 
 ### Comparación
 
-| Método | Reparto (solo x > 0) | U |
-|---|---|---|
-| Voraz de la Parte 1 (ignora la competencia) | {'N09': 1, 'N10': 1} | 11.5 |
-| Voraz consciente (por ganancia total) | {'N10': 2} | 16 |
-| Heurística (consciente + búsqueda local) | {'N09': 2} | 18 |
-| Óptimo exacto (ramificación y poda, 4 nodos) | {'N09': 2} | 18 |
+| Método | Reparto (solo x > 0) | U | Tiempo (ms) |
+|---|---|---|---|
+| Voraz de la Parte 1 (ignora la competencia) | N09=1, N10=1 | 11.5 | — |
+| Voraz consciente (por ganancia total) | N10=2 | 16 | 0.016 |
+| Heurística entregada (búsqueda local desde varios arranques) | N09=2 | 18 | 2.036 |
+| Óptimo exacto (ramificación y poda, 4 nodos) | N09=2 | 18 | 0.074 (1 ejecución) |
+
+Tiempos: mediana de las repeticiones con time.perf_counter, sin traza ni verificación.
 
 ¿El voraz consciente es óptimo? **no**. ¿La heurística es óptima? **sí**.
 

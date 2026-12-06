@@ -248,20 +248,20 @@ Sea $P$ el número de subproblemas distintos que se guardan en $T$: los estados 
 \paragraph{Representación de $C$.} Cada conjunto de categorías se guarda como una \emph{máscara de bits}: un entero con un bit por categoría de $U$, encendido si la categoría está cubierta. Así la unión $C\cup S_i$ es un \textsc{or} bit a bit y $|C|$ es el número de bits encendidos; con palabras de $w$ bits, cada una de esas operaciones cuesta $\Theta(\lceil|U|/w\rceil)$.
 
 \begin{teorema}[Función de eficiencia de la programación dinámica]\label{teo:efpd}
-Con $w$ el tamaño de palabra de la máquina y $s=\max_j|S_j|$,
+Con $w$ el tamaño de palabra de la máquina, $s=\max_j|S_j|$ y $\sigma=\sum_j|S_j|\le N\,s$ el tamaño total de los conjuntos,
 \[
-T_{\text{PD}}(N,k,|U|) \in \Theta\!\Big(N\,s + P\,\big\lceil |U|/w\big\rceil\Big),
+T_{\text{PD}}(N,k,|U|) \in \Theta\!\Big(\sigma + P\,\big\lceil |U|/w\big\rceil\Big)\ \subseteq\ O\!\Big(N\,s + P\,\big\lceil |U|/w\big\rceil\Big),
 \]
 y la tabla $T$ ocupa $\Theta(P)$ entradas.
 \end{teorema}
 \begin{proof}
-Construir las máscaras de bits de los $S_i$ cuesta $\Theta(\sum_i|S_i|)=O(N\,s)$. Cada llamada a \FOpt{} termina en un caso base, en una consulta a $T$, o en un subproblema nuevo; un subproblema nuevo hace una unión de bits, dos llamadas y una escritura en $T$, y cada operación sobre $C$ (unión, conteo de bits, cálculo de la clave) cuesta $\Theta(\lceil|U|/w\rceil)$. Solo los $P$ subproblemas nuevos generan llamadas, dos cada uno, así que hay a lo sumo $2P+1$ llamadas. La reconstrucción hace $2N$ llamadas que ya están en $T$, y $N\le P+k$. Sumando, el costo es $\Theta(N\,s+P\lceil|U|/w\rceil)$.
+Construir las máscaras de bits de los $S_i$ cuesta $\Theta(\sigma)$, con $\sigma\le N\,s$. Cada llamada a \FOpt{} termina en un caso base, en una consulta a $T$, o en un subproblema nuevo; un subproblema nuevo hace una unión de bits, dos llamadas y una escritura en $T$, y cada operación sobre $C$ (unión, conteo de bits, cálculo de la clave) cuesta $\Theta(\lceil|U|/w\rceil)$. Solo los $P$ subproblemas nuevos generan llamadas, dos cada uno, así que hay a lo sumo $2P+1$ llamadas. La reconstrucción hace $2N$ llamadas que ya están en $T$, y $N\le P+k$. Sumando, el costo es $\Theta(\sigma+P\lceil|U|/w\rceil)$.
 \end{proof}
 
 Con el Lema~\ref{lem:subproblemas}:
 
 \begin{itemize}
-  \item \textbf{Mejor caso:} todos los $S_j$ iguales. Las coberturas parciales solo toman dos valores ($\emptyset$ si no se ha elegido nadie, $S$ si sí), y $P=(N-k+1)\,k$ exactamente:
+  \item \textbf{Mejor caso:} todos los $S_j$ iguales. Las coberturas parciales solo toman dos valores ($\emptyset$ si no se ha elegido nadie, $S$ si sí), $P=(N-k+1)\,k$ exactamente y $\sigma=N\,s$:
   \resultado{$T_{\text{mejor}}\in\Theta\big(N\,s + (N-k+1)\,k\big)$, es decir $\Theta(N\,k)$ para $k\le N/2$ y $s$ acotado.}
   \item \textbf{Peor caso:} conjuntos no vacíos y disjuntos (requiere $|U|\ge N$). Grupos parciales distintos cubren conjuntos distintos, ningún subproblema se repite y $P=I(N,k)$:
   \resultado{$T_{\text{peor}}\in\Omega\!\left(\binom{N}{k}\right)\ \text{y}\ O\!\left(k\binom{N}{k}\lceil|U|/w\rceil\right)$; con $k=\floor{N/2}$, $\Omega(2^N/N)$ (Lema~\ref{lem:binom}).}
@@ -341,7 +341,7 @@ El algoritmo realiza siempre las mismas iteraciones, así que el mejor y el peor
   \[
   T_{\text{voraz}}(N,k)\in\Theta(N\,k)\ \text{evaluaciones}, \qquad \text{tiempo } O(N\,k\,s).
   \]
-  \item \textbf{Exacto (programación dinámica).} No evalúa $f$ desde cero: cada subproblema hace una unión $C\cup S_i$ y un conteo $|C|$ sobre máscaras de bits, que cuestan $O(\lceil|U|/w\rceil)$ (constante si $|U|\le 64$). El tiempo es $\Theta(N\,s+P\lceil|U|/w\rceil)$ (Teorema~\ref{teo:efpd}). La búsqueda exhaustiva, en cambio, paga $\tau=O(k\,s)$ por cada uno de los $\binom{N}{k}$ grupos.
+  \item \textbf{Exacto (programación dinámica).} No evalúa $f$ desde cero: cada subproblema hace una unión $C\cup S_i$ y un conteo $|C|$ sobre máscaras de bits, que cuestan $O(\lceil|U|/w\rceil)$ (constante si $|U|\le 64$). El tiempo es $\Theta(\sigma+P\lceil|U|/w\rceil)$ (Teorema~\ref{teo:efpd}). La búsqueda exhaustiva, en cambio, paga $\tau=O(k\,s)$ por cada uno de los $\binom{N}{k}$ grupos.
 \end{itemize}
 
 \paragraph{Garantía de aproximación.}
@@ -368,7 +368,7 @@ donde $A^*$ es un grupo óptimo de tamaño a lo sumo $k$.
 \multirow{2}{*}{Reparto voraz (P1)} & \multirow{2}{*}{$N + B\log N$} & \multirow{2}{*}{$N + B$} & peor: $N + B\log N$ \\
  & & & mejor: $N+B$ \\
 \addlinespace
-\multirow{2}{*}{Selección exacta por PD (P2)} & $Ns+\min\{Nk2^{|U|},$ & \multirow{2}{*}{$(N-k+1)k$} & \multirow{2}{*}{$Ns+P\lceil|U|/w\rceil$} \\
+\multirow{2}{*}{Selección exacta por PD (P2)} & $Ns+\min\{Nk2^{|U|},$ & \multirow{2}{*}{$(N-k+1)k$} & \multirow{2}{*}{$\sigma+P\lceil|U|/w\rceil$} \\
  & $\ k\binom{N}{k}\}\lceil|U|/w\rceil$ & & \\
 \addlinespace
 Búsqueda exhaustiva (línea base) & $\binom{N}{k}\,k\,s$ & $\binom{N}{k}$ & $\binom{N}{k}$ evaluaciones \\

@@ -28,7 +28,8 @@ from solucion import (resolver, seleccion_exacta_pd, MAX_N_TRAZA_COMPLETA,  # no
                       CANDIDATOS_EN_TRAZA)
 from utilidades import construir, describir, FUNCIONES  # noqa: E402
 from verificacion import verificar                  # noqa: E402
-from comun import consola_utf8                       # noqa: E402
+from comun import (consola_utf8, log, error_de_caso, escribir_resumen, ms, conjunto_txt,  # noqa: E402
+                   reparto_txt, iniciar_log, ruta_txt)
 from instancias import aplica                         # noqa: E402
 
 
@@ -209,6 +210,7 @@ def main():
     archivos = [r for r in archivos if aplica(r, 0)]        # solo entradas con el formato de la solución base
     if not archivos:
         sys.exit("No se encontraron casos .json")
+    iniciar_log(a.salida, "Solución base")
     try:
         ok = ejecutar(archivos, a.salida, a.repeticiones, spec)
     except (ValueError, KeyError, OSError) as e:
@@ -217,32 +219,45 @@ def main():
 
 
 def ejecutar(archivos, salida, repeticiones=5, spec=None):
-    """Ejecuta la solución base sobre `archivos`, escribe `salida`/<caso>/ y `salida`/resumen.md.
+    """Ejecuta la solución base sobre `archivos`, escribe `salida`/<caso>/ y `salida`/resumen.md y .csv.
+    Un caso con error se registra y no detiene a los demás.
 
     Returns:
-        True si las restricciones se cumplen en todos los casos.
+        True si las restricciones se cumplen en todos los casos (y ninguno falló).
     """
-    filas = []
+    filas, todo_ok = [], True
     for ruta in archivos:
-        caso, ref, t, ts, res = ejecutar_caso(ruta, repeticiones, spec)
-        s = escribir(caso, ref, t, ts, res, repeticiones, os.path.join(salida, caso.nombre))
-        filas.append((caso.nombre, caso.N, caso.k, caso.B, t, res["f_A"], ref[0] if ref else None,
-                      s["restricciones_ok"], ref[2] if ref else None))
-        print(f"[Base] {caso.nombre}: tiempo = {t * 1e3:.3f} ms | f(A) = {res['f_A']} | "
-              f"restricciones: {'OK' if s['restricciones_ok'] else 'FALLAN'}")
-    L = [f"# Resumen de ejecución (versión {version()})", "",
-         f"Python {platform.python_version()}, {platform.platform()}. "
-         f"Tiempo = mediana de {repeticiones} repeticiones (selección + reparto, sin traza).", "",
-         "f óptimo = óptimo exacto por programación dinámica (vacío si superó el límite de subproblemas).", "",
-         "| Caso | N | k | B | Tiempo (ms) | f(A) | f óptimo | Subproblemas PD | Restricciones |",
-         "|---|---|---|---|---|---|---|---|---|"]
-    for n, N, k, B, t, f, fo, ok, sp in filas:
-        L.append(f"| {n} | {N} | {k} | {B} | {t * 1e3:.3f} | {f} | {'' if fo is None else fo} | "
-                 f"{'' if sp is None else sp} | {'OK' if ok else 'FALLAN'} |")
-    with open(os.path.join(salida, "resumen.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(L) + "\n")
-    print(f"Resultados en {salida}")
-    return all(f[7] for f in filas)
+        try:
+            caso, ref, t, ts, res = ejecutar_caso(ruta, repeticiones, spec)
+            s = escribir(caso, ref, t, ts, res, repeticiones, os.path.join(salida, caso.nombre))
+        except Exception as e:                                        # noqa: BLE001 — se informa y se sigue
+            error_de_caso("Base", ruta, e)
+            filas.append([os.path.basename(ruta), "", "", "", "ERROR", "", "", "", "", "", f"{type(e).__name__}: {e}"])
+            todo_ok = False
+            continue
+        ok = "OK" if s["restricciones_ok"] else "FALLAN"
+        todo_ok &= s["restricciones_ok"]
+        fo = "no calculado" if ref is None else ref[0]
+        log(f"[Base] {caso.nombre} (N = {caso.N}, k = {caso.k}, B = {caso.B}) | selección voraz A = "
+            f"{conjunto_txt(res['seleccion'])}, f(A) = {res['f_A']} (óptimo PD f* = {fo}) | reparto: "
+            f"{reparto_txt(res['reparto'])}, utilidad = {res['utilidad_reparto']:.4f} | tiempo = {ms(t)} | "
+            f"restricciones: {ok}")
+        filas.append([caso.nombre, caso.N, caso.k, caso.B, conjunto_txt(res["seleccion"]), res["f_A"], fo,
+                      reparto_txt(res["reparto"]), f"{res['utilidad_reparto']:.4f}", f"{t * 1e3:.3f}", ok])
+    escribir_resumen(salida, "Solución base — selección voraz y reparto voraz",
+                     ["Caso", "N", "k", "B", "A (voraz)", "f(A)", "f óptimo (PD)", "Reparto", "Utilidad",
+                      "Tiempo (ms)", "Restricciones"], filas,
+                     [f"Python {platform.python_version()}, {platform.platform()}. Tiempo = mediana de {repeticiones} "
+                      "repeticiones (selección + reparto, sin traza).",
+                      "f óptimo = óptimo exacto por programación dinámica (\"no calculado\" si superó el límite)."])
+    if not _LOG_DEL_MENU():
+        log(f"Resultados en {ruta_txt(salida)}")
+    return todo_ok
+
+
+def _LOG_DEL_MENU():
+    """True si quien llama es el menú (él ya informa dónde quedaron los resultados)."""
+    return "menu" in os.path.basename(sys.argv[0])
 
 
 if __name__ == "__main__":

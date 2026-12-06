@@ -1,7 +1,8 @@
 """
 Validación experimental de las variantes del Subproyecto 2.
 
-Ejecutar desde la raíz del repositorio:   python Informe/code/experimentos_variantes.py
+Ejecutar desde la raíz del repositorio:   python Informe/code/experimentos_variantes.py [experimento ...]
+(sin argumentos, todos; con nombres, por ejemplo `v2_tiempo`, solo esos).
 Genera:  Informe/img/v*.png  y  Informe/code/resultados_variantes.json
 
 Usa las implementaciones de src/ (las mismas que ejecuta el menú). Instancias sintéticas con semillas fijas;
@@ -27,7 +28,7 @@ sys.path.insert(0, AQUI)
 
 from variante1_costos import (voraz_modificado, voraz_razon, mejor_individual, enumeracion_parcial,  # noqa: E402
                               referencia_exacta, GARANTIA_MODIFICADO, GARANTIA_ENUMERACION)
-from variante2_rondas import simular, comparar, POLITICAS                           # noqa: E402
+from variante2_rondas import simular, comparar                                      # noqa: E402
 from variante3_grafo import (Grafo, utilidad_competencia, voraz_consciente, voraz_ignora,  # noqa: E402
                              heuristica_competencia, exacto_competencia, reparto_aditivo,
                              utilidad_aditiva_definicion, optimo_separable)
@@ -202,6 +203,53 @@ def exp_v3_tiempo():
     return filas
 
 
+def exp_v3_tiempo_aditivo():
+    """Reparto aditivo: T = O(n + |E| + B log n). Se varía n con B = 4n y tope = B (sin topes efectivos)."""
+    filas = []
+    for n in (250, 500, 1000, 2000, 4000, 8000):
+        G = grafo_disperso(n, SEMILLA)
+        w = [1 + (i % 9) for i in range(n)]
+        u = lambda i, x: w[i] * math.log1p(x)
+        B = 4 * n
+        t = medir(lambda: reparto_aditivo(u, lambda x: math.log1p(x), G, B, 0.5, [B] * n))
+        g = n + G.aristas + B * math.log2(n)
+        filas.append(dict(n=n, B=B, aristas=G.aristas, t=t, g=g, r=t / g))
+    return filas
+
+
+def exp_v3_tiempo_heuristica():
+    """Heurística (búsqueda local con arranques): una iteración cuesta O(n^2 B d_max). Se varía n con B = 4."""
+    filas = []
+    B = 4
+    for n in (10, 20, 40, 80, 160, 320):
+        tab, _, peso = instancia_grafo(n, SEMILLA + n)
+        u = lambda i, x: tab[i][x]
+        G = Grafo(peso, list(range(n)))
+        d = max(len(v) for v in G.vec)
+        caja = {}
+        t = medir(lambda: caja.__setitem__("x", heuristica_competencia(u, G, B, 1.0, [3] * n)))
+        g = n * n * B * d
+        filas.append(dict(n=n, B=B, d_max=d, t=t, g=g, r=t / g))
+    return filas
+
+
+def grafo_disperso(n, semilla):
+    """Grafo camino + n/2 aristas al azar (p = 1), construido directo en listas de vecinos (sin matriz n x n)."""
+    rng = random.Random(semilla)
+    E = {(i, i + 1) for i in range(n - 1)}
+    while len(E) < n - 1 + n // 2:
+        a, b = sorted(rng.sample(range(n), 2))
+        E.add((a, b))
+    G = Grafo.__new__(Grafo)
+    G.A, G.n = list(range(n)), n
+    G.vec = [[] for _ in range(n)]
+    for a, b in sorted(E):
+        G.vec[a].append((b, 1.0))
+        G.vec[b].append((a, 1.0))
+    G.aristas = len(E)
+    return G
+
+
 # ------------------------------------------------------------------ gráficas
 def grafica_politicas(filas, archivo):
     confs = list(dict.fromkeys(f["config"] for f in filas))
@@ -239,16 +287,30 @@ def grafica_razones(filas, claves, etiquetas, titulo, archivo, xlab, cota=None, 
     plt.close(fig)
 
 
+EXPERIMENTOS = {
+    "v1_razon": exp_v1_razon, "v1_tiempo_mod": exp_v1_tiempo_mod, "v1_tiempo_enum": exp_v1_tiempo_enum,
+    "v2_politicas": exp_v2_politicas, "v2_tiempo": exp_v2_tiempo, "v3_competencia": exp_v3_competencia,
+    "v3_tiempo": exp_v3_tiempo, "v3_tiempo_aditivo": exp_v3_tiempo_aditivo,
+    "v3_tiempo_heuristica": exp_v3_tiempo_heuristica,
+}
+
 if __name__ == "__main__":
+    # Sin argumentos corre todos los experimentos. Con nombres (p. ej. `v2_tiempo`) corre solo esos y conserva
+    # los demás resultados de resultados_variantes.json; las gráficas se regeneran siempre.
+    ARCHIVO = os.path.join(AQUI, "resultados_variantes.json")
+    pedidos = sys.argv[1:] or list(EXPERIMENTOS)
+    desconocidos = [p for p in pedidos if p not in EXPERIMENTOS]
+    if desconocidos:
+        sys.exit(f"Experimentos desconocidos: {desconocidos}. Opciones: {', '.join(EXPERIMENTOS)}")
     R = {}
-    print("V1 razones ...");            R["v1_razon"] = exp_v1_razon()
-    print("V1 tiempo modificado ...");  R["v1_tiempo_mod"] = exp_v1_tiempo_mod()
-    print("V1 tiempo enumeración ..."); R["v1_tiempo_enum"] = exp_v1_tiempo_enum()
-    print("V2 políticas ...");          R["v2_politicas"] = exp_v2_politicas()
-    print("V2 tiempo ...");             R["v2_tiempo"] = exp_v2_tiempo()
-    print("V3 competencia ...");        R["v3_competencia"] = exp_v3_competencia()
-    print("V3 tiempo ...");             R["v3_tiempo"] = exp_v3_tiempo()
-    with open(os.path.join(AQUI, "resultados_variantes.json"), "w") as fh:
+    if sys.argv[1:] and os.path.exists(ARCHIVO):
+        with open(ARCHIVO) as fh:
+            R = json.load(fh)
+    for nombre in pedidos:
+        print(f"{nombre} ...")
+        R[nombre] = EXPERIMENTOS[nombre]()
+    R = {k: R[k] for k in EXPERIMENTOS if k in R}
+    with open(ARCHIVO, "w") as fh:
         json.dump(R, fh, indent=2)
     grafica_razones(R["v1_razon"], ["min_mod", "min_enum"], ["voraz modificado", "enumeración parcial"],
                     "Variante 1: peor razón en 100 instancias por tamaño", "v1_razon.png", lambda f: f"N={f['N']}",
@@ -262,4 +324,8 @@ if __name__ == "__main__":
                     "Variante 3 (competencia): peor razón en 100 instancias", "v3_razon.png",
                     lambda f: f"n={f['k']}, B={f['B']}, γ={f['gamma']:g}")
     grafica_medido_vs_teoria(R["v3_tiempo"], "B", "Variante 3: voraz consciente ($n=30$)", "$B$", "v3_tiempo.png")
+    grafica_medido_vs_teoria(R["v3_tiempo_aditivo"], "n", "Variante 3: reparto aditivo ($B=4n$)", "$n$",
+                             "v3_tiempo_aditivo.png")
+    grafica_medido_vs_teoria(R["v3_tiempo_heuristica"], "n", "Variante 3: heurística de competencia ($B=4$)", "$n$",
+                             "v3_tiempo_heuristica.png")
     print(json.dumps(R, indent=1))

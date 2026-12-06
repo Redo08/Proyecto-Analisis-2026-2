@@ -1,0 +1,2 @@
+Caso;N;k;B;A (voraz);f(A);f óptimo (PD);Reparto;Utilidad;Tiempo (ms);Restricciones
+entrada_G2_red_15_nodos;15;5;30;[N03, N10, N08, N09, N01];20;20;N03=5, N10=8, N08=6, N09=6, N01=5;98.6717;0.025;OK

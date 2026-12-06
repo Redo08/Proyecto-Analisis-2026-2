@@ -24,7 +24,27 @@ python src/menu.py                      # menú interactivo
   0. Salir
 ```
 
-Cada opción toma de `casos/` (y sus subcarpetas) los archivos que traen los datos de esa opción y escribe en `resultados/<opción>/`. Luego abrir `resultados/<opción>/resumen.md` y `resultados/<opción>/<caso>/traza.md`.
+Cada opción toma de `casos/` (y sus subcarpetas) los archivos que traen los datos de esa opción y escribe en `resultados/<opción>/`:
+
+- **Consola:** una línea por caso con la solución (conjunto elegido o reparto), su valor, el tiempo y si se cumplen las restricciones (lista para el pantallazo).
+- **`resultados/ejecucion.log`:** historial de todas las ejecuciones: fecha, comando, versión, plataforma y las mismas líneas de la consola.
+- **`resultados/<opción>/resumen.md` y `resumen.csv`:** tabla con un renglón por caso (o por política / método).
+- **`resultados/<opción>/<caso>/`:** `salida.json` (resultado, tiempos y verificación), `traza.json` y `traza.md` (paso a paso).
+
+Un archivo con error o mal formado se informa en consola y en el log, y no detiene a los demás casos.
+
+### Casos de control (un comando cada uno)
+
+| Caso | Comando | Resultado esperado |
+|---|---|---|
+| Solución base | `python src/menu.py --opcion 1 casos/entrada_G2_red_15_nodos.json` | A = {N03, N10, N08, N09, N01}, f = 20 = óptimo; utilidad 98.6717 |
+| Variante 1 (costos) | `python src/menu.py --opcion 2 casos/segunda_entrega/variante_1.json` | voraz modificado {N01, N08, N05, N02}, f = 12 = óptimo, costo 12 ≤ W = 12 |
+| Variante 2 (rondas) | `python src/menu.py --opcion 3 casos/segunda_entrega/variante_2.json` | uniforme 344 (30 + 143 + 171); concentrada 298 (30 + 178 + 90) |
+| Variante 3 (grafo) | `python src/menu.py --opcion 4 casos/segunda_entrega/variante_3.json` | aditivo U = 118 (óptimo); competencia: voraz 16, heurística 18 = óptimo |
+| Control de la guía (V3, competencia) | `python src/menu.py --opcion 4 casos/controles/control_v3_competencia.json` | voraz (2, 0) con U = 7; óptimo (0, 2) con U = 9; heurística 9 |
+| Todo junto | `python src/menu.py --opcion 5` | todos los anteriores; código de salida 0 |
+
+Semillas fijas: no hay azar en los casos de control (las fallas de la Variante 2 vienen fijadas en la entrada).
 
 **Entradas de la segunda entrega.** Están en `casos/segunda_entrega/` (`variante_1.json`, `variante_2.json`, `variante_3.json`, formato de la profesora). Para la entrada más grande de la sustentación, con la misma estructura, basta con pasar la carpeta o el archivo:
 
@@ -45,6 +65,7 @@ Para ensayar antes con entradas grandes (base y variantes): `python src/generar_
 | Generar entradas grandes con la estructura de la segunda entrega | `python src/generar_entrada_grande.py -n 80 -o mis_entradas` |
 | Agregar categorías o costos a un caso que no los trae | `python src/generar_categorias.py caso.json -o caso2.json` y `python src/generar_costos.py caso2.json -o caso3.json` |
 | Probar los exactos y las variantes | `python pruebas/probar_exacto.py` y `python pruebas/probar_variantes.py` |
+| Preparar la sustentación | ver [docs/guia_sustentacion.md](docs/guia_sustentacion.md) |
 | Regenerar gráficas y tablas del informe (opcional) | `pip install -r requirements.txt`, luego `python Informe/code/experimentos.py`, `python Informe/code/experimentos_variantes.py` y `python Informe/code/generar_graficos_tex.py` |
 
 En Windows, si `python` no se reconoce, usar `py`. Para agregar un caso basta con copiar su `.json` a `casos/` y volver a ejecutar; no hay que editar código.
@@ -56,7 +77,7 @@ En Windows, si `python` no se reconoce, usar `py`. Para agregar un caso basta co
 |---|---|
 | Reglas del proyecto y observaciones de la evaluación | [AGENTS.md](AGENTS.md), [docs/observaciones_entrega1.md](docs/observaciones_entrega1.md) |
 | Manual técnico (algoritmos, código, formatos, limitaciones) | [docs/manual_tecnico.md](docs/manual_tecnico.md) |
-| Informe teórico (LaTeX y PDF) | [Informe/main.pdf](Informe/main.pdf), fuentes en `Informe/tex/` (variantes en `tex/variantes.tex`) |
+| Informe teórico (LaTeX y PDF) | [Informe/main.pdf](Informe/main.pdf), fuentes en `Informe/tex/` (variantes en `tex/variantes.tex`). Compilar en `Informe/`: `pdflatex main`, `biber main`, `pdflatex main` dos veces |
 | Casos de entrada | [casos/](casos/) |
 | Resúmenes de resultados | `resultados/base/resumen.md`, `resultados/variante1_costos/resumen.md`, `resultados/variante2_rondas/resumen.md`, `resultados/variante3_grafo/resumen.md` |
 | Salida, tiempo y verificación de un caso | `resultados/<opción>/<caso>/salida.json` |
@@ -71,9 +92,10 @@ En Windows, si `python` no se reconoce, usar `py`. Para agregar un caso basta co
 
 | Opción | Resultado |
 |---|---|
-| 2 · Costos (`variante_1.json`, W = 12) | Enumeración parcial y voraz modificado: {N01, N02, N05, N08}, costo 12, f = 12 = óptimo (cubre los 12 elementos). |
-| 3 · Rondas (`variante_2.json`, T = 3, B = 15 total, fallas fijadas) | Uniforme 30 + 143 + 171 = **344**; concentrada 30 + 220 + 0 = 250 (se queda sin presupuesto cuando vuelve N10, el nodo más valioso). |
+| 2 · Costos (`variante_1.json`, W = 12) | Solución entregada, **voraz modificado** (mejor entre el voraz por razón y el mejor nodo individual, garantía ½(1 − 1/e)): {N01, N08, N05, N02}, costo 12, **f = 12** = óptimo (cubre los 12 elementos). La enumeración parcial (complemento, garantía 1 − 1/e) da lo mismo. |
+| 3 · Rondas (`variante_2.json`, T = 3, B = 15 total, fallas fijadas) | Cuotas de la guía: uniforme ⌊B/T⌋ = 5, 5, 5; concentrada proporcional a T − t + 1 = 7, 5, 2; lo no gastado pasa a la ronda siguiente. Uniforme 30 + 143 + 171 = **344**; concentrada 30 + 178 + 90 = **298** (llega con solo 2 unidades a la ronda 3, cuando vuelve N10, el nodo más valioso). |
 | 4 · Grafo (`variante_3.json`) | Aditivo (B = 8, γ = 1): U = **118**, óptimo. Competencia (B = 2, γ = 1): voraz por ganancia total 16 (N10 = 2); heurística **18** = óptimo (N09 = 2). |
+| 4 · Control de la guía (`casos/controles/control_v3_competencia.json`) | Voraz **(2, 0) con U = 7**; óptimo **(0, 2) con U = 9**; la heurística llega a **9**. |
 
 **Caso de la solución base** (`casos/entrada_G2_red_15_nodos.json`; coeficientes recibidos; **`cubre` sintético**, semilla 2026):
 
@@ -87,13 +109,13 @@ Todas las restricciones se cumplen. Los exactos de referencia (programación din
 
 ```
 VERSION  README.md  AGENTS.md  CLAUDE.md  requirements.txt
-casos/        entradas .json (segunda_entrega/: las tres entradas de las variantes)
+casos/        entradas .json (segunda_entrega/: las tres entradas de las variantes; controles/: control V3 de la guía)
 src/          menu.py, ejecutar_casos.py (base), variante1_costos.py, variante2_rondas.py, variante3_grafo.py,
               instancias.py (formatos de las variantes), entrada.py, solucion.py, utilidades.py, verificacion.py,
               comun.py, generar_categorias.py, generar_costos.py, generar_entrada_grande.py
 pruebas/      probar_exacto.py, probar_variantes.py
-resultados/   base/, variante1_costos/, variante2_rondas/, variante3_grafo/ (generados por menu.py)
-docs/         manual_tecnico.md, observaciones_entrega1.md
+resultados/   ejecucion.log, base/, variante1_costos/, variante2_rondas/, variante3_grafo/ (generados por menu.py)
+docs/         manual_tecnico.md, guia_sustentacion.md, observaciones_entrega1.md
 Informe/      informe LaTeX, code/ (algoritmos del informe, experimentos y generador de tablas)
 ```
 

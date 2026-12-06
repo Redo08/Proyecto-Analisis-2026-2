@@ -28,11 +28,11 @@ La demostración sigue cinco pasos:
 
 
 \begin{definicion}[\SC]
-\textbf{Entrada:} un universo finito $U$, una colección $\mathcal S=\{S_1,\dots,S_m\}$ con $S_j\subseteq U$, y un entero $k$. \textbf{Pregunta:} ¿existen $k$ conjuntos de $\mathcal S$ cuya unión es $U$?
+\textbf{Entrada:} un universo finito $U$, una colección $\mathcal S=\{S_1,\dots,S_m\}$ con $S_j\subseteq U$, y un entero $k$. \textbf{Pregunta:} ¿existen a lo sumo $k$ conjuntos de $\mathcal S$ cuya unión es $U$?
 \end{definicion}
 
 \begin{definicion}[\MC]
-\textbf{Entrada:} $U$, $\mathcal S=\{S_1,\dots,S_m\}$ con $S_j\subseteq U$, un entero $k$ y un umbral $t$. \textbf{Pregunta:} ¿existen $k$ conjuntos de $\mathcal S$ cuya unión tiene al menos $t$ elementos?
+\textbf{Entrada:} $U$, $\mathcal S=\{S_1,\dots,S_m\}$ con $S_j\subseteq U$, un entero $k$ y un umbral $t$. \textbf{Pregunta:} ¿existen a lo sumo $k$ conjuntos de $\mathcal S$ cuya unión tiene al menos $t$ elementos?
 \end{definicion}
 
 \begin{lema}\label{lem:mc}
@@ -43,7 +43,7 @@ La demostración sigue cinco pasos:
 \[
 \Big|\bigcup_{\text{elegidos}} S_j\Big| \ge |U| \iff \bigcup_{\text{elegidos}} S_j = U .
 \]
-Las dos preguntas tienen la misma respuesta, así que $\SC\le_p\MC$ y, por el Teorema~\ref{teo:herramienta}, \MC{} es NP-difícil. Además $\MC\in\mathrm{NP}$: dados $k$ índices como certificado, la unión se calcula y se cuenta en tiempo polinomial.
+Las dos preguntas tienen la misma respuesta, así que $\SC\le_p\MC$ y, por el Teorema~\ref{teo:herramienta}, \MC{} es NP-difícil. Además $\MC\in\mathrm{NP}$: dados a lo sumo $k$ índices como certificado, la unión se calcula y se cuenta en tiempo polinomial.
 \end{proof}
 
 \textbf{Por qué se escoge \MC.} Su estructura coincide con la de nuestro problema: escoger $k$ elementos (conjuntos o nodos) para maximizar algo en lo que las contribuciones se solapan. Un elemento cubierto por dos conjuntos cuenta una sola vez, igual que la información redundante entre dos nodos.
@@ -147,13 +147,13 @@ Ambos costos son \textbf{lineales} en el tamaño de la entrada; en particular, p
 $I$ tiene respuesta \emph{sí} en \MC{} $\iff$ $\varphi(I)$ tiene respuesta \emph{sí} en \SEL.
 \end{teorema}
 \begin{proof}
-\textbf{($\Rightarrow$)} Supóngase que existen índices $i_1,\dots,i_k$ con $\big|S_{i_1}\cup\dots\cup S_{i_k}\big|\ge t$. Sea $A=\{i_1,\dots,i_k\}$. Entonces $|A|= k$ y
+\textbf{($\Rightarrow$)} Supóngase que existen índices distintos $i_1,\dots,i_r$, con $r\le k$, tales que $\big|S_{i_1}\cup\dots\cup S_{i_r}\big|\ge t$. Sea $A=\{i_1,\dots,i_r\}$. Entonces $|A|=r\le k$ y
 \[
-f(A) = \big|S_{i_1}\cup\dots\cup S_{i_k}\big| \ge t,
+f(A) = \big|S_{i_1}\cup\dots\cup S_{i_r}\big| \ge t,
 \]
 así que $\varphi(I)$ tiene respuesta \emph{sí}.
 
-\textbf{($\Leftarrow$)} Supóngase que existe $A\subseteq V$ con $|A|\le k$ y $f(A)\ge t$. Los conjuntos $\{S_i : i\in A\}$ son a lo sumo $k$ y su unión tiene $f(A)\ge t$ elementos. Si son menos de $k$, se agregan conjuntos cualesquiera hasta completar $k$ (es posible porque $k<m$); por la monotonía (Lema~\ref{lem:valida}), la unión no disminuye y sigue teniendo al menos $t$ elementos. Por lo tanto $I$ tiene respuesta \emph{sí}.
+\textbf{($\Leftarrow$)} Supóngase que existe $A\subseteq V$ con $|A|\le k$ y $f(A)\ge t$. Los conjuntos $\{S_i : i\in A\}$ son a lo sumo $k$ y su unión tiene $f(A)\ge t$ elementos, que es justo lo que pregunta \MC. Por lo tanto $I$ tiene respuesta \emph{sí}. (Si se prefiere exigir exactamente $k$ conjuntos, se agregan conjuntos cualesquiera hasta completar $k$, lo que es posible porque $k<m$; por la monotonía del Lema~\ref{lem:valida}, la unión no disminuye.)
 \end{proof}
 
 \begin{observacion}[Por qué las dos direcciones]

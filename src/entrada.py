@@ -88,9 +88,7 @@ def cargar(ruta, utilidad=None):
     sin_cat = [ids[i] for i, c in enumerate(cubre) if c is None]
     _exigir(not sin_cat, f"{nombre}: falta 'cubre' en los nodos {sin_cat[:5]}. "
                          "Se pueden generar con: python src/generar_categorias.py <caso.json> -o <salida.json>")
-    S = [set(c) for c in cubre]
-    vacios = [ids[i] for i, s in enumerate(S) if not s]
-    _exigir(not vacios, f"{nombre}: nodos con 'cubre' vacío: {vacios[:5]}")
+    S = [set(c) for c in cubre]          # un 'cubre' vacío es válido: ese nodo nunca aumenta f
 
     try:
         spec = validar(utilidad or d.get("funcion_utilidad"))

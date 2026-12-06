@@ -1,11 +1,11 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "variante": "3: nodos relacionados (grafo de influencia)",
   "caso": "variante_3",
   "formato_entrada": "segunda_entrega",
   "entorno": {
-    "python": "3.14.6",
-    "sistema": "Windows-11-10.0.26300-SP0"
+    "python": "3.13.18",
+    "sistema": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
   },
   "repeticiones": 5,
   "aditivo": {
@@ -107,7 +107,7 @@
         "N10": 0
       }
     },
-    "tiempo_mediana_s": 4.610000178217888e-05,
+    "tiempo_mediana_s": 1.7965999973057478e-05,
     "precondiciones": [
       {
         "nombre": "utilidad u_i: creciente (ganancias >= 0)",
@@ -171,6 +171,18 @@
         "N09": 1,
         "N10": 1
       },
+      "vector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
       "U": 11.5,
       "utilidad_por_nodo": {
         "N09": 5.5,
@@ -181,6 +193,18 @@
       "x": {
         "N10": 2
       },
+      "vector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
       "U": 16.0,
       "utilidad_por_nodo": {
         "N10": 16.0
@@ -190,6 +214,18 @@
       "x": {
         "N09": 2
       },
+      "vector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
       "U": 18.0,
       "utilidad_por_nodo": {
         "N09": 18.0
@@ -200,6 +236,18 @@
       "x": {
         "N09": 2
       },
+      "vector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
       "U": 18.0,
       "utilidad_por_nodo": {
         "N09": 18.0
@@ -210,9 +258,9 @@
     "voraz_consciente_es_optimo": false,
     "heuristica_es_optima": true,
     "tiempo": {
-      "consciente_mediana_s": 3.269998705945909e-05,
-      "heuristica_mediana_s": 0.0064854000229388475,
-      "exacto_s": 0.0002629999944474548
+      "consciente_mediana_s": 1.5865999898778682e-05,
+      "heuristica_mediana_s": 0.002036066999949071,
+      "exacto_s": 7.358400000612164e-05
     },
     "precondiciones": [
       {

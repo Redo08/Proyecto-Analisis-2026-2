@@ -1,4 +1,4 @@
-# Traza del caso `entrada_G2_red_15_nodos` (versión 1.6.0)
+# Traza del caso `entrada_G2_red_15_nodos` (versión 1.7.0)
 
 N=15, k=5, B=30. u_i(x) = w_i*ln(1+x). Desempates: menor índice.
 
@@ -16,7 +16,7 @@ N=15, k=5, B=30. u_i(x) = w_i*ln(1+x). Desempates: menor índice.
 
 A = ['N03', 'N10', 'N08', 'N09', 'N01'],  f(A) = 20
 
-**Óptimo exacto de referencia (programación dinámica, Algoritmo 2 del informe):** A* = ['N01', 'N03', 'N08', 'N09', 'N10'], f* = 20; 3391 subproblemas (i, j, C) distintos resueltos en 3.286 ms. Razón voraz/óptimo = 1.0000 (cota 1−1/e ≈ 0.6321).
+**Óptimo exacto de referencia (programación dinámica, Algoritmo 2 del informe):** A* = ['N01', 'N03', 'N08', 'N09', 'N10'], f* = 20; 3391 subproblemas (i, j, C) distintos resueltos en 3.050 ms. Razón voraz/óptimo = 1.0000 (cota 1−1/e ≈ 0.6321).
 
 ## 2. Reparto del presupuesto de ruido (una unidad por paso al mayor g_i(x))
 

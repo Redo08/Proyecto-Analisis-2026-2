@@ -1,4 +1,4 @@
-# Variante 1 — costos de participación · caso variante_1 (versión 1.6.0)
+# Variante 1 — costos de participación · caso variante_1 (versión 1.7.0)
 
 N = 10, presupuesto de participación W = 12, universo de 12 elementos. Costos: dados en la entrada. f(A) = número de elementos distintos que cubren los nodos de A.
 
@@ -15,9 +15,11 @@ N = 10, presupuesto de participación W = 12, universo de 12 elementos. Costos: 
 | N09 | 4 | e10, e12 | 2 |
 | N10 | 5 | e1, e5, e9, e12 | 4 |
 
-**Tiempos** (mediana de 5 repeticiones, time.perf_counter, sin traza): voraz modificado 0.048 ms; enumeración parcial 0.795 ms; óptimo exacto (PD, 1 ejecución) 0.422 ms.
+**Solución entregada (voraz modificado): A = ['N01', 'N08', 'N05', 'N02'], f(A) = 12, c(A) = 12 ≤ W = 12.**
 
-## 1. Voraz modificado (Khuller et al., 1999, Algoritmo 1) — garantía (1/2)(1−1/e)
+**Tiempos** (mediana de hasta 5 repeticiones, time.perf_counter, sin traza): voraz modificado 0.017 ms; enumeración parcial 0.226 ms; óptimo exacto (1 ejecución) 0.261 ms.
+
+## 1. Voraz modificado (Khuller et al., 1999, Algoritmo 1) — garantía (1/2)(1−1/e) · SOLUCIÓN ENTREGADA
 
 Voraz por razón Δ/c: en cada paso se toma el candidato de mayor razón; si no cabe en W se descarta y se sigue con los demás. Termina cuando ningún candidato aporta elementos nuevos.
 
@@ -30,7 +32,7 @@ Voraz por razón Δ/c: en cada paso se toma el candidato de mayor razón; si no 
 
 Voraz por razón: ['N01', 'N08', 'N05', 'N02'], f = 12, c = 12. Mejor nodo individual: N05 con f = 4. **Gana: voraz por razón** → A = ['N01', 'N08', 'N05', 'N02'], f(A) = 12.
 
-## 2. Enumeración parcial (Khuller et al., 1999, Algoritmo 2) — garantía 1−1/e (selección entregada)
+## 2. Enumeración parcial (Khuller et al., 1999, Algoritmo 2) — garantía 1−1/e · complemento
 
 Se evaluaron 55 grupos factibles de 1 o 2 nodos y se completó con el voraz por razón cada uno de los 96 grupos factibles de 3 nodos (377 evaluaciones de f/Δ).
 
@@ -40,7 +42,7 @@ Gana el grupo inicial ['N01', 'N02', 'N05']; su voraz por razón:
 |---|---|---|---|---|---|---|---|---|
 | 1 | N08 (3/2=1.50), N03 (1/4=0.25), N09 (1/4=0.25) | N08 | 3 | 2 | 1.500 | agregado | 12 | 12 |
 
-**A = ['N01', 'N02', 'N05', 'N08'], f(A) = 12, c(A) = 12 ≤ W = 12.**
+Enumeración parcial: A = ['N01', 'N02', 'N05', 'N08'], f(A) = 12, c(A) = 12.
 
 **Óptimo exacto (programación dinámica OPT(i, b, C)):** A* = ['N01', 'N02', 'N05', 'N08'], f* = 12, c(A*) = 12; 469 subproblemas o nodos. Razones: voraz modificado 1.0000 (cota 0.3161), enumeración parcial 1.0000 (cota 0.6321).
 
@@ -48,14 +50,14 @@ Gana el grupo inicial ['N01', 'N02', 'N05']; su voraz por razón:
 
 | Chequeo | Esperado | Obtenido | Estado |
 |---|---|---|---|
-| voraz modificado: costo de participación c(A) <= W | <= 12 | 12 | CUMPLE |
-| voraz modificado: nodos distintos y válidos | sí | sí | CUMPLE |
-| voraz modificado: f(A) recalculada desde cero | 12 | 12 | CUMPLE |
-| enumeración parcial: costo de participación c(A) <= W | <= 12 | 12 | CUMPLE |
-| enumeración parcial: nodos distintos y válidos | sí | sí | CUMPLE |
-| enumeración parcial: f(A) recalculada desde cero | 12 | 12 | CUMPLE |
+| voraz modificado (entregado): costo de participación c(A) <= W | <= 12 | 12 | CUMPLE |
+| voraz modificado (entregado): nodos distintos y válidos | sí | sí | CUMPLE |
+| voraz modificado (entregado): f(A) recalculada desde cero | 12 | 12 | CUMPLE |
+| enumeración parcial (complemento): costo de participación c(A) <= W | <= 12 | 12 | CUMPLE |
+| enumeración parcial (complemento): nodos distintos y válidos | sí | sí | CUMPLE |
+| enumeración parcial (complemento): f(A) recalculada desde cero | 12 | 12 | CUMPLE |
 | voraz modificado = máx(voraz por razón, mejor individual) | 12 | 12 | CUMPLE |
 | óptimo exacto: c(A*) <= W y f(A*) recalculada = f* | 12 | 12 | CUMPLE |
-| f* >= f(enumeración parcial) y f* >= f(voraz modificado) | >= 12 | 12 | CUMPLE |
+| f* >= f(voraz modificado) y f* >= f(enumeración parcial) | >= 12 | 12 | CUMPLE |
 | garantía voraz modificado: f >= (1/2)(1-1/e) f* | >= 3.793 | 12 | CUMPLE |
 | garantía enumeración parcial: f >= (1-1/e) f* | >= 7.585 | 12 | CUMPLE |

@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "caso": "variante_1",
   "voraz_por_razon": [
     {
@@ -158,37 +158,37 @@
   "reparto": [],
   "verificacion": [
     {
-      "nombre": "voraz modificado: costo de participación c(A) <= W",
+      "nombre": "voraz modificado (entregado): costo de participación c(A) <= W",
       "esperado": "<= 12",
       "obtenido": 12,
       "cumple": true
     },
     {
-      "nombre": "voraz modificado: nodos distintos y válidos",
+      "nombre": "voraz modificado (entregado): nodos distintos y válidos",
       "esperado": "sí",
       "obtenido": "sí",
       "cumple": true
     },
     {
-      "nombre": "voraz modificado: f(A) recalculada desde cero",
+      "nombre": "voraz modificado (entregado): f(A) recalculada desde cero",
       "esperado": 12,
       "obtenido": 12,
       "cumple": true
     },
     {
-      "nombre": "enumeración parcial: costo de participación c(A) <= W",
+      "nombre": "enumeración parcial (complemento): costo de participación c(A) <= W",
       "esperado": "<= 12",
       "obtenido": 12,
       "cumple": true
     },
     {
-      "nombre": "enumeración parcial: nodos distintos y válidos",
+      "nombre": "enumeración parcial (complemento): nodos distintos y válidos",
       "esperado": "sí",
       "obtenido": "sí",
       "cumple": true
     },
     {
-      "nombre": "enumeración parcial: f(A) recalculada desde cero",
+      "nombre": "enumeración parcial (complemento): f(A) recalculada desde cero",
       "esperado": 12,
       "obtenido": 12,
       "cumple": true
@@ -206,7 +206,7 @@
       "cumple": true
     },
     {
-      "nombre": "f* >= f(enumeración parcial) y f* >= f(voraz modificado)",
+      "nombre": "f* >= f(voraz modificado) y f* >= f(enumeración parcial)",
       "esperado": ">= 12",
       "obtenido": 12,
       "cumple": true

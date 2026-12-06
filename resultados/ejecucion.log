@@ -1,0 +1,43 @@
+
+====================================================================================================
+Ejecución: 2026-12-06T15:20:32 · menú, opción 5
+Comando: python src/menu.py --opcion 5
+Versión 1.7.0 · Python 3.13.18 · Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39
+====================================================================================================
+
+=== 1. Solución base (selección voraz + reparto voraz) ===
+Casos: casos/entrada_G2_red_15_nodos.json
+[Base] entrada_G2_red_15_nodos (N = 15, k = 5, B = 30) | selección voraz A = [N03, N10, N08, N09, N01], f(A) = 20 (óptimo PD f* = 20) | reparto: N03=5, N10=8, N08=6, N09=6, N01=5, utilidad = 98.6717 | tiempo = 0.025 ms | restricciones: OK
+→ Resultados en resultados/base | restricciones: OK
+
+=== 2. Variante 1: costos de participación (Khuller et al., 1999) ===
+Casos: casos/segunda_entrega/variante_1.json
+[Variante 1] variante_1 (N = 10, W = 12) | entregada (voraz modificado): A = [N01, N08, N05, N02], f = 12, costo = 12 | tiempo = 0.017 ms | enumeración parcial f = 12 | óptimo f* = 12 | restricciones: OK
+→ Resultados en resultados/variante1_costos | restricciones: OK
+
+=== 3. Variante 2: T rondas con fallas (uniforme vs. concentrada) ===
+Casos: casos/segunda_entrega/variante_2.json
+[Variante 2] variante_2 (N = 10, k = 4, T = 3, B = 15, fallas fijadas en la entrada)
+    uniforme    U = 344, gastado 15 de 15 | tiempo = 0.041 ms | R1 cupo 5: N01=1, N02=1, N03=1, N04=1 (U=30) ; R2 cupo 6: N05=2, N06=2, N07=1, N08=1 (U=143) ; R3 cupo 5: N10=3, N05=1, N06=1 (U=171)
+    concentrada U = 298, gastado 14 de 15 | tiempo = 0.034 ms | R1 cupo 7: N01=1, N02=1, N03=1, N04=1 (U=30) ; R2 cupo 8: N05=2, N06=2, N07=2, N08=2 (U=178) ; R3 cupo 2: N10=2 (U=90)
+    gana: uniforme | restricciones: OK
+→ Resultados en resultados/variante2_rondas | restricciones: OK
+
+=== 4. Variante 3: nodos relacionados (aditivo y competencia) ===
+Casos: casos/controles/control_v3_competencia.json, casos/segunda_entrega/variante_3.json
+[Variante 3] control_v3_competencia
+    competencia (n = 2, B = 2, γ = 1)
+        voraz que ignora la competencia  x = (1, 1), U = 5.5
+        voraz por ganancia total         x = (2, 0), U = 7 | tiempo = 0.004 ms
+        heurística (entregada)           x = (0, 2), U = 9 | tiempo = 0.075 ms
+        óptimo exacto                    x = (0, 2), U = 9 | tiempo = 0.039 ms
+    restricciones: OK
+[Variante 3] variante_3
+    aditivo     (n = 10, B = 8, γ = 1) voraz sobre v_j (óptimo): x = N02=1, N03=1, N04=1, N05=2, N07=1, N08=1, N09=1, U = 118 | tiempo = 0.018 ms | óptimo PD = 118
+    competencia (n = 10, B = 2, γ = 1)
+        voraz que ignora la competencia  x = N09=1, N10=1, U = 11.5
+        voraz por ganancia total         x = N10=2, U = 16 | tiempo = 0.016 ms
+        heurística (entregada)           x = N09=2, U = 18 | tiempo = 2.036 ms
+        óptimo exacto                    x = N09=2, U = 18 | tiempo = 0.074 ms
+    restricciones: OK
+→ Resultados en resultados/variante3_grafo | restricciones: OK

@@ -10,9 +10,11 @@ Khuller, Moss y Naor (1999), "The budgeted maximum coverage problem", Informatio
   * enumeracion_parcial  (su Algoritmo 2): el mejor grupo de 1 o 2 nodos, o el voraz por razón
                           completado desde cada grupo factible de 3 nodos. Garantía f >= (1 - 1/e) f*.  O(N^5 s).
   * seleccion_exacta_pd_costos: óptimo exacto por programación dinámica OPT(i, b, C), referencia.
-La selección que se entrega es la de la enumeración parcial (mejor garantía). En la entrada de la
-segunda entrega (casos/segunda_entrega/variante_1.json) solo hay selección, con presupuesto W; en la de
-la primera entrega, además, la Parte 1 reparte B entre los elegidos (sin cambios).
+La solución que se ENTREGA es la del voraz modificado (lo pide la guía de la segunda entrega), con
+garantía (1/2)(1 - 1/e). La enumeración parcial (garantía 1 - 1/e, con límite de tiempo) y el óptimo
+exacto se calculan como complemento para comparar. En la entrada de la segunda entrega
+(casos/segunda_entrega/variante_1.json) solo hay selección, con presupuesto W; en la de la primera
+entrega, además, la Parte 1 reparte B entre los elegidos (sin cambios).
 
 Uso (desde la raíz):  python src/variante1_costos.py [casos...] [-o resultados/variante1_costos] [-r 5]
 """
@@ -27,7 +29,7 @@ from itertools import combinations
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 
-from comun import consola_utf8, RAIZ, EPS, version, entorno, medir, chk, escribir, tabla, tabla_verificacion, ids, f3, natural  # noqa: E402
+from comun import consola_utf8, RAIZ, EPS, version, entorno, medir, chk, escribir, tabla, tabla_verificacion, ids, natural, log, error_de_caso, escribir_resumen, ms, conjunto_txt, reparto_txt, iniciar_log  # noqa: E402
 from instancias import cargar_v1, aplica                   # noqa: E402
 from solucion import f_cobertura, reparto_voraz_traza, LimiteExcedido  # noqa: E402
 
@@ -177,7 +179,10 @@ def voraz_modificado(S, c, L, traza=None):
                 gana="mejor nodo individual" if usa_individual else "voraz por razón")
 
 
-def enumeracion_parcial(S, c, L, traza=None):
+LIMITE_ENUMERACION_S = 20.0      # la enumeración parcial es O(N^5 s): con entradas grandes se corta
+
+
+def enumeracion_parcial(S, c, L, traza=None, tiempo_max=None):
     """Algoritmo 2 de Khuller et al. (1999): enumeración parcial más voraz por razón.
 
     H1 = mejor grupo factible de 1 o 2 nodos (evaluado directamente).
@@ -186,14 +191,19 @@ def enumeracion_parcial(S, c, L, traza=None):
 
     Args:
         traza: lista opcional; se guarda el voraz del grupo inicial ganador (si el ganador viene de H2).
+        tiempo_max: segundos; si se superan, se deja de enumerar semillas y el resultado lleva
+               completa=False (es un grupo factible, pero ya no tiene la garantía 1 - 1/e).
 
     Returns:
         dict con A, f, costo, semilla (grupo inicial de 3, o None si gana H1), grupos_1_2, grupos_3
-        (cuántos se revisaron) y evaluaciones de f/Delta.
+        (cuántos se revisaron), evaluaciones de f/Delta y completa (si se revisaron todas las semillas).
 
     Garantía: f(A) >= (1 - 1/e) f*.  Complejidad: O(N^2) grupos de tamaño <= 2, O(N^3) semillas y un
     voraz O(N^2 s) por semilla: O(N^5 s).
     """
+    import time
+    t0 = time.perf_counter()
+    completa = True
     N = len(S)
     M = mascaras(S)
     mejor = dict(A=[], f=0, costo=0, semilla=None)
@@ -207,6 +217,9 @@ def enumeracion_parcial(S, c, L, traza=None):
                 if fA > mejor["f"]:
                     mejor = dict(A=list(A), f=fA, costo=costo(c, A), semilla=None)
     for A in combinations(range(N), 3):
+        if tiempo_max is not None and n3 % 256 == 0 and time.perf_counter() - t0 > tiempo_max:
+            completa = False
+            break
         if costo(c, A) <= L:
             n3 += 1
             G, fG, cG, e = _voraz_razon_rapido(M, c, L, A)
@@ -215,7 +228,7 @@ def enumeracion_parcial(S, c, L, traza=None):
                 mejor = dict(A=G, f=fG, costo=cG, semilla=list(A))
     if traza is not None and mejor["semilla"] is not None:
         voraz_razon(S, c, L, inicial=mejor["semilla"], traza=traza)
-    mejor.update(grupos_1_2=n12, grupos_3=n3, evaluaciones=ev)
+    mejor.update(grupos_1_2=n12, grupos_3=n3, evaluaciones=ev, completa=completa)
     return mejor
 
 
@@ -231,7 +244,7 @@ def seleccion_exacta_pd_costos(S, c, L, limite=2_000_000):
     Returns:
         (f*, A*, subproblemas) o None si se superó `limite`.
 
-    Complejidad: Theta(N s + P ceil(|U|/w)) con P <= N (L+1) 2^|U| subproblemas: pseudo-polinomial en L
+    Complejidad: Theta(sigma + P ceil(|U|/w)), sigma = sum |S_j| <= N s, con P <= N (L+1) 2^|U| subproblemas: pseudo-polinomial en L
     y exponencial en |U| en el peor caso (el problema es NP-difícil).
     """
     N = len(S)
@@ -346,8 +359,11 @@ def referencia_exacta(S, c, L, inicial=None):
 
 
 def resolver(inst, traza_sel=None, traza_rep=None):
-    """Selección por enumeración parcial (presupuesto L) y, si la entrada lo pide, reparto de B entre los elegidos."""
-    sel = enumeracion_parcial(inst.S, inst.costos, inst.L, traza_sel)
+    """Solución entregada (guía de la segunda entrega): el voraz modificado de Khuller et al. (1999), es
+    decir, el mejor entre el voraz por razón Delta/c y el mejor nodo individual, con garantía (1/2)(1 - 1/e).
+    Si la entrada pide reparto (formato de la primera entrega), B se reparte entre los elegidos con la
+    Parte 1. Devuelve (selección, x)."""
+    sel = voraz_modificado(inst.S, inst.costos, inst.L, traza_sel)
     x = None
     if inst.reparto is not None:
         r = inst.reparto
@@ -359,7 +375,7 @@ def verificar(inst, mod, enum, x, tr_rep, ref):
     """Chequeos calculados de la Variante 1. Devuelve la lista de chequeos."""
     c, L, N, et = inst.costos, inst.L, len(inst.S), inst.etiqueta_L
     cs = []
-    for nombre, r in (("voraz modificado", mod), ("enumeración parcial", enum)):
+    for nombre, r in (("voraz modificado (entregado)", mod), ("enumeración parcial (complemento)", enum)):
         A = r["A"]
         cs.append(chk(f"{nombre}: costo de participación c(A) <= {et}", f"<= {L}", costo(c, A), costo(c, A) <= L))
         valido = len(set(A)) == len(A) and all(0 <= j < N for j in A)
@@ -380,32 +396,39 @@ def verificar(inst, mod, enum, x, tr_rep, ref):
         f_opt, A_opt = ref[0], ref[1]
         cs.append(chk(f"óptimo exacto: c(A*) <= {et} y f(A*) recalculada = f*", f_opt, f_cobertura(inst.S, A_opt),
                       costo(c, A_opt) <= L and f_cobertura(inst.S, A_opt) == f_opt))
-        cs.append(chk("f* >= f(enumeración parcial) y f* >= f(voraz modificado)", f">= {max(mod['f'], enum['f'])}",
+        cs.append(chk("f* >= f(voraz modificado) y f* >= f(enumeración parcial)", f">= {max(mod['f'], enum['f'])}",
                       f_opt, f_opt >= max(mod["f"], enum["f"])))
         cs.append(chk("garantía voraz modificado: f >= (1/2)(1-1/e) f*", f">= {GARANTIA_MODIFICADO * f_opt:.3f}",
                       mod["f"], mod["f"] >= GARANTIA_MODIFICADO * f_opt - EPS))
-        cs.append(chk("garantía enumeración parcial: f >= (1-1/e) f*", f">= {GARANTIA_ENUMERACION * f_opt:.3f}",
-                      enum["f"], enum["f"] >= GARANTIA_ENUMERACION * f_opt - EPS))
+        if enum["completa"]:
+            cs.append(chk("garantía enumeración parcial: f >= (1-1/e) f*", f">= {GARANTIA_ENUMERACION * f_opt:.3f}",
+                          enum["f"], enum["f"] >= GARANTIA_ENUMERACION * f_opt - EPS))
     return cs
 
 
+def _razon(f, f_opt):
+    return 1.0 if not f_opt else f / f_opt
+
+
 def ejecutar_caso(ruta, repeticiones):
-    """Resuelve un caso con las tres selecciones, mide tiempos y verifica. Devuelve (inst, salida, traza, md)."""
+    """Resuelve un caso, mide tiempos y verifica. Devuelve (inst, salida, traza, md).
+
+    Se entrega el voraz modificado (con su reparto si la entrada lo pide). La enumeración parcial
+    (garantía 1 - 1/e) y el óptimo exacto se calculan como complemento, con límites de tiempo.
+    """
     inst = cargar_v1(ruta)
     S, c, L = inst.S, inst.costos, inst.L
     caja = {}
-    t_mod, _ = medir(lambda: voraz_modificado(S, c, L), repeticiones)
-    t_enum, _ = medir(lambda: caja.__setitem__("enum", resolver(inst)), repeticiones)
-    enum, _ = caja["enum"]
+    t_mod, _ = medir(lambda: caja.__setitem__("mod", resolver(inst)), repeticiones)
+    t_enum, _ = medir(lambda: caja.__setitem__("enum", enumeracion_parcial(S, c, L, tiempo_max=LIMITE_ENUMERACION_S)),
+                      repeticiones)
+    enum = caja["enum"]
     tr_mod, tr_enum, tr_rep = [], [], []
-    mod = voraz_modificado(S, c, L, tr_mod)
+    mod, x = resolver(inst, tr_mod, tr_rep)
     if enum["semilla"] is not None:                       # la traza solo repite el voraz de la semilla ganadora
         voraz_razon(S, c, L, inicial=enum["semilla"], traza=tr_enum)
-    x = None
-    if inst.reparto is not None:
-        r = inst.reparto
-        x = reparto_voraz_traza([r["coef"][j] for j in enum["A"]], r["B"], tr_rep, r["utilidad"])
-    t_ref, _ = medir(lambda: caja.__setitem__("ref", referencia_exacta(S, c, L, enum["A"])), 1)
+    mejor_A = mod["A"] if mod["f"] >= enum["f"] else enum["A"]
+    t_ref, _ = medir(lambda: caja.__setitem__("ref", referencia_exacta(S, c, L, mejor_A)), 1)
     ref = caja["ref"]
     cs = verificar(inst, mod, enum, x, tr_rep, ref)
     ok = all(v["cumple"] for v in cs)
@@ -413,7 +436,7 @@ def ejecutar_caso(ruta, repeticiones):
     def resumen(r):
         return dict(A=ids(inst, r["A"]), f=r["f"], costo=r["costo"])
 
-    universo = sorted(set().union(*S), key=str)
+    universo = sorted(set().union(*S), key=str) if S else []
     salida = dict(
         version=version(), variante="1: costos de participación (Khuller et al., 1999)", caso=inst.nombre,
         formato_entrada=inst.formato,
@@ -422,30 +445,34 @@ def ejecutar_caso(ruta, repeticiones):
                         f="f(A) = |unión de los conjuntos de los nodos de A|"),
         entorno=entorno(),
         tiempo=dict(voraz_modificado_mediana_s=t_mod, enumeracion_parcial_mediana_s=t_enum,
-                    exacto_pd_s=t_ref, repeticiones=repeticiones),
+                    exacto_s=t_ref, repeticiones=repeticiones,
+                    medicion="mediana de las repeticiones con time.perf_counter, sin traza ni verificación; "
+                             "el voraz modificado incluye el reparto si la entrada lo pide"),
+        solucion_entregada=dict(metodo="voraz modificado: mejor entre el voraz por razón Δ/c y el mejor nodo individual",
+                                garantia="f(A) >= (1/2)(1 - 1/e) f* ≈ 0.316 f*", **resumen(mod)),
         seleccion=dict(
             voraz_modificado=dict(resumen(mod), garantia="(1/2)(1-1/e) ≈ 0.316", gana=mod["gana"],
                                   voraz_por_razon=dict(A=ids(inst, mod["voraz"]["A"]), f=mod["voraz"]["f"],
                                                        costo=mod["voraz"]["costo"]),
                                   mejor_individual=dict(nodo=None if mod["individual"]["nodo"] is None else
                                                         inst.ids[mod["individual"]["nodo"]], f=mod["individual"]["f"])),
-            enumeracion_parcial=dict(resumen(enum), garantia="1-1/e ≈ 0.632",
+            enumeracion_parcial=dict(resumen(enum), garantia="1-1/e ≈ 0.632 (si completa)", completa=enum["completa"],
+                                     limite_s=LIMITE_ENUMERACION_S,
                                      semilla=None if enum["semilla"] is None else ids(inst, enum["semilla"]),
                                      grupos_1_2=enum["grupos_1_2"], grupos_3=enum["grupos_3"],
                                      evaluaciones=enum["evaluaciones"]),
-            entregada="enumeracion_parcial"),
+            entregada="voraz_modificado"),
         referencia_exacta=dict(metodo="programación dinámica y ramificación y poda", calculada=False,
                                motivo="ambos superaron sus límites (2·10⁶ subproblemas o nodos, 30 s)") if ref is None else
         dict(metodo=ref[3], calculada=True, f_optimo=ref[0], A=ids(inst, ref[1]),
              costo=costo(c, ref[1]), subproblemas_o_nodos=ref[2],
-             razon_voraz_modificado=mod["f"] / ref[0] if ref[0] else 1.0,
-             razon_enumeracion=enum["f"] / ref[0] if ref[0] else 1.0),
+             razon_voraz_modificado=_razon(mod["f"], ref[0]), razon_enumeracion=_razon(enum["f"], ref[0])),
         verificacion=cs, restricciones_ok=ok)
     if x is not None:
         u = inst.reparto["u"]
         salida["reparto"] = dict(B=inst.reparto["B"], funcion_utilidad=inst.reparto["descripcion"],
-                                 x=dict(zip(ids(inst, enum["A"]), x)),
-                                 utilidad_total=sum(u(j, xi) for j, xi in zip(enum["A"], x)))
+                                 x=dict(zip(ids(inst, mod["A"]), x)),
+                                 utilidad_total=sum(u(j, xi) for j, xi in zip(mod["A"], x)))
     traza = dict(version=version(), caso=inst.nombre, voraz_por_razon=tr_mod,
                  enumeracion_parcial_semilla_ganadora=tr_enum, reparto=tr_rep, verificacion=cs)
     return inst, salida, traza, traza_md(inst, mod, enum, x, tr_mod, tr_enum, tr_rep, ref, salida)
@@ -468,42 +495,47 @@ def traza_md(inst, mod, enum, x, tr_mod, tr_enum, tr_rep, ref, salida):
           f"N = {len(inst.S)}, presupuesto de participación {et} = {L}, universo de {salida['parametros']['tamano_universo']} "
           f"elementos. Costos: {inst.origen_costos}. f(A) = número de elementos distintos que cubren los nodos de A.", ""]
     L_ += tabla(["Nodo", "Costo c_j", "Cubre", "|S_j|"],
-                [[i, cj, ", ".join(sorted(s, key=natural)), len(s)] for i, cj, s in zip(inst.ids, c, inst.S)])
-    L_ += ["", f"**Tiempos** (mediana de {t['repeticiones']} repeticiones, time.perf_counter, sin traza): "
-           f"voraz modificado {t['voraz_modificado_mediana_s'] * 1e3:.3f} ms; "
-           f"enumeración parcial{' + reparto' if x is not None else ''} {t['enumeracion_parcial_mediana_s'] * 1e3:.3f} ms; "
-           f"óptimo exacto (PD, 1 ejecución) {t['exacto_pd_s'] * 1e3:.3f} ms.", "",
-           "## 1. Voraz modificado (Khuller et al., 1999, Algoritmo 1) — garantía (1/2)(1−1/e)", "",
+                [[i, cj, ", ".join(sorted(s, key=natural)) or "(vacío)", len(s)] for i, cj, s in zip(inst.ids, c, inst.S)])
+    L_ += ["", f"**Solución entregada (voraz modificado): A = {ids(inst, mod['A'])}, f(A) = {mod['f']}, "
+           f"c(A) = {mod['costo']} ≤ {et} = {L}.**", "",
+           f"**Tiempos** (mediana de hasta {t['repeticiones']} repeticiones, time.perf_counter, sin traza): "
+           f"voraz modificado{' + reparto' if x is not None else ''} {t['voraz_modificado_mediana_s'] * 1e3:.3f} ms; "
+           f"enumeración parcial {t['enumeracion_parcial_mediana_s'] * 1e3:.3f} ms; "
+           f"óptimo exacto (1 ejecución) {t['exacto_s'] * 1e3:.3f} ms.", "",
+           "## 1. Voraz modificado (Khuller et al., 1999, Algoritmo 1) — garantía (1/2)(1−1/e) · SOLUCIÓN ENTREGADA", "",
            f"Voraz por razón Δ/c: en cada paso se toma el candidato de mayor razón; si no cabe en {et} se descarta "
            "y se sigue con los demás. Termina cuando ningún candidato aporta elementos nuevos.", ""]
-    L_ += _tabla_voraz(inst, tr_mod)
+    L_ += _tabla_voraz(inst, tr_mod) if tr_mod else ["Ningún nodo aporta elementos nuevos o ninguno cabe."]
     L_ += ["", f"Voraz por razón: {ids(inst, mod['voraz']['A'])}, f = {mod['voraz']['f']}, c = {mod['voraz']['costo']}. "
            f"Mejor nodo individual: {None if mod['individual']['nodo'] is None else inst.ids[mod['individual']['nodo']]}"
            f" con f = {mod['individual']['f']}. **Gana: {mod['gana']}** → A = {ids(inst, mod['A'])}, f(A) = {mod['f']}.", "",
-           "## 2. Enumeración parcial (Khuller et al., 1999, Algoritmo 2) — garantía 1−1/e (selección entregada)", "",
+           "## 2. Enumeración parcial (Khuller et al., 1999, Algoritmo 2) — garantía 1−1/e · complemento", "",
            f"Se evaluaron {enum['grupos_1_2']} grupos factibles de 1 o 2 nodos y se completó con el voraz por razón "
-           f"cada uno de los {enum['grupos_3']} grupos factibles de 3 nodos ({enum['evaluaciones']} evaluaciones de f/Δ).", ""]
+           f"cada uno de los {enum['grupos_3']} grupos factibles de 3 nodos ({enum['evaluaciones']} evaluaciones de f/Δ)."
+           + ("" if enum["completa"] else f" **Se cortó a los {LIMITE_ENUMERACION_S:g} s: no revisó todas las semillas, "
+              "así que su resultado no tiene la garantía 1−1/e.**"), ""]
     if enum["semilla"] is None:
         L_ += [f"Gana un grupo de 1 o 2 nodos: A = {ids(inst, enum['A'])}.", ""]
     else:
         L_ += [f"Gana el grupo inicial {ids(inst, enum['semilla'])}; su voraz por razón:", ""]
         L_ += _tabla_voraz(inst, tr_enum)
         L_ += [""]
-    L_ += [f"**A = {ids(inst, enum['A'])}, f(A) = {enum['f']}, c(A) = {enum['costo']} ≤ {et} = {L}.**", ""]
+    L_ += [f"Enumeración parcial: A = {ids(inst, enum['A'])}, f(A) = {enum['f']}, c(A) = {enum['costo']}.", ""]
     if ref is None:
         L_ += ["**Óptimo exacto:** no calculado (la programación dinámica y la ramificación y poda superaron sus "
-               "límites). La garantía de la enumeración parcial (1−1/e) sigue valiendo, pero no se puede medir la razón.", ""]
+               "límites). La garantía del voraz modificado sigue valiendo, pero no se puede medir la razón.", ""]
     else:
         L_ += [f"**Óptimo exacto ({ref[3]}):** A* = {ids(inst, ref[1])}, f* = {ref[0]}, "
                f"c(A*) = {costo(c, ref[1])}; {ref[2]} subproblemas o nodos. Razones: voraz modificado "
-               f"{mod['f'] / ref[0]:.4f} (cota 0.3161), enumeración parcial {enum['f'] / ref[0]:.4f} (cota 0.6321).", ""]
+               f"{_razon(mod['f'], ref[0]):.4f} (cota 0.3161), enumeración parcial {_razon(enum['f'], ref[0]):.4f} "
+               "(cota 0.6321).", ""]
     n = 3
     if x is not None:
         L_ += ["## 3. Reparto de B entre los elegidos (Parte 1, sin cambios)", ""]
-        filas = [[r["paso"], inst.ids[enum["A"][r["nodo"]]], f"{r['ganancia']:.4f}", r["x_nodo"],
-                  f"{r['proxima_ganancia']:.4f}"] for r in tr_rep]
+        filas = [[r["paso"], inst.ids[mod["A"][r["nodo"]]], f"{r['ganancia']:.4f}", r["x_nodo"],
+                  f"{r['proxima_ganancia']:.4f}" if r["proxima_ganancia"] is not None else "—"] for r in tr_rep]
         L_ += tabla(["Unidad", "Nodo", "Ganancia", "x del nodo", "Siguiente ganancia"], filas)
-        L_ += ["", "Reparto final: " + ", ".join(f"{inst.ids[j]}={xi}" for j, xi in zip(enum["A"], x))
+        L_ += ["", "Reparto final: " + ", ".join(f"{inst.ids[j]}={xi}" for j, xi in zip(mod["A"], x))
                + f"; utilidad total = {salida['reparto']['utilidad_total']:.4f}.", ""]
         n = 4
     L_ += [f"## {n}. Verificación de restricciones", ""]
@@ -512,27 +544,36 @@ def traza_md(inst, mod, enum, x, tr_mod, tr_enum, tr_rep, ref, salida):
 
 
 def ejecutar(rutas, salida_dir, repeticiones=5):
-    """Ejecuta la Variante 1 sobre varios casos; escribe resultados y resumen. Devuelve True si todo cumple."""
+    """Ejecuta la Variante 1 sobre varios casos; escribe resultados y resumen. Devuelve True si todo cumple.
+    Un caso con error se registra y no detiene a los demás."""
     filas, todo_ok = [], True
     for ruta in rutas:
-        inst, salida, traza, md = ejecutar_caso(ruta, repeticiones)
+        try:
+            inst, salida, traza, md = ejecutar_caso(ruta, repeticiones)
+        except Exception as e:                                        # noqa: BLE001 — se informa y se sigue
+            error_de_caso("Variante 1", ruta, e)
+            filas.append([os.path.basename(ruta), "", "", "ERROR", "", "", "", "", f"{type(e).__name__}: {e}"])
+            todo_ok = False
+            continue
         escribir(os.path.join(salida_dir, inst.nombre), salida, traza, md)
-        r = salida["referencia_exacta"]
-        s = salida["seleccion"]
-        filas.append([inst.nombre, len(inst.S), f"{inst.etiqueta_L} = {inst.L}", s["voraz_modificado"]["f"],
-                      s["enumeracion_parcial"]["f"], r.get("f_optimo", ""),
-                      f"{salida['tiempo']['enumeracion_parcial_mediana_s'] * 1e3:.3f}",
-                      "OK" if salida["restricciones_ok"] else "FALLAN"])
+        r, s, t = salida["referencia_exacta"], salida["seleccion"], salida["tiempo"]
+        mod = s["voraz_modificado"]
+        ok = "OK" if salida["restricciones_ok"] else "FALLAN"
+        filas.append([inst.nombre, len(inst.S), f"{inst.etiqueta_L} = {inst.L}", conjunto_txt(mod["A"]), mod["f"],
+                      mod["costo"], f"{t['voraz_modificado_mediana_s'] * 1e3:.3f}",
+                      f"{s['enumeracion_parcial']['f']}" + ("" if s["enumeracion_parcial"]["completa"] else " (cortada)"),
+                      r.get("f_optimo", "no calculado"), ok])
         todo_ok &= salida["restricciones_ok"]
-        print(f"[Variante 1] {inst.nombre}: modificado f = {s['voraz_modificado']['f']}, "
-              f"enumeración f = {s['enumeracion_parcial']['f']}, óptimo f* = {r.get('f_optimo', '-')} | "
-              f"restricciones: {'OK' if salida['restricciones_ok'] else 'FALLAN'}")
-    L = [f"# Variante 1 — costos de participación (versión {version()})", ""]
-    L += tabla(["Caso", "N", "Presupuesto", "f voraz modificado", "f enumeración parcial", "f óptimo (PD)",
-                "Tiempo enumeración (ms)", "Restricciones"], filas)
-    os.makedirs(salida_dir, exist_ok=True)
-    with open(os.path.join(salida_dir, "resumen.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(L) + "\n")
+        log(f"[Variante 1] {inst.nombre} (N = {len(inst.S)}, {inst.etiqueta_L} = {inst.L}) | entregada (voraz modificado): "
+            f"A = {conjunto_txt(mod['A'])}, f = {mod['f']}, costo = {mod['costo']} | tiempo = {ms(t['voraz_modificado_mediana_s'])}"
+            f" | enumeración parcial f = {s['enumeracion_parcial']['f']} | óptimo f* = {r.get('f_optimo', 'no calculado')}"
+            + (f" | reparto: {reparto_txt(salida['reparto']['x'])}, U = {salida['reparto']['utilidad_total']:.4f}"
+               if "reparto" in salida else "") + f" | restricciones: {ok}")
+    escribir_resumen(salida_dir, "Variante 1 — costos de participación",
+                     ["Caso", "N", "Presupuesto", "A entregado (voraz modificado)", "f(A)", "c(A)", "Tiempo (ms)",
+                      "f enumeración parcial", "f óptimo", "Restricciones"], filas,
+                     ["Solución entregada: voraz modificado (Khuller et al., 1999), garantía (1/2)(1−1/e). "
+                      "Tiempo = mediana de las repeticiones, sin traza."])
     return todo_ok
 
 
@@ -552,6 +593,7 @@ def main():
     ap.add_argument("-o", "--salida", default=os.path.join(RAIZ, "resultados", "variante1_costos"))
     ap.add_argument("-r", "--repeticiones", type=int, default=5)
     a = ap.parse_args()
+    iniciar_log(a.salida, "Variante 1")
     try:
         ok = ejecutar(archivos(a.entradas, 1), a.salida, a.repeticiones)
     except (ValueError, KeyError, OSError) as e:

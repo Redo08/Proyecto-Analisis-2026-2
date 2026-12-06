@@ -79,6 +79,17 @@ def aplica(ruta, variante):
     return False
 
 
+def diagnostico(ruta):
+    """Por qué un archivo no sirve para ninguna opción (para avisarlo en consola en lugar de ignorarlo)."""
+    try:
+        d = _leer(ruta)
+    except (OSError, ValueError) as e:
+        return f"no se puede leer como JSON ({type(e).__name__}: {e})"
+    if not isinstance(d, dict) or formato(d) is None:
+        return "formato no reconocido (no es una entrada de la solución base ni de las variantes)"
+    return "no trae los datos de ninguna opción"
+
+
 # --------------------------------------------------------------------------- piezas comunes
 def _ids(nombre, nodos, numero):
     ids = [n["id"] for n in nodos]
@@ -89,10 +100,11 @@ def _ids(nombre, nodos, numero):
 
 
 def _conjuntos(nombre, nodos, clave="cubre"):
-    S = [set(n.get(clave, [])) for n in nodos]
-    vacios = [n["id"] for n, s in zip(nodos, S) if not s]
-    _exigir(not vacios, f"{nombre}: nodos sin '{clave}': {vacios[:5]}")
-    return S
+    """S_j = conjunto de elementos que cubre el nodo j. La clave es obligatoria, pero puede estar vacía
+    (un nodo que no cubre nada es un dato válido: nunca aporta a f)."""
+    faltan = [n["id"] for n in nodos if not isinstance(n.get(clave), list)]
+    _exigir(not faltan, f"{nombre}: nodos sin la lista '{clave}': {faltan[:5]}")
+    return [set(n[clave]) for n in nodos]
 
 
 def _entero(nombre, valor, campo, minimo=0):

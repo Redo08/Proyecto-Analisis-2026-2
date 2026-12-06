@@ -1,11 +1,11 @@
-# Variante 2 — 3 rondas con fallas · caso variante_2 (versión 1.6.0)
+# Variante 2 — 3 rondas con fallas · caso variante_2 (versión 1.7.0)
 
 N = 10, k = 4 por ronda, T = 3, presupuesto de ruido B = 15 para las 3 rondas (presupuesto_ruido_B: total para las T rondas). Utilidad: tabla 'utilidad' de cada nodo (posición x = u(x)). Fallas: fijadas en la entrada.
 
-Políticas (lo que una ronda no gasta pasa a la siguiente):
+Políticas (lo que una ronda no gasta pasa a la siguiente: cupo de la ronda = cuotas acumuladas − gastado):
 
-- **uniforme:** cuotas [5, 5, 5]; cupo de la ronda = cuotas acumuladas − gastado.
-- **concentrada:** cupo de la ronda = todo lo que queda de B.
+- **uniforme:** cuota ⌊B/T⌋ por ronda = [5, 5, 5].
+- **concentrada al inicio:** cuota ⌊B(T−t+1)/(T(T+1)/2)⌋, proporcional a T−t+1 = [7, 5, 2].
 
 | Nodo | P_i | u_i(0..P_i) | Cubre |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Políticas (lo que una ronda no gasta pasa a la siguiente):
 
 Fallas: ronda 1: N09, N10; ronda 2: N01, N02, N03, N04, N10; ronda 3: N01, N02, N03, N04.
 
-**Tiempos** (mediana de 5 repeticiones de la simulación completa, time.perf_counter, sin traza): uniforme 0.075 ms; concentrada 0.065 ms.
+**Tiempos** (mediana de 5 repeticiones de la simulación completa, time.perf_counter, sin traza): uniforme 0.041 ms; concentrada 0.034 ms.
 
 Precondiciones del voraz (tablas): utilidad u_i: creciente (ganancias >= 0): sí; utilidad u_i: cóncava (ganancias no crecientes): sí.
 
@@ -83,7 +83,7 @@ Gastado 5 de 5; pasan 0 a la siguiente ronda. Utilidad de la ronda = 171; f(A_t)
 
 ## Política concentrada
 
-### Ronda 1 — cupo de la ronda b = 15
+### Ronda 1 — cupo de la ronda b = 7
 
 Fallan: N09, N10. Disponibles (8, no fallan y les queda presupuesto): N01, N02, N03, N04, N05, N06, N07, N08.
 
@@ -98,9 +98,9 @@ Selección voraz (orden, ganancia Δ y f acumulada): N01 (+9, f=9) → N02 (+8, 
 
 Unidades en orden de ganancia: N01 (+9), N02 (+8), N03 (+7), N04 (+6).
 
-Gastado 4 de 15; pasan 11 a la siguiente ronda. Utilidad de la ronda = 30; f(A_t) = 30.
+Gastado 4 de 7; pasan 3 a la siguiente ronda. Utilidad de la ronda = 30; f(A_t) = 30.
 
-### Ronda 2 — cupo de la ronda b = 11
+### Ronda 2 — cupo de la ronda b = 8
 
 Fallan: N01, N02, N03, N04, N10. Disponibles (5, no fallan y les queda presupuesto): N05, N06, N07, N08, N09.
 
@@ -108,39 +108,40 @@ Selección voraz (orden, ganancia Δ y f acumulada): N05 (+5, f=5) → N06 (+4, 
 
 | Nodo | Le quedaba (tope) | x en la ronda | u_i(x) | Le queda |
 |---|---|---|---|---|
-| N05 | 3 | 3 | 64 | 0 |
-| N06 | 3 | 3 | 59 | 0 |
-| N07 | 3 | 3 | 56 | 0 |
+| N05 | 3 | 2 | 49 | 1 |
+| N06 | 3 | 2 | 45 | 1 |
+| N07 | 3 | 2 | 43 | 1 |
 | N08 | 3 | 2 | 41 | 1 |
 
-Unidades en orden de ganancia: N05 (+27), N06 (+26), N07 (+25), N08 (+24), N05 (+22), N06 (+19), N07 (+18), N08 (+17), N05 (+15), N06 (+14), N07 (+13).
+Unidades en orden de ganancia: N05 (+27), N06 (+26), N07 (+25), N08 (+24), N05 (+22), N06 (+19), N07 (+18), N08 (+17).
 
-Gastado 11 de 11; pasan 0 a la siguiente ronda. Utilidad de la ronda = 220; f(A_t) = 14.
+Gastado 8 de 8; pasan 0 a la siguiente ronda. Utilidad de la ronda = 178; f(A_t) = 14.
 
-### Ronda 3 — cupo de la ronda b = 0
+### Ronda 3 — cupo de la ronda b = 2
 
-Fallan: N01, N02, N03, N04. Disponibles (3, no fallan y les queda presupuesto): N08, N09, N10.
+Fallan: N01, N02, N03, N04. Disponibles (6, no fallan y les queda presupuesto): N05, N06, N07, N08, N09, N10.
 
-Selección voraz (orden, ganancia Δ y f acumulada): N10 (+6, f=6) → N08 (+2, f=8) → N09 (+1, f=9).
+Selección voraz (orden, ganancia Δ y f acumulada): N10 (+6, f=6) → N05 (+5, f=11) → N06 (+4, f=15) → N07 (+3, f=18).
 
 | Nodo | Le quedaba (tope) | x en la ronda | u_i(x) | Le queda |
 |---|---|---|---|---|
-| N10 | 3 | 0 | 0 | 3 |
-| N08 | 1 | 0 | 0 | 1 |
-| N09 | 3 | 0 | 0 | 3 |
+| N10 | 3 | 2 | 90 | 1 |
+| N05 | 1 | 0 | 0 | 1 |
+| N06 | 1 | 0 | 0 | 1 |
+| N07 | 1 | 0 | 0 | 1 |
 
-Unidades en orden de ganancia: ninguna.
+Unidades en orden de ganancia: N10 (+50), N10 (+40).
 
-Gastado 0 de 0; pasan 0 a la siguiente ronda. Utilidad de la ronda = 0; f(A_t) = 9.
+Gastado 2 de 2; pasan 0 a la siguiente ronda. Utilidad de la ronda = 90; f(A_t) = 18.
 
-**Total concentrada:** utilidad 250, presupuesto gastado 15 de 15.
+**Total concentrada:** utilidad 298, presupuesto gastado 14 de 15. Por el piso de las cuotas, 1 unidad(es) de B no se asignan a ninguna ronda.
 
 ## Comparación
 
 | Política | Ronda 1 | Ronda 2 | Ronda 3 | Utilidad total | Gastado |
 |---|---|---|---|---|---|
 | uniforme | 30 | 143 | 171 | 344 | 15 |
-| concentrada | 30 | 220 | 0 | 250 | 15 |
+| concentrada | 30 | 178 | 90 | 298 | 14 |
 
 Con estas fallas gana: **uniforme**.
 
@@ -167,4 +168,4 @@ Con estas fallas gana: **uniforme**.
 | [concentrada] ninguna transferencia de 1 unidad mejora una ronda (Lema de topes) | sí | sí | CUMPLE |
 | [concentrada] f(A_t) y utilidad de cada ronda recalculadas | sí | sí | CUMPLE |
 | [concentrada] gasto total de cada nodo <= presupuesto_total_nodo | sí | sí | CUMPLE |
-| [concentrada] gasto total de las T rondas <= B | <= 15 | 15 | CUMPLE |
+| [concentrada] gasto total de las T rondas <= B | <= 15 | 14 | CUMPLE |

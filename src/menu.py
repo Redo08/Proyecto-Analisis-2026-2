@@ -17,7 +17,9 @@ Opciones:
 Cada opción toma, de los archivos dados (por defecto casos/ y sus subcarpetas), los que traen los datos de
 esa opción: la base usa el formato de la primera entrega; las variantes aceptan ese formato y el de la
 segunda entrega (casos/segunda_entrega/variante_1.json, variante_2.json, variante_3.json).
-Cada opción escribe resultados/<opción>/<caso>/{salida.json, traza.json, traza.md} y un resumen.md.
+Cada opción escribe resultados/<opción>/<caso>/{salida.json, traza.json, traza.md}, resumen.md y resumen.csv.
+Todo lo que se muestra en consola queda además en resultados/ejecucion.log (historial: fecha, comando,
+versión y plataforma de cada ejecución). Un caso con error se informa y no detiene a los demás.
 Código de salida (modo --opcion): 0 si todas las restricciones se cumplen, 1 si alguna falla.
 """
 import argparse
@@ -27,11 +29,12 @@ import sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 
-from comun import RAIZ, version, consola_utf8         # noqa: E402
+from comun import RAIZ, version, consola_utf8, log, iniciar_log, ruta_txt   # noqa: E402
 import ejecutar_casos                                 # noqa: E402
 import variante1_costos                               # noqa: E402
 import variante2_rondas                               # noqa: E402
 import variante3_grafo                                # noqa: E402
+from instancias import aplica, diagnostico            # noqa: E402
 
 OPCIONES = {
     1: ("Solución base (selección voraz + reparto voraz)", "base",
@@ -50,21 +53,24 @@ def correr(opcion, entradas, salida, repeticiones):
     Devuelve True si todas las restricciones se cumplen."""
     elegidas = list(OPCIONES) if opcion == 5 else [opcion]
     ok = True
+    for r in variante1_costos.archivos(entradas):                 # avisar de los archivos que no sirven
+        if not any(aplica(r, v) for v in range(4)):
+            log(f"Aviso: se omite {ruta_txt(r)}: {diagnostico(r)}")
     for o in elegidas:
         titulo, carpeta, fn = OPCIONES[o]
-        print(f"\n=== {o}. {titulo} ===")
+        log(f"\n=== {o}. {titulo} ===")
         rutas = variante1_costos.archivos(entradas, o - 1)
         if not rutas:
-            print("Ninguno de los archivos trae los datos de esta opción; se omite.")
+            log("Ninguno de los archivos trae los datos de esta opción; se omite.")
             ok &= opcion == 5
             continue
-        print("Casos: " + ", ".join(os.path.relpath(r, RAIZ) if r.startswith(RAIZ) else r for r in rutas))
+        log("Casos: " + ", ".join(ruta_txt(r) for r in rutas))
         try:
             ok_o = fn(rutas, os.path.join(salida, carpeta), repeticiones)
-        except (ValueError, KeyError, OSError) as e:
-            print(f"Error: {e}")
+        except Exception as e:                                        # noqa: BLE001 — el menú nunca se cae
+            log(f"Error ({type(e).__name__}): {e}")
             ok_o = False
-        print(f"→ Resultados en {os.path.join(salida, carpeta)} | restricciones: {'OK' if ok_o else 'FALLAN'}")
+        log(f"→ Resultados en {ruta_txt(os.path.join(salida, carpeta))} | restricciones: {'OK' if ok_o else 'FALLAN'}")
         ok &= ok_o
     return ok
 
@@ -104,6 +110,7 @@ def main():
     a = ap.parse_args()
     if not variante1_costos.archivos(a.entradas):
         sys.exit("No se encontraron casos .json")
+    iniciar_log(a.salida, "menú" if a.opcion is None else f"menú, opción {a.opcion}")
     if a.opcion is None:
         interactivo(a.entradas, a.salida, a.repeticiones)
     else:

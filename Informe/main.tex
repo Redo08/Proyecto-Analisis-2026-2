@@ -1,5 +1,5 @@
 \documentclass{estilo}
-\usepackage[spanish]{babel}
+\usepackage[spanish,es-nodecimaldot]{babel}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{amsmath}        % para los vectores columnas
@@ -96,7 +96,10 @@
   Juan Manuel Martínez Sánchez 46703 \\
   Juan David Reyes Ortiz 54587}
 \docente{Luz Enith Guerrero Mendieta}
-\date{\today}
+%% La versión se lee del archivo VERSION de la raíz (la misma que estampan el código, el manual y los resultados).
+\usepackage{catchfile}
+\IfFileExists{../VERSION}{\CatchFileDef{\versionproyecto}{../VERSION}{\endlinechar=-1}}{\def\versionproyecto{1.7.0}}
+\date{Versión \versionproyecto{} --- \today}
 
 
 \begin{document}

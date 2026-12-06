@@ -264,12 +264,12 @@ Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó en instan
 \toprule
 \rowcolor{uccielo} $N$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
 \midrule
-100 & 1.34 & $1.34\times10^{-7}$ \\
-200 & 4.84 & $1.21\times10^{-7}$ \\
-300 & 11.0 & $1.22\times10^{-7}$ \\
-400 & 19.8 & $1.24\times10^{-7}$ \\
-500 & 31.7 & $1.27\times10^{-7}$ \\
-600 & 59.7 & $1.66\times10^{-7}$ \\
+100 & 1.41 & $1.41\times10^{-7}$ \\
+200 & 4.36 & $1.09\times10^{-7}$ \\
+300 & 10.9 & $1.22\times10^{-7}$ \\
+400 & 29.4 & $1.84\times10^{-7}$ \\
+500 & 33.0 & $1.32\times10^{-7}$ \\
+600 & 57.2 & $1.59\times10^{-7}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -281,12 +281,12 @@ Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó en instan
 \toprule
 \rowcolor{uccielo} $N$ & $g$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
 \midrule
-10 & 12\,000 & 0.37 & $3.09\times10^{-8}$ \\
-13 & 48\,334 & 1.30 & $2.69\times10^{-8}$ \\
-16 & 143\,360 & 3.86 & $2.69\times10^{-8}$ \\
-19 & 349\,809 & 8.60 & $2.46\times10^{-8}$ \\
-22 & 745\,360 & 15.3 & $2.06\times10^{-8}$ \\
-25 & 1\,437\,500 & 27.5 & $1.91\times10^{-8}$ \\
+10 & 12\,000 & 0.30 & $2.50\times10^{-8}$ \\
+13 & 48\,334 & 1.28 & $2.66\times10^{-8}$ \\
+16 & 143\,360 & 3.38 & $2.36\times10^{-8}$ \\
+19 & 349\,809 & 9.05 & $2.59\times10^{-8}$ \\
+22 & 745\,360 & 21.1 & $2.83\times10^{-8}$ \\
+25 & 1\,437\,500 & 30.0 & $2.09\times10^{-8}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -298,7 +298,7 @@ Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó en instan
 \label{fig:v1tiempo}
 \end{figure}
 
-\paragraph{Análisis.} En las 500 instancias el voraz modificado nunca bajó de $0.833$ y la enumeración parcial de $0.947$, muy por encima de las garantías $0.316$ y $0.632$. La enumeración fue óptima en 499 de 500 instancias y el voraz modificado en 364: la enumeración paga su costo con mejor calidad. En tiempo, el voraz modificado directo tiene pendiente log--log 2.12 y cociente $r$ estable, como predice $O(N^2)$. La enumeración parcial tiene pendiente 4.70 y $r$ decreciente: $O(N^5)$ es una cota superior, porque cada voraz desde una semilla termina cuando ya no cabe nadie en $L$ (no recorre los $N$ candidatos) y muchas semillas de 3 nodos no caben en $L$.
+\paragraph{Análisis.} En las 500 instancias el voraz modificado nunca bajó de $0.833$ y la enumeración parcial de $0.947$, muy por encima de las garantías $0.316$ y $0.632$. La enumeración fue óptima en 499 de 500 instancias y el voraz modificado en 364: la enumeración paga su costo con mejor calidad. En tiempo, el voraz modificado directo tiene pendiente log--log 2.06 y cociente $r$ estable (entre $1.09\times10^{-7}$ y $1.84\times10^{-7}$), como predice $O(N^2)$. La enumeración parcial tiene pendiente 5.02 y cociente $r$ estable (entre $2.09\times10^{-8}$ y $2.83\times10^{-8}$): en estas instancias crece como $\binom N3N^2=\Theta(N^5)$, la cota del Teorema~\ref{teo:enum}.
 
 %% ---------------------------------------------------------------------
 \subsection{Variante 2: \texorpdfstring{$T$}{T} rondas con fallas}\label{sec:exp_v2}
@@ -312,16 +312,16 @@ Como pide el enunciado, la cota del Teorema~\ref{teo:nwf} se verificó en instan
 \toprule
 \rowcolor{uccielo} instancia & $q$ & uniforme & concentrada & \shortstack{gana\\uniforme} & \shortstack{gana\\concentrada} \\
 \midrule
-prueba & 0.0 & 350.0 (0.0) & 314.0 (0.0) & 200 & 0 \\
- & 0.1 & 340.4 (12.1) & 307.6 (21.7) & 191 & 6 \\
- & 0.2 & 334.3 (19.7) & 303.5 (28.4) & 178 & 19 \\
- & 0.3 & 325.6 (33.4) & 300.5 (33.0) & 163 & 33 \\
- & 0.5 & 303.7 (47.2) & 286.4 (40.8) & 131 & 56 \\
-sintética & 0.0 & 2575.0 (0.0) & 2007.0 (0.0) & 200 & 0 \\
- & 0.1 & 2635.3 (29.5) & 2013.9 (24.8) & 200 & 0 \\
- & 0.2 & 2650.7 (29.1) & 2006.0 (38.4) & 200 & 0 \\
- & 0.3 & 2665.4 (31.7) & 1994.3 (48.3) & 200 & 0 \\
- & 0.5 & 2702.0 (44.9) & 1983.3 (67.5) & 200 & 0 \\
+prueba & 0.0 & 350.0 (0.0) & 320.0 (0.0) & 200 & 0 \\
+ & 0.1 & 340.4 (12.1) & 318.7 (11.3) & 185 & 14 \\
+ & 0.2 & 334.3 (19.7) & 315.7 (15.4) & 175 & 22 \\
+ & 0.3 & 325.6 (33.4) & 309.7 (29.4) & 162 & 35 \\
+ & 0.5 & 303.7 (47.2) & 292.7 (38.5) & 140 & 52 \\
+sintética & 0.0 & 2419.0 (0.0) & 2416.0 (0.0) & 200 & 0 \\
+ & 0.1 & 2451.3 (21.4) & 2431.4 (20.9) & 154 & 43 \\
+ & 0.2 & 2468.2 (27.5) & 2439.3 (26.5) & 167 & 31 \\
+ & 0.3 & 2483.8 (32.1) & 2448.0 (28.1) & 169 & 31 \\
+ & 0.5 & 2519.0 (39.4) & 2461.3 (40.3) & 180 & 20 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -340,12 +340,12 @@ sintética & 0.0 & 2575.0 (0.0) & 2007.0 (0.0) & 200 & 0 \\
 \toprule
 \rowcolor{uccielo} $T$ & $T_{\text{medido}}$ (ms) & $r=T_{\text{medido}}/T$ \\
 \midrule
-5 & 0.51 & $1.03\times10^{-4}$ \\
-10 & 0.86 & $8.63\times10^{-5}$ \\
-20 & 1.58 & $7.91\times10^{-5}$ \\
-40 & 3.01 & $7.53\times10^{-5}$ \\
-80 & 5.93 & $7.42\times10^{-5}$ \\
-160 & 12.7 & $7.91\times10^{-5}$ \\
+5 & 0.45 & $8.95\times10^{-5}$ \\
+10 & 0.80 & $8.05\times10^{-5}$ \\
+20 & 1.37 & $6.84\times10^{-5}$ \\
+40 & 2.69 & $6.73\times10^{-5}$ \\
+80 & 4.92 & $6.15\times10^{-5}$ \\
+160 & 10.5 & $6.54\times10^{-5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -357,7 +357,7 @@ sintética & 0.0 & 2575.0 (0.0) & 2007.0 (0.0) & 200 & 0 \\
 \label{fig:v2tiempo}
 \end{figure}
 
-\paragraph{Análisis.} Con los datos de la instancia de prueba la uniforme gana en promedio para todo $q$ (con $q=0$, $350$ frente a $314$), pero su ventaja baja a medida que crecen las fallas: con $q=0.5$ la concentrada ya gana 56 de las 200 comparaciones pareadas (frente a 0 con $q=0$). Las dos fuerzas son las que se ven en la Tabla~\ref{tab:v2caso}: guardar presupuesto permite usarlo en un nodo valioso que aparece más tarde, y como $u_i$ es cóncava, repartir el gasto entre rondas rinde más que concentrarlo; pero lo que se guarda para un nodo que luego falla puede quedar sin usar, y gastarlo pronto es un seguro contra eso. En la instancia sintética la uniforme gana siempre (por ejemplo $2575$ frente a $2007$ con $q=0$): con $T=8$ rondas, la concentrada agota en las primeras rondas a los nodos que cubren más y deja poco para el resto. Por eso \textbf{ninguna política domina en general}: depende de las fallas y de la relación entre $B$, $P_i$, $k$ y $T$. En tiempo, la simulación es lineal en $T$ (pendiente 0.92, $r$ estable), como predice $O(T(Nks+N+B\log k))$.
+\paragraph{Análisis.} Con las cuotas de la guía, la uniforme gana en promedio para todo $q$ en las dos instancias (con los datos de la instancia de prueba y $q=0$, $350$ frente a $320$; en la sintética, $2419$ frente a $2416$), pero no en todas las realizaciones: con $q=0.5$ la concentrada gana 52 de las 200 comparaciones pareadas en la instancia de prueba (frente a 0 con $q=0$). Son las dos fuerzas que se ven en la Tabla~\ref{tab:v2caso}: guardar presupuesto permite usarlo en un nodo valioso que aparece más tarde y, como $u_i$ es cóncava, repartir el gasto entre rondas rinde más que concentrarlo; pero lo que se guarda para nodos que después fallan puede quedar sin usar, y gastarlo pronto es un seguro contra eso, que pesa más cuanto mayor es $q$. La concentrada además deja sin asignar las unidades que pierde el piso de sus cuotas (gastó en promedio el 93\,\% de $B$ en la instancia de prueba, frente al 100\,\% de la uniforme). Por eso la comparación \textbf{depende de la instancia}: de las fallas y de la relación entre $B$, $P_i$, $k$ y $T$. En tiempo, la simulación es lineal en $T$, como predice $O(T(Nk\tau+N+B\log N))$: la pendiente log--log es 0.91 y el cociente $r$ es estable (entre $6.15\times10^{-5}$ y $8.95\times10^{-5}$); los valores algo mayores con $T$ pequeño son los costos fijos de cada simulación, que no dependen de $T$.
 
 %% ---------------------------------------------------------------------
 \subsection{Variante 3: nodos relacionados}\label{sec:exp_v3}
@@ -395,12 +395,12 @@ sintética & 0.0 & 2575.0 (0.0) & 2007.0 (0.0) & 200 & 0 \\
 \toprule
 \rowcolor{uccielo} $B$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
 \midrule
-100 & 3.04 & $4.11\times10^{-7}$ \\
-200 & 5.99 & $4.05\times10^{-7}$ \\
-400 & 11.6 & $3.92\times10^{-7}$ \\
-800 & 22.8 & $3.85\times10^{-7}$ \\
-1\,600 & 44.5 & $3.76\times10^{-7}$ \\
-3\,200 & 89.0 & $3.76\times10^{-7}$ \\
+100 & 3.90 & $5.27\times10^{-7}$ \\
+200 & 6.37 & $4.31\times10^{-7}$ \\
+400 & 13.5 & $4.56\times10^{-7}$ \\
+800 & 24.8 & $4.19\times10^{-7}$ \\
+1\,600 & 55.0 & $4.64\times10^{-7}$ \\
+3\,200 & 89.1 & $3.76\times10^{-7}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -412,5 +412,46 @@ sintética & 0.0 & 2575.0 (0.0) & 2007.0 (0.0) & 200 & 0 \\
 \label{fig:v3tiempo}
 \end{figure}
 
-\paragraph{Análisis.} El caso aditivo fue óptimo en 600 de 600 instancias, como garantiza el teorema. En el caso de competencia, ignorar la interacción cuesta cuando es moderada ($\gamma=0.5$: peor razón $0.718$) y mucho más cuando es fuerte ($\gamma=1$: peor razón $0.401$). El voraz consciente (por ganancia total) mejora mucho (peor razón $0.757$), pero solo fue óptimo en 455 de 600 instancias, lo que confirma el Teorema~\ref{teo:contraejemplo}: no es un algoritmo exacto. La heurística (búsqueda local con movimientos de bloque desde varios arranques) fue óptima en 600 de 600 instancias, con peor razón $1.0000$. Con un solo arranque (el voraz consciente), la misma búsqueda local quedaba en óptimos locales en entre el 4 y el 20\,\% de las instancias con $n\le8$; los arranques adicionales son los que la corrigen. Como no tiene garantía demostrada, estos números describen su comportamiento en estas instancias, no una cota. En tiempo, el voraz consciente es lineal en $B$ (pendiente 0.97, $r$ estable), como predice $O(B(n+|E|))$.
+\begin{table}[H]
+\centering
+\caption{Variante 3, reparto aditivo con $B=4n$ (grafo camino más $n/2$ aristas). Teoría: $g=n+|E|+B\log_2 n$.}
+\begin{tabular}{rrrrr}
+\toprule
+\rowcolor{uccielo} $n$ & $|E|$ & $B$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+250 & 374 & 1\,000 & 1.06 & $1.23\times10^{-7}$ \\
+500 & 749 & 2\,000 & 2.20 & $1.15\times10^{-7}$ \\
+1\,000 & 1\,499 & 4\,000 & 4.27 & $1.01\times10^{-7}$ \\
+2\,000 & 2\,999 & 8\,000 & 8.43 & $9.10\times10^{-8}$ \\
+4\,000 & 5\,999 & 16\,000 & 18.0 & $8.94\times10^{-8}$ \\
+8\,000 & 11\,999 & 32\,000 & 38.9 & $8.94\times10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Variante 3, heurística de competencia (12 arranques) con $B=4$. Teoría por iteración: $g=n^2B\,d_{\max}$.}
+\begin{tabular}{rrrrr}
+\toprule
+\rowcolor{uccielo} $n$ & $d_{\max}$ & $g$ & $T_{\text{medido}}$ (ms) & $r=T/g$ \\
+\midrule
+10 & 3 & 1\,200 & 7.73 & $6.44\times10^{-6}$ \\
+20 & 5 & 8\,000 & 12.2 & $1.52\times10^{-6}$ \\
+40 & 5 & 32\,000 & 31.2 & $9.74\times10^{-7}$ \\
+80 & 5 & 128\,000 & 63.1 & $4.93\times10^{-7}$ \\
+160 & 6 & 614\,400 & 81.0 & $1.32\times10^{-7}$ \\
+320 & 7 & 2\,867\,200 & 155.4 & $5.42\times10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\linewidth]{img/v3_tiempo_aditivo.png}\hfill\includegraphics[width=0.49\linewidth]{img/v3_tiempo_heuristica.png}
+\caption{Variante 3: reparto aditivo frente a $c\,(n+|E|+B\log_2 n)$ y heurística frente a $c\,n^2B\,d_{\max}$ (log--log).}
+\label{fig:v3tiempo2}
+\end{figure}
+
+\paragraph{Análisis.} El caso aditivo fue óptimo en 600 de 600 instancias, como garantiza el teorema. En el caso de competencia, ignorar la interacción cuesta cuando es moderada ($\gamma=0.5$: peor razón $0.718$) y mucho más cuando es fuerte ($\gamma=1$: peor razón $0.401$). El voraz consciente (por ganancia total) mejora mucho (peor razón $0.757$), pero solo fue óptimo en 455 de 600 instancias, lo que confirma el Teorema~\ref{teo:contraejemplo}: no es un algoritmo exacto. La heurística (búsqueda local con movimientos de bloque desde varios arranques) fue óptima en 600 de 600 instancias, con peor razón $1.0000$. Con un solo arranque (el voraz consciente), la misma búsqueda local quedaba en óptimos locales en entre el 4 y el 20\,\% de las instancias con $n\le8$; los arranques adicionales son los que la corrigen. Como no tiene garantía demostrada, estos números describen su comportamiento en estas instancias, no una cota. En tiempo, el voraz consciente es lineal en $B$ (pendiente 0.90, $r$ estable), como predice $O(B(n+|E|))$; el reparto aditivo sigue a $n+|E|+B\log n$ (pendiente 1.04 frente a $n$, con $r$ entre $8.94\times10^{-8}$ y $1.23\times10^{-7}$), y la heurística tiene $r$ decreciente (pendiente 0.87 frente a $n$): $O(n^2B\,d_{\max})$ por iteración es una cota superior, porque casi todos los pares $(a,b)$ se descartan sin evaluar ningún movimiento (el nodo $a$ no tiene unidades que dar), y con $n$ pequeño pesan los costos fijos de los 12 arranques.
 }

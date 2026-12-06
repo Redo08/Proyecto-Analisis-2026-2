@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "caso": "variante_2",
   "fallas": [
     [
@@ -539,7 +539,7 @@
     "concentrada": [
       {
         "ronda": 1,
-        "cupo": 15,
+        "cupo": 7,
         "fallados": [
           8,
           9
@@ -703,7 +703,7 @@
         "utilidad": 30.0,
         "f": 30,
         "gastado": 4,
-        "sobrante": 11,
+        "sobrante": 3,
         "restante": [
           0,
           0,
@@ -719,7 +719,7 @@
       },
       {
         "ronda": 2,
-        "cupo": 11,
+        "cupo": 8,
         "fallados": [
           0,
           1,
@@ -872,47 +872,26 @@
             "ganancia": 17.0,
             "x_nodo": 2,
             "proxima_ganancia": 12.0
-          },
-          {
-            "paso": 9,
-            "nodo": 0,
-            "ganancia": 15.0,
-            "x_nodo": 3,
-            "proxima_ganancia": null
-          },
-          {
-            "paso": 10,
-            "nodo": 1,
-            "ganancia": 14.0,
-            "x_nodo": 3,
-            "proxima_ganancia": null
-          },
-          {
-            "paso": 11,
-            "nodo": 2,
-            "ganancia": 13.0,
-            "x_nodo": 3,
-            "proxima_ganancia": null
           }
         ],
         "x": [
-          3,
-          3,
-          3,
+          2,
+          2,
+          2,
           2
         ],
-        "utilidad": 220.0,
+        "utilidad": 178.0,
         "f": 14,
-        "gastado": 11,
+        "gastado": 8,
         "sobrante": 0,
         "restante": [
           0,
           0,
           0,
           0,
-          0,
-          0,
-          0,
+          1,
+          1,
+          1,
           1,
           3,
           3
@@ -920,7 +899,7 @@
       },
       {
         "ronda": 3,
-        "cupo": 0,
+        "cupo": 2,
         "fallados": [
           0,
           1,
@@ -928,6 +907,9 @@
           3
         ],
         "disponibles": [
+          4,
+          5,
+          6,
           7,
           8,
           9
@@ -936,6 +918,9 @@
           {
             "iteracion": 1,
             "deltas": {
+              "4": 5,
+              "5": 4,
+              "6": 3,
               "7": 2,
               "8": 1,
               "9": 6
@@ -955,61 +940,107 @@
           {
             "iteracion": 2,
             "deltas": {
+              "4": 5,
+              "5": 4,
+              "6": 3,
               "7": 2,
               "8": 1
             },
-            "elegido": 7,
-            "ganancia": 2,
+            "elegido": 4,
+            "ganancia": 5,
             "nuevas": [
-              "e43",
-              "e44"
+              "e31",
+              "e32",
+              "e33",
+              "e34",
+              "e35"
             ],
-            "f_acumulada": 8
+            "f_acumulada": 11
           },
           {
             "iteracion": 3,
             "deltas": {
+              "5": 4,
+              "6": 3,
+              "7": 2,
               "8": 1
             },
-            "elegido": 8,
-            "ganancia": 1,
+            "elegido": 5,
+            "ganancia": 4,
             "nuevas": [
-              "e45"
+              "e36",
+              "e37",
+              "e38",
+              "e39"
             ],
-            "f_acumulada": 9
+            "f_acumulada": 15
+          },
+          {
+            "iteracion": 4,
+            "deltas": {
+              "6": 3,
+              "7": 2,
+              "8": 1
+            },
+            "elegido": 6,
+            "ganancia": 3,
+            "nuevas": [
+              "e40",
+              "e41",
+              "e42"
+            ],
+            "f_acumulada": 18
           }
         ],
         "elegidos": [
           9,
-          7,
-          8
+          4,
+          5,
+          6
         ],
         "topes": [
           3,
           1,
-          3
+          1,
+          1
         ],
-        "reparto": [],
+        "reparto": [
+          {
+            "paso": 1,
+            "nodo": 0,
+            "ganancia": 50.0,
+            "x_nodo": 1,
+            "proxima_ganancia": 40.0
+          },
+          {
+            "paso": 2,
+            "nodo": 0,
+            "ganancia": 40.0,
+            "x_nodo": 2,
+            "proxima_ganancia": 28.0
+          }
+        ],
         "x": [
+          2,
           0,
           0,
           0
         ],
-        "utilidad": 0.0,
-        "f": 9,
-        "gastado": 0,
+        "utilidad": 90.0,
+        "f": 18,
+        "gastado": 2,
         "sobrante": 0,
         "restante": [
           0,
           0,
           0,
           0,
-          0,
-          0,
-          0,
+          1,
+          1,
+          1,
           1,
           3,
-          3
+          1
         ]
       }
     ]
@@ -1132,7 +1163,7 @@
     {
       "nombre": "[concentrada] gasto total de las T rondas <= B",
       "esperado": "<= 15",
-      "obtenido": 15,
+      "obtenido": 14,
       "cumple": true
     }
   ]

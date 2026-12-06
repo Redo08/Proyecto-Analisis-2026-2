@@ -91,3 +91,85 @@ def consola_utf8():
             flujo.reconfigure(encoding="utf-8", errors="replace")
         except (AttributeError, ValueError):
             pass
+
+
+# --------------------------------------------------------------------------- historial de ejecución
+_LOG = {"ruta": None}
+
+
+def iniciar_log(dir_salida, descripcion=""):
+    """Abre (o continúa) el historial de ejecución `dir_salida`/ejecucion.log.
+
+    Cada ejecución agrega un encabezado con fecha, comando, versión y plataforma; después, todo lo que se
+    imprime con log() queda también en el archivo. Si ya hay un historial abierto (por ejemplo, el del
+    menú), no se abre otro.
+    """
+    import datetime
+    import sys
+    if _LOG["ruta"] is not None:
+        return _LOG["ruta"]
+    os.makedirs(dir_salida, exist_ok=True)
+    _LOG["ruta"] = os.path.join(dir_salida, "ejecucion.log")
+    cab = ["", "=" * 100,
+           f"Ejecución: {datetime.datetime.now().isoformat(timespec='seconds')}"
+           + (f" · {descripcion}" if descripcion else ""),
+           "Comando: python " + " ".join(sys.argv),
+           f"Versión {version()} · Python {platform.python_version()} · {platform.platform()}",
+           "=" * 100]
+    with open(_LOG["ruta"], "a", encoding="utf-8") as fh:
+        fh.write("\n".join(cab) + "\n")
+    return _LOG["ruta"]
+
+
+def log(msg=""):
+    """Imprime en consola y agrega la línea al historial de ejecución (si está abierto)."""
+    if _LOG["ruta"] is not None:                  # primero el historial: no se pierde aunque falle la consola
+        with open(_LOG["ruta"], "a", encoding="utf-8") as fh:
+            fh.write(f"{msg}\n")
+    try:
+        print(msg, flush=True)
+    except (BrokenPipeError, OSError):
+        pass
+
+
+def error_de_caso(etiqueta, ruta, e):
+    """Registra el error de un caso sin detener la ejecución de los demás."""
+    log(f"[{etiqueta}] {os.path.basename(ruta)}: ERROR ({type(e).__name__}): {e} — se sigue con los demás casos")
+
+
+def escribir_resumen(dir_salida, titulo, encabezados, filas, notas=()):
+    """Escribe resumen.md (tabla Markdown) y resumen.csv (mismas columnas, separador ';') en dir_salida."""
+    import csv
+    os.makedirs(dir_salida, exist_ok=True)
+    L = [f"# {titulo} (versión {version()})", ""]
+    for nota in notas:
+        L += [nota, ""]
+    L += tabla(encabezados, filas)
+    with open(os.path.join(dir_salida, "resumen.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(L) + "\n")
+    with open(os.path.join(dir_salida, "resumen.csv"), "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, delimiter=";")
+        w.writerow(encabezados)
+        w.writerows(filas)
+
+
+def ms(t):
+    """Segundos -> texto en milisegundos con 3 decimales."""
+    return f"{t * 1e3:.3f} ms"
+
+
+def conjunto_txt(nombres):
+    """Lista de ids como texto corto: [N01, N02, N05]."""
+    return "[" + ", ".join(str(x) for x in nombres) + "]"
+
+
+def reparto_txt(x):
+    """dict id -> unidades como texto: N01=2, N05=1 (solo x > 0)."""
+    partes = [f"{k}={v}" for k, v in x.items() if v]
+    return ", ".join(partes) if partes else "ninguno"
+
+
+def ruta_txt(p):
+    """Ruta para mostrar: relativa a la raíz del repositorio si está dentro de él."""
+    p = os.path.abspath(p)
+    return os.path.relpath(p, RAIZ) if p.startswith(RAIZ + os.sep) else p

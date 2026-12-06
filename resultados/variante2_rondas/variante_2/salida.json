@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "variante": "2: T rondas con fallas",
   "caso": "variante_2",
   "formato_entrada": "segunda_entrega",
@@ -9,11 +9,18 @@
     "T": 3,
     "B_total": 15,
     "nota_B": "presupuesto_ruido_B: total para las T rondas",
-    "cuotas_uniforme": [
-      5,
-      5,
-      5
-    ],
+    "cuotas": {
+      "uniforme": [
+        5,
+        5,
+        5
+      ],
+      "concentrada": [
+        7,
+        5,
+        2
+      ]
+    },
     "presupuesto_total_nodo": {
       "N01": 1,
       "N02": 1,
@@ -44,12 +51,12 @@
     }
   ],
   "entorno": {
-    "python": "3.14.6",
-    "sistema": "Windows-11-10.0.26300-SP0"
+    "python": "3.13.18",
+    "sistema": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
   },
   "tiempo": {
-    "simulacion_uniforme_mediana_s": 7.490001735277474e-05,
-    "simulacion_concentrada_mediana_s": 6.53000024612993e-05,
+    "simulacion_uniforme_mediana_s": 4.1323999994347105e-05,
+    "simulacion_concentrada_mediana_s": 3.4474000017326034e-05,
     "repeticiones": 5
   },
   "fallas_por_ronda": {
@@ -140,13 +147,13 @@
       ]
     },
     "concentrada": {
-      "utilidad_total": 250.0,
-      "cobertura_total": 53.0,
-      "gastado": 15,
+      "utilidad_total": 298.0,
+      "cobertura_total": 62.0,
+      "gastado": 14,
       "rondas": [
         {
           "ronda": 1,
-          "cupo": 15,
+          "cupo": 7,
           "elegidos": [
             "N01",
             "N02",
@@ -160,13 +167,13 @@
             "N04": 1
           },
           "gastado": 4,
-          "sobrante_pasa": 11,
+          "sobrante_pasa": 3,
           "utilidad": 30.0,
           "f": 30
         },
         {
           "ronda": 2,
-          "cupo": 11,
+          "cupo": 8,
           "elegidos": [
             "N05",
             "N06",
@@ -174,33 +181,35 @@
             "N08"
           ],
           "x": {
-            "N05": 3,
-            "N06": 3,
-            "N07": 3,
+            "N05": 2,
+            "N06": 2,
+            "N07": 2,
             "N08": 2
           },
-          "gastado": 11,
+          "gastado": 8,
           "sobrante_pasa": 0,
-          "utilidad": 220.0,
+          "utilidad": 178.0,
           "f": 14
         },
         {
           "ronda": 3,
-          "cupo": 0,
+          "cupo": 2,
           "elegidos": [
             "N10",
-            "N08",
-            "N09"
+            "N05",
+            "N06",
+            "N07"
           ],
           "x": {
-            "N10": 0,
-            "N08": 0,
-            "N09": 0
+            "N10": 2,
+            "N05": 0,
+            "N06": 0,
+            "N07": 0
           },
-          "gastado": 0,
+          "gastado": 2,
           "sobrante_pasa": 0,
-          "utilidad": 0.0,
-          "f": 9
+          "utilidad": 90.0,
+          "f": 18
         }
       ]
     }
@@ -325,7 +334,7 @@
     {
       "nombre": "[concentrada] gasto total de las T rondas <= B",
       "esperado": "<= 15",
-      "obtenido": 15,
+      "obtenido": 14,
       "cumple": true
     }
   ],

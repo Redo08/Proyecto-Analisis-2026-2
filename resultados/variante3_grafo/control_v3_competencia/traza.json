@@ -1,0 +1,94 @@
+{
+  "version": "1.7.0",
+  "caso": "control_v3_competencia",
+  "competencia": {
+    "voraz": [
+      {
+        "paso": 1,
+        "deltas": [
+          6.0,
+          5.0
+        ],
+        "nodo": 0,
+        "ganancia": 6.0,
+        "x_nodo": 1,
+        "U": 6.0
+      },
+      {
+        "paso": 2,
+        "deltas": [
+          1.0,
+          -0.5
+        ],
+        "nodo": 0,
+        "ganancia": 1.0,
+        "x_nodo": 2,
+        "U": 7.0
+      }
+    ],
+    "local": [
+      {
+        "iteracion": 1,
+        "movimiento": "transferir",
+        "unidades": 2,
+        "desde": 0,
+        "hacia": 1,
+        "x": [
+          0,
+          2
+        ],
+        "U": 9.0
+      }
+    ]
+  },
+  "verificacion": [
+    {
+      "nombre": "[competencia] ignora la competencia: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] voraz consciente: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística: Σ x <= B, x_i entero, 0 <= x_i <= tope_i",
+      "esperado": "<= 2",
+      "obtenido": 2,
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] factores 1 − γ Σ p_ij x_j / B >= 0",
+      "esperado": ">= 0",
+      "obtenido": "0.0000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] U acumulada por el voraz consciente = U recalculada",
+      "esperado": "7.000000",
+      "obtenido": "7.000000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística >= voraz consciente",
+      "esperado": ">= 7.0000",
+      "obtenido": "9.0000",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] heurística en óptimo local (ningún movimiento de bloque mejora)",
+      "esperado": "sí",
+      "obtenido": "sí",
+      "cumple": true
+    },
+    {
+      "nombre": "[competencia] óptimo exacto >= todos los métodos",
+      "esperado": ">= 9.0000",
+      "obtenido": "9.0000",
+      "cumple": true
+    }
+  ]
+}

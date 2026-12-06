@@ -31,7 +31,8 @@ import sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 
-from comun import consola_utf8, RAIZ, EPS, version, entorno, medir, chk, escribir, tabla, tabla_verificacion, ids  # noqa: E402
+from comun import (consola_utf8, RAIZ, EPS, version, entorno, medir, chk, escribir, tabla, tabla_verificacion,  # noqa: E402
+                   ids, log, error_de_caso, escribir_resumen, ms, reparto_txt, iniciar_log)
 from instancias import cargar_v3, precondiciones_tabla, H_FUNC   # noqa: E402
 from solucion import reparto_voraz_general, f_cobertura          # noqa: E402
 from variante1_costos import archivos                            # noqa: E402
@@ -130,20 +131,22 @@ def voraz_ignora(u, G, B, topes):
     return reparto_voraz_general(lambda m, y: u(G.A[m], y + 1) - u(G.A[m], y), G.n, B, topes)
 
 
-def voraz_consciente(u, G, B, gamma, topes, traza=None):
+def voraz_consciente(u, G, B, gamma, topes, traza=None, inicial=None):
     """Da cada unidad al nodo que más aumenta U (contando la competencia); se detiene si ninguna mejora.
 
     Ganancia de dar una unidad al nodo a:
         Delta_a = [u_a(x_a+1) - u_a(x_a)] (1 - gamma s_a / B)  -  (gamma / B) sum_{j vecino} p_aj u_j(x_j)
     (lo que gana a, menos lo que pierden sus vecinos porque x_a crece).
 
+    Con `inicial` parte de ese reparto (lo usa la heurística para completar sus arranques) en lugar de cero.
+
     Complejidad: B pasos de O(n + |E|): O(B (n + |E|)).
     """
     n = G.n
-    x = [0] * n
-    s = [0.0] * n
-    U = 0.0
-    for paso in range(1, B + 1):
+    x = [0] * n if inicial is None else list(inicial)
+    s = _s(G, x)
+    U = utilidad_competencia(u, G, x, gamma, B) if inicial is not None else 0.0
+    for paso in range(1, B - sum(x) + 1):
         deltas = []
         for a in range(n):
             if x[a] >= topes[a]:
@@ -186,8 +189,10 @@ def busqueda_local(u, G, B, gamma, topes, x0, traza=None, max_iter=None):
         s = _s(G, x)
         libre = B - sum(x)
         mejor = None
-        for a in range(-1, n):                        # a = -1: agregar (no sale de ningún nodo)
-            for b in range(-1, n):                    # b = -1: quitar (no entra a ningún nodo)
+        dan = [-1] + [a for a in range(n) if x[a] > 0]             # a = -1: agregar (no sale de ningún nodo)
+        reciben = [-1] + [b for b in range(n) if x[b] < topes[b]]  # b = -1: quitar (no entra a ningún nodo)
+        for a in dan:
+            for b in reciben:
                 if a == b:
                     continue
                 if a == -1:
@@ -240,8 +245,9 @@ def heuristica_competencia(u, G, B, gamma, topes, traza_voraz=None, traza_local=
     """Heurística propuesta: búsqueda local (movimientos de bloque) desde varios puntos de partida.
 
     1. voraz consciente -> búsqueda local (es la que se traza);
-    2. la misma búsqueda local desde los arranques de `arranques` (voraz que ignora la competencia y
-       presupuesto concentrado en cada uno de los r nodos más valiosos).
+    2. la misma búsqueda local desde los arranques de `arranques`: el voraz que ignora la competencia y,
+       para cada uno de los r nodos más valiosos, todo lo que cabe en ese nodo completado con el voraz
+       consciente (así la búsqueda local parte de un reparto casi terminado).
     Devuelve (x del voraz consciente, mejor x encontrado). Si gana otro arranque, se anota en traza_local.
 
     Complejidad: (r + 2) búsquedas locales; cada una O(I n^2 B grado), I iteraciones (<= B n).
@@ -251,6 +257,8 @@ def heuristica_competencia(u, G, B, gamma, topes, traza_voraz=None, traza_local=
     Um = utilidad_competencia(u, G, mejor, gamma, B)
     for nombre, xi in arranques(u, G, B, topes, r):
         tr = [] if traza_local is not None else None
+        if nombre.startswith("todo en"):             # completar el arranque con el voraz consciente
+            xi = voraz_consciente(u, G, B, gamma, topes, inicial=xi)
         y = busqueda_local(u, G, B, gamma, topes, xi, tr)
         Uy = utilidad_competencia(u, G, y, gamma, B)
         if Uy > Um + EPS:
@@ -274,7 +282,6 @@ def exacto_competencia(u, G, B, gamma, topes, inicial=None, limite=LIMITE_EXACTO
     """
     n = G.n
     orden = sorted(range(n), key=lambda m: -u(G.A[m], topes[m]))
-    pos = {m: t for t, m in enumerate(orden)}
     x = [0] * n
     mejor = [float("-inf"), None]
     if inicial is not None:
@@ -377,9 +384,13 @@ def ejecutar_competencia(inst, repeticiones):
     U = lambda y: utilidad_competencia(u, G, y, gc, B)
     trazas = dict(voraz=[], local=[])
     x_ign = voraz_ignora(u, G, B, topes)
+    import time
+    t0 = time.perf_counter()
     x_cv, x_he = heuristica_competencia(u, G, B, gc, topes, trazas["voraz"], trazas["local"])
+    t_he = time.perf_counter() - t0                     # con traza; si es rápida se mide de nuevo sin traza
     t_cv, _ = medir(lambda: voraz_consciente(u, G, B, gc, topes), repeticiones)
-    t_he, _ = medir(lambda: heuristica_competencia(u, G, B, gc, topes), repeticiones)
+    if t_he < 1.0:
+        t_he, _ = medir(lambda: heuristica_competencia(u, G, B, gc, topes), repeticiones)
     caja = {}
     t_ex, _ = medir(lambda: caja.__setitem__("ex", exacto_competencia(u, G, B, gc, topes, x_he)), 1)
     ex = caja["ex"]
@@ -401,7 +412,7 @@ def ejecutar_competencia(inst, repeticiones):
                       f"{ex[0]:.4f}", ex[0] >= max(U(x_ign), U(x_cv), U(x_he)) - EPS))
     pre = precondiciones_tabla("utilidad u_i", inst.ids, [inst.tablas[i] for i in inst.A]) if inst.tablas else []
     nod = ids(inst, inst.A)
-    par = lambda x: dict(x={n_: v for n_, v in zip(nod, x) if v} or "ninguno", U=U(x),
+    par = lambda x: dict(x={n_: v for n_, v in zip(nod, x) if v} or "ninguno", vector=list(x), U=U(x),
                          utilidad_por_nodo={n_: v for n_, v, xx in zip(nod, _por_nodo_co(u, G, x, gc, B), x) if xx})
     res = dict(B=B, gamma=gc, topes=dict(zip(nod, topes)),
                ignora_competencia=par(x_ign), voraz_consciente=par(x_cv),
@@ -493,7 +504,9 @@ def traza_md(inst, G, r, tr, extra):
         L += ["", "Unidades en orden (ganancia de v_j): "
               + ", ".join(f"{nod[q['nodo']]} (+{q['ganancia']:g})" for q in tr["voraz"]) + ".", "",
               f"**U = {r['U']:g}** (óptimo; la programación dinámica da {r['optimo_pd']['U']:g}). Si se reparte "
-              f"ignorando a los vecinos: U = {r['si_se_ignoran_vecinos']['U']:g}.", ""]
+              f"ignorando a los vecinos: U = {r['si_se_ignoran_vecinos']['U']:g}.", "",
+              f"**Tiempo** del voraz sobre v_j (mediana de las repeticiones, time.perf_counter, sin traza): "
+              f"{r['tiempo_mediana_s'] * 1e3:.3f} ms.", ""]
         return L
     L += ["## Caso de competencia: U_i = u_i(x_i) (1 − γ Σ_{j vecino} p_ij x_j / B)", "",
           f"B = {r['B']}, γ = {r['gamma']}. {inst.nota}. Pesos: {r['pesos']}.", ""]
@@ -512,13 +525,17 @@ def traza_md(inst, G, r, tr, extra):
                      "" if q["hacia"] is None else nod[q["hacia"]], f"{q['U']:.4f}"] for q in tr["local"]])
     else:
         L += ["Ningún movimiento mejora el reparto del voraz consciente: ya es un óptimo local."]
-    filas = [["Voraz de la Parte 1 (ignora la competencia)", r["ignora_competencia"]["x"], f"{r['ignora_competencia']['U']:g}"],
-             ["Voraz consciente (por ganancia total)", r["voraz_consciente"]["x"], f"{r['voraz_consciente']['U']:g}"],
-             ["Heurística (consciente + búsqueda local)", r["heuristica"]["x"], f"{r['heuristica']['U']:g}"]]
+    t = r["tiempo"]
+    filas = [["Voraz de la Parte 1 (ignora la competencia)", _xt(r["ignora_competencia"]["x"]), f"{r['ignora_competencia']['U']:g}", "—"],
+             ["Voraz consciente (por ganancia total)", _xt(r["voraz_consciente"]["x"]), f"{r['voraz_consciente']['U']:g}",
+              f"{t['consciente_mediana_s'] * 1e3:.3f}"],
+             ["Heurística entregada (búsqueda local desde varios arranques)", _xt(r["heuristica"]["x"]), f"{r['heuristica']['U']:g}",
+              f"{t['heuristica_mediana_s'] * 1e3:.3f}"]]
     if r["exacto"] is not None:
         filas.append([f"Óptimo exacto (ramificación y poda, {r['exacto']['nodos_explorados']} nodos)",
-                      r["exacto"]["x"], f"{r['exacto']['U']:g}"])
-    L += ["", "### Comparación", ""] + tabla(["Método", "Reparto (solo x > 0)", "U"], filas)
+                      _xt(r["exacto"]["x"]), f"{r['exacto']['U']:g}", f"{t['exacto_s'] * 1e3:.3f} (1 ejecución)"])
+    L += ["", "### Comparación", ""] + tabla(["Método", "Reparto (solo x > 0)", "U", "Tiempo (ms)"], filas)
+    L += ["", "Tiempos: mediana de las repeticiones con time.perf_counter, sin traza ni verificación."]
     if r["exacto"] is None:
         L += ["", "Óptimo exacto: no calculado (la ramificación y poda superó su límite de nodos o de tiempo). "
               "La heurística no tiene garantía demostrada, así que en este caso no se sabe a qué distancia queda."]
@@ -528,27 +545,67 @@ def traza_md(inst, G, r, tr, extra):
     return L + [""]
 
 
+def _xt(x):
+    """Reparto {nodo: x} como texto "N01=2, N05=1" (o el texto que venga, p. ej. "ninguno")."""
+    return reparto_txt(x) if isinstance(x, dict) else str(x)
+
+
+def _vec(r, n):
+    """Reparto como vector (x_1, ..., x_n) si hay pocos nodos; si no, solo los x > 0."""
+    if n <= 4 and "vector" in r:
+        return "(" + ", ".join(str(v) for v in r["vector"]) + ")"
+    return reparto_txt(r["x"]) if isinstance(r["x"], dict) else str(r["x"])
+
+
 def ejecutar(rutas, salida_dir, repeticiones=5):
+    """Ejecuta la Variante 3 sobre varios casos; escribe resultados y resumen. Devuelve True si todo cumple.
+    Un caso con error se registra y no detiene a los demás."""
     filas, todo_ok = [], True
     for ruta in rutas:
-        nombre, salida, traza, md = ejecutar_caso(ruta, repeticiones)
+        try:
+            nombre, salida, traza, md = ejecutar_caso(ruta, repeticiones)
+        except Exception as e:                                        # noqa: BLE001 — se informa y se sigue
+            error_de_caso("Variante 3", ruta, e)
+            filas.append([os.path.basename(ruta), "", "ERROR", "", "", "", f"{type(e).__name__}: {e}"])
+            todo_ok = False
+            continue
         escribir(os.path.join(salida_dir, nombre), salida, traza, md)
-        ad, co = salida.get("aditivo"), salida.get("competencia")
-        fmt = lambda v: "" if v is None else f"{v:g}"
-        filas.append([nombre, fmt(ad and ad["U"]), fmt(co and co["ignora_competencia"]["U"]),
-                      fmt(co and co["voraz_consciente"]["U"]), fmt(co and co["heuristica"]["U"]),
-                      fmt(co and co["exacto"] and co["exacto"]["U"]), "OK" if salida["restricciones_ok"] else "FALLAN"])
+        ok = "OK" if salida["restricciones_ok"] else "FALLAN"
         todo_ok &= salida["restricciones_ok"]
-        print(f"[Variante 3] {nombre}: aditivo U = {fmt(ad and ad['U']) or '-'}; competencia: consciente "
-              f"U = {fmt(co and co['voraz_consciente']['U']) or '-'}, heurística U = {fmt(co and co['heuristica']['U']) or '-'}, "
-              f"óptimo = {fmt(co and co['exacto'] and co['exacto']['U']) or '-'} | restricciones: "
-              f"{'OK' if salida['restricciones_ok'] else 'FALLAN'}")
-    L = [f"# Variante 3 — nodos relacionados (versión {version()})", ""]
-    L += tabla(["Caso", "U aditivo (óptimo)", "Competencia: ignora", "Consciente", "Heurística", "Óptimo",
-                "Restricciones"], filas)
-    os.makedirs(salida_dir, exist_ok=True)
-    with open(os.path.join(salida_dir, "resumen.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(L) + "\n")
+        ad, co = salida.get("aditivo"), salida.get("competencia")
+        log(f"[Variante 3] {nombre}")
+        if ad:
+            n = len(ad["participantes"])
+            log(f"    aditivo     (n = {n}, B = {ad['B']}, γ = {ad['gamma']:g}) voraz sobre v_j (óptimo): "
+                f"x = {reparto_txt(ad['x'])}, U = {ad['U']:g} | tiempo = {ms(ad['tiempo_mediana_s'])} | "
+                f"óptimo PD = {ad['optimo_pd']['U']:g}")
+            filas.append([nombre, "aditivo", "voraz sobre v_j (óptimo)", reparto_txt(ad["x"]), f"{ad['U']:g}",
+                          f"{ad['tiempo_mediana_s'] * 1e3:.3f}", ok])
+        if co:
+            n = len(co["participantes"])
+            t = co["tiempo"]
+            log(f"    competencia (n = {n}, B = {co['B']}, γ = {co['gamma']:g})")
+            for etiqueta, clave, tiempo in (("voraz que ignora la competencia", "ignora_competencia", None),
+                                            ("voraz por ganancia total", "voraz_consciente", t["consciente_mediana_s"]),
+                                            ("heurística (entregada)", "heuristica", t["heuristica_mediana_s"])):
+                r = co[clave]
+                log(f"        {etiqueta:<32} x = {_vec(r, n)}, U = {r['U']:g}"
+                    + (f" | tiempo = {ms(tiempo)}" if tiempo is not None else ""))
+                filas.append([nombre, "competencia", etiqueta, _vec(r, n), f"{r['U']:g}",
+                              "" if tiempo is None else f"{tiempo * 1e3:.3f}", ok])
+            if co["exacto"] is not None:
+                log(f"        {'óptimo exacto':<32} x = {_vec(co['exacto'], n)}, U = {co['exacto']['U']:g} | "
+                    f"tiempo = {ms(t['exacto_s'])}")
+                filas.append([nombre, "competencia", "óptimo exacto", _vec(co["exacto"], n), f"{co['exacto']['U']:g}",
+                              f"{t['exacto_s'] * 1e3:.3f}", ok])
+            else:
+                log("        óptimo exacto: no calculado (límite de nodos o de tiempo)")
+        log(f"    restricciones: {ok}")
+    escribir_resumen(salida_dir, "Variante 3 — nodos relacionados",
+                     ["Caso", "Caso del grafo", "Método", "Reparto", "U", "Tiempo (ms)", "Restricciones"], filas,
+                     ["Aditivo: voraz de la Parte 1 sobre v_j = u_j + γ π_j h (óptimo). Competencia: se entrega la "
+                      "heurística (búsqueda local con movimientos de bloque); el voraz por ganancia total y el óptimo "
+                      "exacto se reportan para comparar. Tiempo = mediana de las repeticiones, sin traza."])
     return todo_ok
 
 
@@ -559,6 +616,7 @@ def main():
     ap.add_argument("-o", "--salida", default=os.path.join(RAIZ, "resultados", "variante3_grafo"))
     ap.add_argument("-r", "--repeticiones", type=int, default=5)
     a = ap.parse_args()
+    iniciar_log(a.salida, "Variante 3")
     try:
         ok = ejecutar(archivos(a.entradas, 3), a.salida, a.repeticiones)
     except (ValueError, KeyError, OSError) as e:

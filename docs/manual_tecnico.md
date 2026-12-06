@@ -1,4 +1,4 @@
-# Manual técnico — Subproyecto 2, solución base y variantes (versión 1.6.0)
+# Manual técnico — Subproyecto 2, solución base y variantes (versión 1.7.0)
 
 Contenido: 1. Problema · 2. Algoritmos · 3. Explicación del código · 4. Formato de entrada · 5. Formato de salida y traza · 6. Pasos de ejecución · 7. Verificación de restricciones · 8. Limitaciones · 9. Correspondencia con el informe · 10. Variantes y menú
 
@@ -6,7 +6,7 @@ Contenido: 1. Problema · 2. Algoritmos · 3. Explicación del código · 4. For
 
 Se tiene una red de `N` nodos. Hay dos decisiones:
 
-1. **Selección (Parte 2).** Elegir un grupo `A` de `k` nodos entre `N` candidatos que maximice la utilidad conjunta `f(A)`. Es NP-difícil (el informe lo demuestra por reducción desde Max-Cover). Se resuelve con un **voraz** de aproximación (es el resultado que se entrega) y se compara con el **óptimo exacto**, calculado por **programación dinámica** (§2.3).
+1. **Selección (Parte 2).** Elegir un grupo `A` de `k` nodos entre `N` candidatos que maximice la utilidad conjunta `f(A)`. Es NP-difícil (el informe lo demuestra por reducción desde Cobertura Máxima, *Max-Coverage*). Se resuelve con un **voraz** de aproximación (es el resultado que se entrega) y se compara con el **óptimo exacto**, calculado por **programación dinámica** (§2.3).
 2. **Reparto (Parte 1).** Repartir `B` unidades enteras de presupuesto de ruido entre los nodos de `A` para maximizar `Σ u_i(x_i)`, con `u_i` creciente y cóncava. Se resuelve de forma exacta con un voraz que es **pseudo-polinomial**: polinomial en `N` y en el *valor* de `B`. Con `B` en binario, el problema está en P por el método del umbral del informe (§4.1.4), que no se implementó porque `B` es moderado.
 
 Las secciones 1 a 9 describen la **solución base**: un único `B` global, todos los nodos con el mismo costo de participación, una sola ejecución y sin relaciones entre nodos. Las tres variantes (costos de participación distintos, repetición en `T` rondas con fallas, nodos relacionados por un grafo) están en módulos aparte y se describen en la **sección 10**. Todo se ejecuta desde el menú `python src/menu.py`.
@@ -36,6 +36,27 @@ repetir k veces:
 Garantía: `f(A) ≥ (1 − 1/e) · f(óptimo)`, porque `f` es monótona y submodular.
 Costo: `k·N` evaluaciones de `Δ`, cada una `O(s)` con `s = máx |S_j|` → **`O(k·N·s)`**.
 
+### 2.2 Reparto voraz (Algoritmo 1 del informe)
+
+La utilidad individual `u_i` es **configurable** (`src/utilidades.py`); `w_i` = `coeficiente_utilidad`. La ganancia marginal es `g_i(x) = u_i(x+1) − u_i(x)`. Todas las opciones cumplen lo que exige el problema (`u(0)=0`, creciente, cóncava):
+
+| `tipo` | `u_i(x)` | Parámetro |
+|---|---|---|
+| `log` (por defecto) | `w_i·ln(1+x)` | — |
+| `sqrt` | `w_i·(√(1+x) − 1)` | — |
+| `saturacion` | `w_i·x/(1+x)` (tiende a `w_i`) | — |
+| `potencia` | `w_i·((1+x)^p − 1)` | `exponente` p, `0 < p < 1` |
+
+Se elige con la clave opcional `"funcion_utilidad": {"tipo": "saturacion"}` del JSON, o con `--utilidad saturacion` (y `--exponente 0.5` para `potencia`) en la línea de comandos, que tiene prioridad. Una función como `w_i/x` **no es válida**: es decreciente y no está definida en 0. Para otra función se agrega una entrada a `FUNCIONES` en `utilidades.py`; la validación rechaza tipos desconocidos y exponentes que rompan la concavidad.
+
+```
+x_i ← 0 para todo i;  H ← montículo de máximos con g_i(0)
+repetir B veces:
+    i ← extraer el máximo de H;  x_i ← x_i + 1;  insertar g_i(x_i)
+```
+
+Es **exacto** (teorema de optimalidad del informe). Costo `O(k + B·log k)` sobre los `k` nodos seleccionados (pseudo-polinomial en `B`).
+
 ### 2.3 Selección exacta por programación dinámica (Algoritmo 2 del informe)
 
 Calcula el **óptimo** de la selección. No entrega el resultado del caso (eso lo hace el voraz): sirve de **referencia** para medir qué tan cerca queda el voraz y verificar la garantía `1 − 1/e`.
@@ -57,7 +78,7 @@ Cada subproblema `(i, j, C)` se resuelve una vez y se guarda en una tabla (**mem
 
 Ejemplo de subproblema repetido: con `S_1={1,2,3}`, `S_2={3,4}`, `S_3={1,4}`, `S_4={4,5,6}` y `k=3`, los grupos parciales `{1,2}` y `{1,3}` cubren lo mismo, `{1,2,3,4}`, y les falta un nodo: los dos llegan a `OPT(4, 1, {1,2,3,4})`, que se resuelve una sola vez.
 
-**Costo.** Sea `P` el número de subproblemas distintos que se resuelven. El tiempo es `Θ(N·s + P·⌈|U|/64⌉)` y la memoria `Θ(P)`, con
+**Costo.** Sea `P` el número de subproblemas distintos que se resuelven. El tiempo es `Θ(σ + P·⌈|U|/64⌉)` ⊆ `O(N·s + P·⌈|U|/64⌉)`, con `σ = Σ |S_j|` el tamaño total de los conjuntos, y la memoria `Θ(P)`, con
 
 ```
 (N − k + 1)·k  ≤  P  ≤  mín( N·k·2^|U| ,  k·C(N,k) )
@@ -68,27 +89,6 @@ Ejemplo de subproblema repetido: con `S_1={1,2,3}`, `S_2={3,4}`, `S_3={1,4}`, `S
 - **Con pocas categorías** (`|U|` fijo): `P ≤ N·k·2^|U|`, polinomial en `N`. Por ejemplo, con `|U| = 10`, `N = 40` y `k = 20` se resuelven 12 541 subproblemas, frente a `C(40,20) ≈ 1.4·10¹¹` grupos de la búsqueda exhaustiva.
 
 Sigue siendo **exponencial en el peor caso**, como corresponde a un problema NP-difícil: traslada la parte exponencial de `N` a `|U|`, igual que la programación dinámica de la mochila la traslada al valor de `W`. Por eso la implementación acepta un **límite de subproblemas** (`2·10⁶` por defecto); si se supera, no calcula el óptimo y lo informa en la salida.
-
-### 2.2 Reparto voraz (Algoritmo 1 del informe)
-
-La utilidad individual `u_i` es **configurable** (`src/utilidades.py`); `w_i` = `coeficiente_utilidad`. La ganancia marginal es `g_i(x) = u_i(x+1) − u_i(x)`. Todas las opciones cumplen lo que exige el problema (`u(0)=0`, creciente, cóncava):
-
-| `tipo` | `u_i(x)` | Parámetro |
-|---|---|---|
-| `log` (por defecto) | `w_i·ln(1+x)` | — |
-| `sqrt` | `w_i·(√(1+x) − 1)` | — |
-| `saturacion` | `w_i·x/(1+x)` (tiende a `w_i`) | — |
-| `potencia` | `w_i·((1+x)^p − 1)` | `exponente` p, `0 < p < 1` |
-
-Se elige con la clave opcional `"funcion_utilidad": {"tipo": "saturacion"}` del JSON, o con `--utilidad saturacion` (y `--exponente 0.5` para `potencia`) en la línea de comandos, que tiene prioridad. Una función como `w_i/x` **no es válida**: es decreciente y no está definida en 0. Para otra función se agrega una entrada a `FUNCIONES` en `utilidades.py`; la validación rechaza tipos desconocidos y exponentes que rompan la concavidad.
-
-```
-x_i ← 0 para todo i;  H ← montículo de máximos con g_i(0)
-repetir B veces:
-    i ← extraer el máximo de H;  x_i ← x_i + 1;  insertar g_i(x_i)
-```
-
-Es **exacto** (teorema de optimalidad del informe). Costo `O(k + B·log k)` sobre los `k` nodos seleccionados (pseudo-polinomial en `B`).
 
 ## 3. Explicación del código
 
@@ -405,7 +405,7 @@ Además, `resultados/base/resumen.md` tiene una fila por caso: N, k, B, tiempo, 
 ## 6. Pasos de ejecución
 
 ```bash
-git clone <repositorio> && cd RepoProyecto
+git clone https://github.com/Redo08/Proyecto-Analisis-2026-2.git && cd Proyecto-Analisis-2026-2
 python --version                              # 3.10 o superior
 python src/menu.py                            # menú; o: python src/menu.py --opcion 5 (todo, sin preguntas)
 python src/ejecutar_casos.py                  # solo la base, en resultados/base/
@@ -416,7 +416,7 @@ No se requieren dependencias para estos pasos (solo biblioteca estándar).
 Código de salida: `0` si las restricciones se cumplen en todos los casos; `1` si alguna falla. Para casos de la profesora: copiar sus `.json` a `casos/` y ejecutar el mismo comando; para uno solo, `python src/ejecutar_casos.py ruta/al/caso.json`.
 Con otra utilidad: `python src/ejecutar_casos.py --utilidad saturacion -o resultados_saturacion`.
 Para regenerar gráficas y tablas del informe (opcional): `pip install -r requirements.txt`, `python Informe/code/experimentos.py`, `python Informe/code/experimentos_variantes.py` y `python Informe/code/generar_graficos_tex.py` (este último reescribe `Informe/tex/graficos.tex` con los números nuevos); después recompilar el PDF.
-Para probar las variantes: `python pruebas/probar_variantes.py` (3 440 comprobaciones, incluidos los resultados calculados a mano de las tres entradas de la segunda entrega; código 0 si todo se cumple).
+Para probar las variantes: `python pruebas/probar_variantes.py` (3 444 comprobaciones, incluidos los resultados calculados a mano de las tres entradas de la segunda entrega; código 0 si todo se cumple).
 El informe verifica la cota `1 − 1/e` en instancias pequeñas con el óptimo por **fuerza bruta** (`Informe/code/experimentos.py: exp_razon`, que usa `algoritmos.py: seleccion_exhaustiva`) y comprueba que la programación dinámica coincide con él.
 Para probar la programación dinámica contra la búsqueda exhaustiva: `python pruebas/probar_exacto.py` (300 instancias aleatorias con semillas fijas más los casos extremos de la cota de subproblemas; código de salida 0 si todo coincide).
 
@@ -487,7 +487,7 @@ Validaciones: ids únicos, `numero_nodos` = número de nodos, enteros no negativ
 
 **Primera entrega** (el formato de §4; el caso incluido solo trae los campos de la solución base, y `pruebas/datos/entrada_primera_entrega_completa.json` conserva uno con todos los campos): un solo archivo. Para las variantes se usan `costo_participacion` y `presupuesto_participacion_L` (V1), `numero_rondas` y `presupuesto_total_nodo` (V2; el presupuesto total es `presupuesto_ruido_por_ronda_B × T`) y `grafo` con `peso_influencia` (V3; participan los `k` de la selección voraz). `u_i = w_i ln(1+x)`, y `q`, `γ` y `h` salen de `parametros_variantes`.
 
-**Entradas más grandes para ensayar:** `python src/generar_entrada_grande.py -n 50 -o casos/sinteticas/n50` escribe los tres archivos con el formato de la segunda entrega y 50 nodos (datos aleatorios con semilla, tablas cóncavas). Luego `python src/menu.py --opcion 5 casos/sinteticas/n50`. Tiempos de referencia en el contenedor de desarrollo: con `N = 60`, unos 13 s la Variante 1 y menos de 1 s las otras; con `N = 100`, unos 40 s la Variante 1 (casi todo en el óptimo exacto de referencia, que tiene un límite de 30 s).
+**Entradas más grandes para ensayar:** `python src/generar_entrada_grande.py -n 50 -o casos/sinteticas/n50` escribe los tres archivos con el formato de la segunda entrega y 50 nodos (datos aleatorios con semilla, tablas cóncavas). Luego `python src/menu.py --opcion 5 casos/sinteticas/n50`. Tiempos de referencia de `--opcion 5` completa en el contenedor de desarrollo (versión 1.7.0): `N = 50`, unos 7 s; `N = 100`, unos 45 s; `N = 200`, unos 1.5 min. Casi todo es de los complementos de la Variante 1 (enumeración parcial, cortada a los 20 s, y óptimo exacto de referencia, cortado a los 30 s); la solución entregada de cada variante tarda milisegundos, salvo la heurística de competencia con `N = 200` (unos 2 s).
 
 ### 10.1 Menú (`src/menu.py`)
 
@@ -498,6 +498,19 @@ python src/menu.py --opcion 5 casos/mi_caso.json -o otra_carpeta -r 10
 ```
 
 Cada opción toma, de las entradas dadas (por defecto `casos/` con sus subcarpetas), los archivos que traen los datos de esa opción, y escribe `resultados/<base|variante1_costos|variante2_rondas|variante3_grafo>/<caso>/{salida.json, traza.json, traza.md}` y un `resumen.md` por opción. Con la entrada grande de la sustentación: `python src/menu.py --opcion 5 carpeta_de_la_entrada/` (o un archivo: `python src/menu.py --opcion 4 variante_3.json`). Las variantes reutilizan sin cambios la selección voraz y el reparto de la base (`src/solucion.py`); el voraz de reparto general (`reparto_voraz_general`) admite topes por nodo y es el mismo algoritmo con una condición más. Los módulos también se pueden ejecutar solos (`python src/variante1_costos.py`, etc.).
+
+**Salidas de cada ejecución** (pensadas para la sustentación):
+
+| Salida | Contenido |
+|---|---|
+| Consola | Una línea por caso: solución (conjunto o reparto), valor, tiempo (mediana) y restricciones. En la Variante 2, una línea por política con el reparto de cada ronda. |
+| `resultados/ejecucion.log` | Historial: cada ejecución agrega un encabezado (fecha, comando, versión, Python y sistema) y las mismas líneas de la consola, incluidos los avisos y errores. Si se ejecuta un módulo solo, el log queda en su carpeta de salida. |
+| `resultados/<opción>/resumen.md` y `resumen.csv` | Tabla con un renglón por caso (por política en V2, por método en V3); el CSV usa `;`. |
+| `resultados/<opción>/<caso>/` | `salida.json`, `traza.json`, `traza.md`. |
+
+**Robustez.** Un archivo que no es JSON o que no tiene un formato reconocido se avisa ("se omite … porque …"); un caso con datos inválidos (por ejemplo, un costo negativo) se informa con su error y la ejecución sigue con los demás. El código de salida es 1 si algún caso falló o no cumplió sus restricciones.
+
+**Casos de control.** Los comandos están en el README. El control de la guía para la competencia de la Variante 3 está en `casos/controles/control_v3_competencia.json` (dos nodos, γ = 1, B = 2, `u_A = (0, 6, 7)`, `u_B = (0, 5, 9)`): voraz (2, 0) con U = 7, óptimo y heurística (0, 2) con U = 9.
 
 ### 10.2 Variante 1 — costos de participación (`src/variante1_costos.py`)
 
@@ -513,7 +526,7 @@ Cada opción toma, de las entradas dadas (por defecto `casos/` con sus subcarpet
 
 Sin traza, `voraz_razon` usa una versión **perezosa** (máscaras de bits, candidatos que ya no caben fuera, razones en un montículo como cotas superiores) que toma exactamente las mismas decisiones que la versión directa (se comprueba en `pruebas/probar_variantes.py`) y es mucho más rápida en entradas grandes. La traza usa la versión directa.
 
-**Se entrega** la selección de la enumeración parcial; en el formato de la primera entrega, después `B` se reparte entre los elegidos con el voraz de la Parte 1 (en el de la segunda entrega solo hay selección). Resultado en `variante_1.json` (`W = 12`): `{N01, N02, N05, N08}`, costo 12, `f = 12` (cubre los 12 elementos; óptimo). La traza muestra, paso a paso, las tres mejores razones, el nodo tomado o descartado ("no cabe"), el gasto y `f` acumulada. Chequeos: `c(A) ≤ L` en los tres métodos, nodos distintos, `f` recalculada, voraz modificado = máx(razón, individual), `Σ x = B`, `x_i` enteros, ganancias no crecientes y, si hubo óptimo, las dos garantías y `f* ≥` ambos métodos.
+**Se entrega** la selección del **voraz modificado** (lo pide la guía de la segunda entrega: el mejor entre el voraz por razón y el mejor nodo individual, garantía ½(1 − 1/e)); en el formato de la primera entrega, después `B` se reparte entre los elegidos con el voraz de la Parte 1 (en el de la segunda entrega solo hay selección). La enumeración parcial se calcula como complemento con un límite de 20 s (`LIMITE_ENUMERACION_S`); si se corta, la salida lo dice (`completa: false`) y su garantía 1 − 1/e ya no se verifica. `W = 0` y nodos con `cubre: []` son entradas válidas. Resultado en `variante_1.json` (`W = 12`): `{N01, N02, N05, N08}`, costo 12, `f = 12` (cubre los 12 elementos; óptimo). La traza muestra, paso a paso, las tres mejores razones, el nodo tomado o descartado ("no cabe"), el gasto y `f` acumulada. Chequeos: `c(A) ≤ L` en los tres métodos, nodos distintos, `f` recalculada, voraz modificado = máx(razón, individual), `Σ x = B`, `x_i` enteros, ganancias no crecientes y, si hubo óptimo, las dos garantías y `f* ≥` ambos métodos.
 
 ### 10.3 Variante 2 — `T` rondas con fallas (`src/variante2_rondas.py`)
 
@@ -523,8 +536,10 @@ Sin traza, `voraz_razon` usa una versión **perezosa** (máscaras de bits, candi
 
    | Política | Cupo de la ronda `t` |
    |---|---|
-   | uniforme | `cuotas acumuladas hasta t − gastado`, con `cuota_t = B // T` (+1 en las primeras `B mod T` rondas) |
-   | concentrada | `B − gastado` (todo lo que queda, desde el inicio) |
+   | uniforme | `cuota_t = ⌊B / T⌋` |
+   | concentrada al inicio | `cuota_t = ⌊B (T − t + 1) / (T (T + 1) / 2)⌋` (proporcional a `T − t + 1`; con `T = 3`, pesos 3 : 2 : 1) |
+
+   y el cupo de la ronda es `cuotas acumuladas hasta t − gastado` (la cuota más lo que sobró antes). Por el piso pueden quedar hasta `T − 1` unidades de `B` sin asignar; la traza lo dice. Las cuotas están en una sola función, `cuotas(politica, B, T)`.
 
 2. disponibles = no fallan en la ronda y les queda presupuesto propio (`R_i > 0`);
 3. se eligen `min(k, disponibles)` con la selección voraz de la base (cobertura de `cubre`);
@@ -533,7 +548,7 @@ Sin traza, `voraz_razon` usa una versión **perezosa** (máscaras de bits, candi
 
 Con topes, el reparto de cada ronda sigue siendo óptimo (Lema de topes). Costo de una simulación: `O(T (N k s + N) + Σ_t min(b_t, k P_max) log k)`. Con fallas **fijadas** el resultado es determinista y se trazan las dos políticas; con fallas **aleatorias** se traza una simulación y se comparan las políticas en `simulaciones` repeticiones con números aleatorios comunes (las mismas fallas para las dos).
 
-Resultado en `variante_2.json`: uniforme `30 + 143 + 171 = 344`, concentrada `30 + 220 + 0 = 250` (la concentrada se queda sin presupuesto en la ronda 3, cuando vuelve N10).
+Resultado en `variante_2.json`: cuotas uniformes 5, 5, 5 y concentradas 7, 5, 2; uniforme `30 + 143 + 171 = 344`, concentrada `30 + 178 + 90 = 298` (la concentrada llega con solo 2 unidades a la ronda 3, cuando vuelve N10). Costo de una simulación: `O(T (N k τ + N + B log N))`, la cota de la guía (en realidad `log k`, porque el montículo solo tiene los `k` elegidos).
 
 `traza.md` muestra, por política y ronda: cupo, fallados, disponibles, selección con sus ganancias, tope, `x`, `u_i(x)` y lo que le queda a cada elegido, el orden de las unidades, lo gastado y lo que pasa a la siguiente ronda. Chequeos: elegidos ⊆ disponibles, tamaño `min(k, disponibles)`, cupo recalculado y `Σ x_t ≤ b_t`, `0 ≤ x_i ≤ R_i`, se gasta el cupo o ya no hay ganancias positivas, ninguna transferencia de 1 unidad mejora, `f` y utilidad recalculadas, gasto de cada nodo `≤ presupuesto_total_nodo` y gasto total `≤ B`.
 
@@ -545,7 +560,7 @@ Participan todos los nodos de la entrada (en el formato de la primera entrega, l
 - **Competencia** `U_i = u_i(x_i) (1 − γ Σ_{j ∈ N(i)} p_ij x_j / B)`. No es separable y el voraz **no** es óptimo. Se comparan:
   - `voraz_ignora`: el voraz de la Parte 1 con las ganancias de `u`;
   - `voraz_consciente` (por ganancia total): cada unidad al nodo que más aumenta `U`, contando lo que pierden sus vecinos; se detiene si ninguna mejora. `O(B (n + |E|))`;
-  - **heurística** `heuristica_competencia`: `busqueda_local` con movimientos de **bloque** (pasar, agregar o quitar `m ≥ 1` unidades) desde el voraz consciente, desde el voraz que ignora la competencia y desde el reparto que concentra todo en cada uno de los 10 nodos más valiosos; se entrega el mejor;
+  - **heurística** `heuristica_competencia`: `busqueda_local` con movimientos de **bloque** (pasar, agregar o quitar `m ≥ 1` unidades) desde el voraz consciente, desde el voraz que ignora la competencia y desde el reparto que concentra todo lo que cabe en cada uno de los 10 nodos más valiosos, completado con el voraz consciente; se entrega el mejor;
   - `exacto_competencia`: ramificación y poda con cota separable (referencia; límite `2·10⁶` nodos o 30 s).
 
   En `variante_3.json` (`B = 2`, `γ = 1`): ignora la competencia 11.5, voraz consciente 16 (N10 = 2), heurística 18 = óptimo (N09 = 2). Desde N10 = 2 ningún movimiento de una sola unidad mejora; la búsqueda local pasa las dos unidades a N09 en un solo movimiento de bloque.
@@ -559,4 +574,4 @@ Chequeos: en el aditivo `Σ x ≤ B` y topes, se reparte `min(B, Σ topes)`, `U`
 - **Heurística sin garantía.** La heurística de competencia no tiene cota demostrada: su calidad solo se mide experimentalmente (informe, §7).
 - **Políticas, no política óptima.** La Variante 2 compara las dos políticas del enunciado; no busca la mejor política posible. Con fallas aleatorias los resultados son estadísticos (dependen de `q` y de las semillas).
 - **Grafo.** No dirigido: si una arista aparece dos veces, se usa el último peso; pesos fuera de `[0, 1]` o lazos detienen la ejecución.
-- **Tiempo en entradas grandes.** La enumeración parcial es `O(N⁵ s)` en el peor caso; con `N = 100` tarda unos 10 s. Las repeticiones de la medición de tiempo se cortan cuando ya suman más de 3 s.
+- **Tiempo en entradas grandes.** La enumeración parcial es `O(N⁵ s)` en el peor caso; con `N = 100` tarda unos 10 s y con `N = 200` se corta a los 20 s (`completa: false`). Las repeticiones de la medición de tiempo se cortan cuando ya suman más de 3 s.
