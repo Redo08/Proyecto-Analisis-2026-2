@@ -167,6 +167,59 @@ def voraz_consciente(u, G, B, gamma, topes, traza=None, inicial=None):
             s[b] += p
         if traza is not None:
             traza.append(dict(paso=paso, deltas=deltas, nodo=a, ganancia=deltas[a], x_nodo=x[a], U=U))
+    # Regla 2: llevo dos repartos a la vez, con los dos nodos que más ganan
+    def ganancia(y, a):
+        # lo que cambia U si a recibe una unidad más (misma fórmula de arriba)
+        s_y = _s(G, y)
+        du = u(G.A[a], y[a] + 1) - u(G.A[a], y[a])
+        pierden = 0
+        for b, peso in G.vec[a]:
+            pierden += peso * u(G.A[b], y[b])
+        return du * (1 - gamma * s_y[a] / B) - gamma * pierden / B
+
+    # arranco vacío o desde el inicial
+    if inicial is None:
+        inicio = [0] * n
+    else:
+        inicio = list(inicial)
+    repartos = [inicio]  # máximo 2
+    mejor = inicio
+    while len(repartos) > 0:
+        nuevos = []
+        for y in repartos:
+            if sum(y) >= B:
+                continue
+            opciones = []
+            for a in range(n):
+                if y[a] < topes[a]:
+                    g = ganancia(y, a)
+                    if g > EPS:
+                        opciones.append((g, -a))  # -a para que en empate gane el menor índice
+            opciones.sort(reverse=True)
+            for g, menos_a in opciones[:2]:
+                z = list(y)
+                z[-menos_a] += 1
+                if z not in nuevos:  # sin repetidos
+                    nuevos.append(z)
+        # me quedo con los 2 mejores
+        nuevos.sort(key=lambda z: utilidad_competencia(u, G, z, gamma, B), reverse=True)
+        repartos = nuevos[:2]
+        for z in repartos:
+            if utilidad_competencia(u, G, z, gamma, B) > utilidad_competencia(u, G, mejor, gamma, B) + EPS:
+                mejor = z
+
+    # comparo con lo que dio el voraz
+    U_voraz = utilidad_competencia(u, G, x, gamma, B)
+    U_mejor = utilidad_competencia(u, G, mejor, gamma, B)
+    if U_mejor > U_voraz + EPS:
+        # también se anota en la traza
+        if traza is not None:
+            for b in range(n):  # primer nodo que cambió
+                if mejor[b] != x[b]:
+                    break
+            traza.append(dict(paso=len(traza) + 1, deltas=[None] * n, nodo=b,
+                              ganancia=U_mejor - U_voraz, x_nodo=mejor[b], U=U_mejor))
+        x = mejor
     return x
 
 
