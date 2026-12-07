@@ -167,6 +167,32 @@ def voraz_consciente(u, G, B, gamma, topes, traza=None, inicial=None):
             s[b] += p
         if traza is not None:
             traza.append(dict(paso=paso, deltas=deltas, nodo=a, ganancia=deltas[a], x_nodo=x[a], U=U))
+    # Regla 1: pasar una unidad a un vecino mientras suba la utilidad
+    hubo_mejora = True
+    while hubo_mejora:
+        hubo_mejora = False
+        U_actual = utilidad_competencia(u, G, x, gamma, B)
+        for a in range(n):
+            if x[a] == 0:
+                continue
+            for b, peso in G.vec[a]:
+                if x[b] >= topes[b]:
+                    continue
+                # le quito una a 'a' y se la doy a 'b'
+                y = list(x)
+                y[a] -= 1
+                y[b] += 1
+                U_nueva = utilidad_competencia(u, G, y, gamma, B)
+                if U_nueva > U_actual + EPS:
+                    # va a la traza, si no la verificación no cuadra
+                    if traza is not None:
+                        traza.append(dict(paso=len(traza) + 1, deltas=[None] * n, nodo=b,
+                                          ganancia=U_nueva - U_actual, x_nodo=y[b], U=U_nueva))
+                    x = y
+                    hubo_mejora = True
+                    break  # volver a empezar
+            if hubo_mejora:
+                break
     return x
 
 
