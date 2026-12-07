@@ -1,0 +1,14 @@
+
+====================================================================================================
+Ejecución: 2026-12-07T11:30:09 · menú
+Comando: python src/menu.py casos/sustentacion/ -o solucion-sustentacion-regla2
+Versión 1.7.0 · Python 3.12.3 · Linux-7.0.0-44-generic-x86_64-with-glibc2.39
+====================================================================================================
+
+=== 3. Variante 2: T rondas con fallas (uniforme vs. concentrada) ===
+Casos: casos/sustentacion/variante_2.json
+[Variante 2] variante_2 (N = 50, k = 12, T = 6, B = 127, fallas fijadas en la entrada)
+    uniforme    U = 3439, gastado 127 de 127 | tiempo = 38.713 ms | R1 cupo 21: N01=1, N02=1, N03=1, N04=1, N05=1, N06=1, N07=1, N08=1, N09=1, N10=1, N11=1, N12=1 (U=216) ; R2 cupo 30: N17=1, N36=3, N13=3, N32=2, N39=2, N40=5, N22=3, N33=2, N48=1, N25=3, N35=1, N38=4 (U=763) ; R3 cupo 24: N32=2, N36=1, N33=1, N49=3, N28=1, N39=2, N30=3, N34=3, N38=3, N47=3, N31=2 (U=697) ; R4 cupo 21: N17=1, N44=2, N13=2, N39=2, N40=3, N22=1, N18=1, N25=3, N35=1, N38=2, N45=3 (U=600) ; R5 cupo 21: N17=1, N44=2, N33=1, N49=3, N28=1, N30=4, N21=1, N26=3, N31=1, N18=1, N19=3 (U=588) ; R6 cupo 19: N49=1, N16=5, N14=2, N50=3, N24=2, N13=2, N23=2, N27=1, N28=1 (U=575)
+    concentrada U = 3439, gastado 127 de 127 | tiempo = 41.663 ms | R1 cupo 21: N01=1, N02=1, N03=1, N04=1, N05=1, N06=1, N07=1, N08=1, N09=1, N10=1, N11=1, N12=1 (U=216) ; R2 cupo 30: N17=1, N36=3, N13=3, N32=2, N39=2, N40=5, N22=3, N33=2, N48=1, N25=3, N35=1, N38=4 (U=763) ; R3 cupo 24: N32=2, N36=1, N33=1, N49=3, N28=1, N39=2, N30=3, N34=3, N38=3, N47=3, N31=2 (U=697) ; R4 cupo 21: N17=1, N44=2, N13=2, N39=2, N40=3, N22=1, N18=1, N25=3, N35=1, N38=2, N45=3 (U=600) ; R5 cupo 21: N17=1, N44=2, N33=1, N49=3, N28=1, N30=4, N21=1, N26=3, N31=1, N18=1, N19=3 (U=588) ; R6 cupo 19: N49=1, N16=5, N14=2, N50=3, N24=2, N13=2, N23=2, N27=1, N28=1 (U=575)
+    gana: empate | restricciones: FALLAN
+→ Resultados en solucion-sustentacion-regla2/variante2_rondas | restricciones: FALLAN

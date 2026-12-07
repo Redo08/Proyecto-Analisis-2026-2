@@ -81,37 +81,61 @@ def simular(inst, politica, fallas, traza=None):
                   Parte 2), elegidos, topes, reparto (traza de la Parte 1), x, utilidad, f y restante.
     """
     N, k, B, T, u = len(inst.ids), inst.k, inst.B, inst.T, inst.u
-    R = list(inst.P)
-    total_u = total_f = 0.0
-    gastado = acumulado = 0
-    cuota = cuotas(politica, B, T)                      # una vez: el cupo de cada ronda sale en O(1)
-    for t in range(1, T + 1):
-        acumulado += cuota[t - 1]
-        b_t = acumulado - gastado                       # = cupo_ronda(politica, B, T, t, gastado)
-        disp = [i for i in range(N) if i not in fallas[t - 1] and R[i] > 0]
-        tr_sel, A, fA = [], [], 0
-        if disp:
-            A_loc, fA = seleccion_voraz_traza([inst.S[i] for i in disp], min(k, len(disp)), tr_sel)
-            A = [disp[m] for m in A_loc]
-            for r in tr_sel:                                      # índices locales -> globales
-                r["elegido"] = disp[r["elegido"]]
-                r["deltas"] = {disp[m]: d for m, d in r["deltas"].items()}
-        topes = [R[i] for i in A]
-        tr_rep = []
-        x = reparto_voraz_general(lambda m, v: u(A[m], v + 1) - u(A[m], v), len(A), b_t, topes, tr_rep,
-                                  solo_positivas=True)
-        ut = sum(u(A[m], x[m]) for m in range(len(A)))
-        for m, i in enumerate(A):
-            R[i] -= x[m]
-        gastado += sum(x)
-        total_u += ut
-        total_f += fA
-        if traza is not None:
-            traza.append(dict(ronda=t, cupo=b_t, fallados=sorted(fallas[t - 1]), disponibles=disp, seleccion=tr_sel,
-                              elegidos=A, topes=topes, reparto=tr_rep, x=x, utilidad=ut, f=fA, gastado=sum(x),
-                              sobrante=b_t - sum(x), restante=list(R)))
-    return dict(utilidad_total=total_u, cobertura_total=total_f, gastado=gastado,
-                fraccion_gastada=gastado / B if B else 0.0, restante=R)
+
+    # GEneramos las cuotas para los 2 planes
+    con_uniforme = cuotas("uniforme", B, T)
+    con_concentrado = cuotas("concentrada", B, T)
+    planes = [{"R": list(inst.P), "gastado": 0, "acumulado": 0, "total_u": 0.0, "total_f": 0, "tr": []}]
+
+    for t in range(1, T + 1): #Realizamos el calculo para ambos planes
+        nuevos = []
+        for plan in planes:
+            for cuota_t in (con_uniforme[t - 1], con_concentrado[t - 1]):
+                R = list(plan["R"])
+                acum = plan["acumulado"] + cuota_t
+                b_t = min(acum - plan["gastado"], B - plan["gastado"])
+                disp = [i for i in range(N) if i not in fallas[t - 1] and R[i] > 0]
+                tr_sel, A, fA = [], [], 0
+                if disp:
+                    A_loc, fA = seleccion_voraz_traza([inst.S[i] for i in disp], min(k, len(disp)), tr_sel)
+                    A = [disp[m] for m in A_loc]
+                    for r in tr_sel:
+                        r["elegido"] = disp[r["elegido"]]
+                        r["deltas"] = {disp[m]: d for m, d in r["deltas"].items()}
+                topes = [R[i] for i in A]
+                tr_rep = []
+                def g_plan(m, v):
+                    return u(A[m], v + 1) - u(A[m], v)
+                x = reparto_voraz_general(g_plan, len(A), b_t, topes, tr_rep, solo_positivas=True)
+                ut = 0.0
+                for m in range(len(A)):
+                    ut += u(A[m], x[m])
+                for m, i in enumerate(A):
+                    R[i] -= x[m]
+                tr_ronda = list(plan["tr"])
+                if traza is not None:
+                    tr_ronda.append(dict(
+                        ronda=t, cupo=b_t, fallados=sorted(fallas[t - 1]), disponibles=disp,
+                        seleccion=tr_sel, elegidos=A, topes=topes, reparto=tr_rep, x=x,
+                        utilidad=ut, f=fA, gastado=sum(x), sobrante=b_t - sum(x), restante=list(R)
+                    ))
+                nuevos.append({
+                    "R": R, "gastado": plan["gastado"] + sum(x), "acumulado": acum,
+                    "total_u": plan["total_u"] + ut, "total_f": plan["total_f"] + fA, "tr": tr_ronda
+                })
+        planes = nuevos
+
+    mejor = planes[0]
+    for p in planes[1:]:
+        if p["total_u"] > mejor["total_u"]:
+            mejor = p
+    if traza is not None:
+        traza.extend(mejor["tr"])
+    return dict(
+        utilidad_total=mejor["total_u"], cobertura_total=mejor["total_f"],
+        gastado=mejor["gastado"], fraccion_gastada=mejor["gastado"] / B if B else 0.0,
+        restante=mejor["R"]
+    )
 
 
 def comparar(inst, q, semilla0, simulaciones):
