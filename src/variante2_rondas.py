@@ -100,7 +100,31 @@ def simular(inst, politica, fallas, traza=None):
         tr_rep = []
         x = reparto_voraz_general(lambda m, v: u(A[m], v + 1) - u(A[m], v), len(A), b_t, topes, tr_rep,
                                   solo_positivas=True)
-        ut = sum(u(A[m], x[m]) for m in range(len(A)))
+        ut = sum(u(A[m], x[m]) for m in range(len(A))) 
+        # Aqui calculamos la Utilidad de los escogidos, entonces es aqui donde hacemos la primera regla
+        for pos in range(len(A)):  # Todas los de A
+            for cand in disp:
+                if cand in A: # Si el nodo ya esta en A
+                    continue
+                A_cand = list(A) # Sacmos un listado de los que ya estan para recorrerlo
+                A_cand[pos] = cand
+                topes_cand = [R[i] for i in A_cand] # Sacamos los topes de cada uno de los candidatos
+                tr_rep_cand = []
+                def g_cand(m, v): #Función para poder sacar la ganancia del neuvo candidato
+                    return u(A_cand[m], v + 1) - u(A_cand[m], v)
+                x_cand = reparto_voraz_general(g_cand, len(A_cand), b_t, topes_cand, tr_rep_cand, solo_positivas=True)  #En este calculamos los repartos con Voraz
+                ut_cand = 0.0
+                for m in range(len(A_cand)):
+                    ut_cand += u(A_cand[m], x_cand[m])
+                #Verificamos si el nuevo candidato es mejor
+                if ut_cand > ut + EPS: #
+                    A = A_cand
+                    x = x_cand
+                    ut = ut_cand
+                    topes = topes_cand
+                    tr_rep = tr_rep_cand
+                    fA = f_cobertura(inst.S, A)
+
         for m, i in enumerate(A):
             R[i] -= x[m]
         gastado += sum(x)

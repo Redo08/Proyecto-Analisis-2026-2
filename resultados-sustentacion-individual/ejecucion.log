@@ -1,0 +1,14 @@
+
+====================================================================================================
+Ejecución: 2026-12-07T11:19:39 · menú
+Comando: python src/menu.py casos/sustentacion/ -o resultados-sustentacion-individual
+Versión 1.7.0 · Python 3.12.3 · Linux-7.0.0-44-generic-x86_64-with-glibc2.39
+====================================================================================================
+
+=== 3. Variante 2: T rondas con fallas (uniforme vs. concentrada) ===
+Casos: casos/sustentacion/variante_2.json
+[Variante 2] variante_2 (N = 50, k = 12, T = 6, B = 127, fallas fijadas en la entrada)
+    uniforme    U = 3981, gastado 126 de 127 | tiempo = 83.751 ms | R1 cupo 21: N29=3, N16=2, N37=2, N26=2, N30=3, N13=2, N23=1, N31=2, N34=1, N38=1, N43=1, N14=1 (U=681) ; R2 cupo 21: N45=3, N26=2, N37=2, N50=2, N30=3, N13=2, N29=2, N23=1, N49=1, N31=1, N34=1, N38=1 (U=687) ; R3 cupo 21: N34=1, N37=2, N47=2, N30=3, N50=2, N26=2, N29=2, N45=2, N49=1, N38=1, N43=1, N44=2 (U=676) ; R4 cupo 21: N16=3, N37=3, N50=2, N23=2, N49=2, N34=1, N43=1, N14=1, N13=2, N24=1, N44=2, N38=1 (U=677) ; R5 cupo 21: N47=3, N25=3, N49=3, N22=2, N29=2, N32=2, N14=2, N30=1, N08=1, N44=1, N05=1 (U=618) ; R6 cupo 21: N16=4, N34=3, N38=1, N22=2, N24=2, N32=2, N14=1, N28=1, N36=1, N13=1, N40=2, N42=1 (U=642)
+    concentrada U = 3919, gastado 126 de 127 | tiempo = 83.595 ms | R1 cupo 36: N29=4, N30=3, N37=4, N16=5, N40=3, N26=3, N34=3, N13=2, N38=3, N23=2, N31=2, N22=2 (U=1068) ; R2 cupo 30: N37=3, N45=3, N26=2, N30=3, N50=2, N29=3, N34=3, N13=2, N23=2, N49=2, N40=3, N44=2 (U=932) ; R3 cupo 24: N47=3, N38=2, N30=3, N34=2, N50=2, N49=2, N37=2, N45=2, N29=2, N44=2, N26=1, N31=1 (U=751) ; R4 cupo 18: N16=3, N50=2, N49=2, N34=1, N43=1, N14=1, N24=1, N08=1, N13=2, N22=2, N40=1, N38=1 (U=584) ; R5 cupo 12: N47=2, N25=1, N32=1, N14=1, N49=1, N30=1, N44=1, N05=1, N21=1, N28=1, N10=1 (U=379) ; R6 cupo 6: N16=1, N34=1, N38=1, N43=1, N14=1, N13=1 (U=205)
+    gana: uniforme | restricciones: OK
+→ Resultados en resultados-sustentacion-individual/variante2_rondas | restricciones: OK
