@@ -80,39 +80,59 @@ def simular(inst, politica, fallas, traza=None):
         traza:    lista opcional; un dict por ronda con cupo, fallados, disponibles, seleccion (traza de la
                   Parte 2), elegidos, topes, reparto (traza de la Parte 1), x, utilidad, f y restante.
     """
-    N, k, B, T, u = len(inst.ids), inst.k, inst.B, inst.T, inst.u
-    R = list(inst.P)
-    total_u = total_f = 0.0
-    gastado = acumulado = 0
-    cuota = cuotas(politica, B, T)                      # una vez: el cupo de cada ronda sale en O(1)
-    for t in range(1, T + 1):
-        acumulado += cuota[t - 1]
-        b_t = acumulado - gastado                       # = cupo_ronda(politica, B, T, t, gastado)
-        disp = [i for i in range(N) if i not in fallas[t - 1] and R[i] > 0]
-        tr_sel, A, fA = [], [], 0
-        if disp:
-            A_loc, fA = seleccion_voraz_traza([inst.S[i] for i in disp], min(k, len(disp)), tr_sel)
-            A = [disp[m] for m in A_loc]
-            for r in tr_sel:                                      # índices locales -> globales
-                r["elegido"] = disp[r["elegido"]]
-                r["deltas"] = {disp[m]: d for m, d in r["deltas"].items()}
-        topes = [R[i] for i in A]
-        tr_rep = []
-        x = reparto_voraz_general(lambda m, v: u(A[m], v + 1) - u(A[m], v), len(A), b_t, topes, tr_rep,
-                                  solo_positivas=True)
-        ut = sum(u(A[m], x[m]) for m in range(len(A)))
-        for m, i in enumerate(A):
-            R[i] -= x[m]
-        gastado += sum(x)
-        total_u += ut
-        total_f += fA
-        if traza is not None:
-            traza.append(dict(ronda=t, cupo=b_t, fallados=sorted(fallas[t - 1]), disponibles=disp, seleccion=tr_sel,
-                              elegidos=A, topes=topes, reparto=tr_rep, x=x, utilidad=ut, f=fA, gastado=sum(x),
-                              sobrante=b_t - sum(x), restante=list(R)))
-    return dict(utilidad_total=total_u, cobertura_total=total_f, gastado=gastado,
-                fraccion_gastada=gastado / B if B else 0.0, restante=R)
+    N, k, T, u = len(inst.ids), inst.k, inst.T, inst.u
+    B_mitad = inst.B // 2
+    grupos = [list(range(N // 2)), list(range(N // 2, N))]
+    mejor_res = None
+    mejor_tr = None
 
+    for grupo in grupos:
+        R = list(inst.P)
+        total_u = total_f = 0.0
+        gastado = acumulado = 0
+        cuota = cuotas(politica, B_mitad, T)
+        tr_grupo = []
+        for t in range(1, T + 1):
+            acumulado += cuota[t - 1]
+            b_t = acumulado - gastado
+            disp = [i for i in grupo if i not in fallas[t - 1] and R[i] > 0]
+            tr_sel, A, fA = [], [], 0
+            if disp:
+                A_loc, fA = seleccion_voraz_traza([inst.S[i] for i in disp], min(k, len(disp)), tr_sel)
+                A = [disp[m] for m in A_loc]
+                for r in tr_sel:
+                    r["elegido"] = disp[r["elegido"]]
+                    r["deltas"] = {disp[m]: d for m, d in r["deltas"].items()}
+            topes = [R[i] for i in A]
+            tr_rep = []
+            def g_grupo(m, v):
+                return u(A[m], v + 1) - u(A[m], v)
+            x = reparto_voraz_general(g_grupo, len(A), b_t, topes, tr_rep, solo_positivas=True)
+            ut = 0.0
+            for m in range(len(A)):
+                ut += u(A[m], x[m])
+            for m, i in enumerate(A):
+                R[i] -= x[m]
+            gastado += sum(x)
+            total_u += ut
+            total_f += fA
+            if traza is not None:
+                tr_grupo.append(dict(
+                    ronda=t, cupo=b_t, fallados=sorted(fallas[t - 1]), disponibles=disp,
+                    seleccion=tr_sel, elegidos=A, topes=topes, reparto=tr_rep, x=x,
+                    utilidad=ut, f=fA, gastado=sum(x), sobrante=b_t - sum(x), restante=list(R)
+                ))
+        res_grupo = dict(
+            utilidad_total=total_u, cobertura_total=total_f, gastado=gastado,
+            fraccion_gastada=gastado / B_mitad if B_mitad else 0.0, restante=R
+        )
+        if mejor_res is None or res_grupo["utilidad_total"] > mejor_res["utilidad_total"]:
+            mejor_res = res_grupo
+            mejor_tr = tr_grupo
+
+    if traza is not None and mejor_tr is not None:
+        traza.extend(mejor_tr)
+    return mejor_res
 
 def comparar(inst, q, semilla0, simulaciones):
     """Compara las políticas en `simulaciones` realizaciones de fallas aleatorias (semillas semilla0, +1, ...)."""

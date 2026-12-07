@@ -1,0 +1,14 @@
+
+====================================================================================================
+Ejecución: 2026-12-07T11:41:46 · menú
+Comando: python src/menu.py casos/sustentacion/ -o resultados-sustentacion-regla3
+Versión 1.7.0 · Python 3.12.3 · Linux-7.0.0-44-generic-x86_64-with-glibc2.39
+====================================================================================================
+
+=== 3. Variante 2: T rondas con fallas (uniforme vs. concentrada) ===
+Casos: casos/sustentacion/variante_2.json
+[Variante 2] variante_2 (N = 50, k = 12, T = 6, B = 127, fallas fijadas en la entrada)
+    uniforme    U = 1945, gastado 60 de 127 | tiempo = 2.946 ms | R1 cupo 10: N32=1, N36=1, N40=1, N30=1, N43=1, N26=2, N28=1, N31=1, N34=1 (U=329) ; R2 cupo 10: N32=1, N36=1, N49=1, N40=1, N39=1, N30=2, N38=1, N31=1, N47=1 (U=319) ; R3 cupo 10: N32=1, N36=1, N49=1, N28=1, N30=2, N34=1, N38=1, N47=1, N31=1 (U=323) ; R4 cupo 10: N36=1, N40=1, N49=1, N38=1, N44=1, N45=3, N47=1, N42=1 (U=317) ; R5 cupo 10: N32=1, N47=1, N49=1, N28=1, N30=1, N45=2, N26=2, N29=1 (U=325) ; R6 cupo 10: N49=1, N28=1, N38=1, N39=1, N50=2, N40=1, N43=1, N26=2 (U=332)
+    concentrada U = 1985, gastado 63 de 127 | tiempo = 3.589 ms | R1 cupo 18: N32=2, N36=1, N40=3, N39=1, N30=3, N43=1, N26=2, N28=1, N31=2, N34=2 (U=555) ; R2 cupo 15: N32=2, N36=1, N49=2, N40=2, N39=1, N30=3, N38=1, N31=1, N47=2 (U=460) ; R3 cupo 12: N36=1, N49=1, N44=2, N28=1, N39=1, N30=3, N34=1, N38=1, N47=1 (U=376) ; R4 cupo 9: N36=1, N40=1, N49=1, N38=1, N44=1, N45=3, N47=1 (U=287) ; R5 cupo 6: N44=1, N49=1, N30=1, N26=2, N45=1 (U=202) ; R6 cupo 3: N49=1, N50=1, N26=1 (U=105)
+    gana: concentrada | restricciones: FALLAN
+→ Resultados en resultados-sustentacion-regla3/variante2_rondas | restricciones: FALLAN
