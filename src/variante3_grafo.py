@@ -131,7 +131,8 @@ def voraz_ignora(u, G, B, topes):
     return reparto_voraz_general(lambda m, y: u(G.A[m], y + 1) - u(G.A[m], y), G.n, B, topes)
 
 
-def voraz_consciente(u, G, B, gamma, topes, traza=None, inicial=None):
+# parte = nodos que pueden recibir (None = aún no se divide)
+def voraz_consciente(u, G, B, gamma, topes, traza=None, inicial=None, parte=None):
     """Da cada unidad al nodo que más aumenta U (contando la competencia); se detiene si ninguna mejora.
 
     Ganancia de dar una unidad al nodo a:
@@ -143,13 +144,27 @@ def voraz_consciente(u, G, B, gamma, topes, traza=None, inicial=None):
     Complejidad: B pasos de O(n + |E|): O(B (n + |E|)).
     """
     n = G.n
+    # Regla 3: reparto en cada mitad de los nodos y me quedo con la mejor
+    # (con inicial no se parte, eso lo usa la heurística)
+    if parte is None and inicial is None:
+        parte1 = set(range(0, n // 2))
+        parte2 = set(range(n // 2, n))
+        x1 = voraz_consciente(u, G, B, gamma, topes, None, None, parte1)
+        x2 = voraz_consciente(u, G, B, gamma, topes, None, None, parte2)
+        if utilidad_competencia(u, G, x2, gamma, B) > utilidad_competencia(u, G, x1, gamma, B):
+            ganadora = parte2
+        else:
+            ganadora = parte1  # empate: la primera
+        # se corre otra vez la ganadora para que quede la traza
+        return voraz_consciente(u, G, B, gamma, topes, traza, None, ganadora)
     x = [0] * n if inicial is None else list(inicial)
     s = _s(G, x)
     U = utilidad_competencia(u, G, x, gamma, B) if inicial is not None else 0.0
     for paso in range(1, B - sum(x) + 1):
         deltas = []
         for a in range(n):
-            if x[a] >= topes[a]:
+            # tope lleno o nodo de la otra mitad
+            if x[a] >= topes[a] or (parte is not None and a not in parte):
                 deltas.append(None)
                 continue
             du = u(G.A[a], x[a] + 1) - u(G.A[a], x[a])
